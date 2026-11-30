@@ -263,6 +263,13 @@ test("mcp: takes imageUploads with it, and its docs region", () => {
   assert.ok(project.read("README.md").includes("## The blog"));
 });
 
+test("mcp: the image tools file goes too, even listed only under imageUploads", () => {
+  const project = memoryProject(files());
+  const result = removeFeatures(project, template, ["mcp"]);
+  assert.equal(project.read("src/images.ts"), null);
+  assert.ok(result.deleted.includes("src/images.ts"));
+});
+
 test("nothing to remove changes nothing", () => {
   const project = memoryProject(files());
   const result = removeFeatures(project, template, []);

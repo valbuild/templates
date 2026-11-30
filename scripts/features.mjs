@@ -98,6 +98,14 @@ export function featuresOf(template) {
       regions: [...(raw.regions ?? []), ...(raw.docs ?? [])],
       replace: {},
     };
+    if (id === "mcp" && template.features.imageUploads?.file) {
+      // The image tools file goes with the endpoint even where the catalog
+      // names it only under `imageUploads`: left behind, it imports packages
+      // that go with MCP.
+      if (!feature.paths.includes(template.features.imageUploads.file)) {
+        feature.paths.push(template.features.imageUploads.file);
+      }
+    }
     if (id === "imageUploads") {
       // Released CLIs know this one by its `file`, replaced rather than
       // deleted, and by needing the endpoint that serves it.

@@ -1,0 +1,1589 @@
+From 50ac215bb20f8d24db98ca741037a1e6477c2936 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 30 Nov 2026 19:37:49 +0000
+Subject: [PATCH] create: remove any catalog feature, and --without <ids>
+
+The catalog in valbuild/templates now describes every optional feature of a
+template (blog, docs, products, styleguide, storybook, alongside mcp and
+imageUploads) by what removing it takes: paths and globs, dependencies,
+scripts, and marked regions (val:<id>:start/end lines). templateFeatures.ts
+is the removal, with nothing from Node, so it is also exported as
+@valbuild/create/templateFeatures for the server behind /new and a builder in
+a browser. applyFeatures runs it on the downloaded project, and --without
+blog,docs leaves features out. --no-mcp and --no-image-uploads are unchanged.
+
+The reference implementation is scripts/features.mjs in valbuild/templates;
+templateFeatures.test.ts is its cases.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01RT854RWiE13eEVpMizNnzv
+---
+ packages/create/package.json                  |   7 +-
+ packages/create/src/catalog.test.ts           |  58 +++
+ packages/create/src/catalog.ts                |  83 ++++
+ packages/create/src/featureFlags.test.ts      |  39 +-
+ packages/create/src/featureFlags.ts           |  46 ++
+ packages/create/src/features.ts               | 296 ++++--------
+ packages/create/src/index.ts                  |  52 ++-
+ packages/create/src/templateFeatures.test.ts  | 297 ++++++++++++
+ packages/create/src/templateFeatures.ts       | 441 ++++++++++++++++++
+ packages/create/src/templateFeatures/index.ts |  22 +
+ packages/create/templateFeatures/package.json |   4 +
+ 11 files changed, 1131 insertions(+), 214 deletions(-)
+ create mode 100644 packages/create/src/templateFeatures.test.ts
+ create mode 100644 packages/create/src/templateFeatures.ts
+ create mode 100644 packages/create/src/templateFeatures/index.ts
+ create mode 100644 packages/create/templateFeatures/package.json
+
+diff --git a/packages/create/package.json b/packages/create/package.json
+index 9fb354f..46b0770 100644
+--- a/packages/create/package.json
++++ b/packages/create/package.json
+@@ -16,6 +16,10 @@
+       "module": "./dist/valbuild-create.esm.js",
+       "default": "./dist/valbuild-create.cjs.js"
+     },
++    "./templateFeatures": {
++      "module": "./templateFeatures/dist/valbuild-create-templateFeatures.esm.js",
++      "default": "./templateFeatures/dist/valbuild-create-templateFeatures.cjs.js"
++    },
+     "./package.json": "./package.json"
+   },
+   "scripts": {
+@@ -45,7 +49,8 @@
+   "license": "MIT",
+   "preconstruct": {
+     "entrypoints": [
+-      "index.ts"
++      "index.ts",
++      "templateFeatures/index.ts"
+     ]
+   },
+   "engines": {
+diff --git a/packages/create/src/catalog.test.ts b/packages/create/src/catalog.test.ts
+index 5fd5291..3319cb9 100644
+--- a/packages/create/src/catalog.test.ts
++++ b/packages/create/src/catalog.test.ts
+@@ -166,6 +166,64 @@ describe("parseCatalog", () => {
+     );
+   });
+ 
++  it("reads every other feature by what removing it takes", () => {
++    const blog = {
++      name: "Blog",
++      description: "A blog",
++      removes: "The blog",
++      requires: [],
++      paths: ["src/components/blog", "src/routes/_site.blog.*"],
++      dependencies: [],
++      scripts: [],
++      regions: ["val.modules.ts"],
++    };
++    const parsed = parseCatalog({
++      version: 1,
++      templates: [
++        entry({ features: { blog, storybook: { paths: [".storybook"] } } }),
++      ],
++    });
++    expect(parsed.status).toBe("ok");
++    if (parsed.status !== "ok") return;
++    expect(parsed.catalog.templates[0].features.removable).toEqual([
++      { id: "blog", ...blog },
++      {
++        id: "storybook",
++        name: "storybook",
++        description: "",
++        removes: "",
++        requires: [],
++        paths: [".storybook"],
++        dependencies: [],
++        scripts: [],
++        regions: [],
++      },
++    ]);
++  });
++
++  it("refuses a feature that would delete outside the project, or everything", () => {
++    for (const paths of [["../x"], ["**"], ["**/*.ts"], ["/etc"]]) {
++      expect(
++        parseCatalog({
++          version: 1,
++          templates: [entry({ features: { blog: { paths } } })],
++        }).status,
++      ).toBe("error");
++    }
++  });
++
++  it("refuses a feature that requires one the template does not have", () => {
++    const parsed = parseCatalog({
++      version: 1,
++      templates: [entry({ features: { blog: { requires: ["comments"] } } })],
++    });
++    expect(parsed).toEqual({
++      status: "error",
++      message:
++        'template "tanstack-full" has a blog feature that requires comments, which it does not have',
++    });
++  });
++
+   it("allows a template with no optional features", () => {
+     const parsed = parseCatalog(
+       catalogOf(entry({ features: undefined, regenerate: undefined })),
+diff --git a/packages/create/src/catalog.ts b/packages/create/src/catalog.ts
+index 1417ab7..a8c571f 100644
+--- a/packages/create/src/catalog.ts
++++ b/packages/create/src/catalog.ts
+@@ -1,4 +1,5 @@
+ import { FRAMEWORKS, type Framework } from "./framework";
++import type { TemplateFeature } from "./templateFeatures";
+ 
+ /**
+  * The list of templates, as `valbuild/templates` publishes it.
+@@ -49,6 +50,12 @@ export type CatalogFeatures = {
+     file: string;
+     dependencies: string[];
+   };
++  /**
++   * Every other optional feature (`blog`, `docs`, …), in catalog order: what
++   * `--without` and a setup assistant can take out, described by the
++   * template (see `templateFeatures.ts`).
++   */
++  removable?: Omit<TemplateFeature, "replace">[];
+ };
+ 
+ export type CatalogTemplate = {
+@@ -140,6 +147,7 @@ function parseTemplate(
+   if (!isSafeRelativePath(entry.path)) {
+     return `${where} has an invalid path: ${JSON.stringify(entry.path)}`;
+   }
++  const removable: Omit<TemplateFeature, "replace">[] = [];
+   const features: CatalogFeatures = {};
+   // Absent is "no optional features". Present and not an object is a mistake,
+   // and reading it as absent would make `--no-mcp` silently remove nothing.
+@@ -180,6 +188,28 @@ function parseTemplate(
+       dependencies: imageUploads.dependencies,
+     };
+   }
++  for (const [featureId, raw] of Object.entries(rawFeatures)) {
++    if (featureId === "mcp" || featureId === "imageUploads") continue;
++    const parsed = parseRemovable(featureId, raw);
++    if (parsed === null) {
++      return `${where} has an invalid ${featureId} feature`;
++    }
++    removable.push(parsed);
++  }
++  if (removable.length > 0) {
++    features.removable = removable;
++  }
++  const ids = new Set([
++    ...removable.map((feature) => feature.id),
++    ...(features.mcp ? ["mcp"] : []),
++    ...(features.imageUploads ? ["imageUploads"] : []),
++  ]);
++  for (const feature of removable) {
++    const missing = feature.requires.find((id) => !ids.has(id));
++    if (missing !== undefined) {
++      return `${where} has a ${feature.id} feature that requires ${missing}, which it does not have`;
++    }
++  }
+   const template: CatalogTemplate = {
+     id,
+     framework,
+@@ -206,6 +236,59 @@ function parseTemplate(
+   return template;
+ }
+ 
++/**
++ * One of the features described only by what removing it takes: no code here
++ * knows what it is, so a newer catalog adds one with no release of this
++ * package. Strict about what is deleted (every path inside the project), as
++ * for the others.
++ */
++function parseRemovable(
++  id: string,
++  raw: unknown,
++): Omit<TemplateFeature, "replace"> | null {
++  if (!/^[a-z][a-zA-Z0-9]*$/.test(id) || !isRecord(raw)) return null;
++  const text = (value: unknown) => (typeof value === "string" ? value : "");
++  const list = (value: unknown) => (value === undefined ? [] : value);
++  const paths = list(raw.paths);
++  const regions = list(raw.regions);
++  const dependencies = list(raw.dependencies);
++  const scripts = list(raw.scripts);
++  const requires = list(raw.requires);
++  if (
++    !isGlobList(paths) ||
++    !isPathList(regions) ||
++    !isStringList(dependencies) ||
++    !isStringList(scripts) ||
++    !isStringList(requires)
++  ) {
++    return null;
++  }
++  return {
++    id,
++    name: text(raw.name) || id,
++    description: text(raw.description),
++    removes: text(raw.removes),
++    requires,
++    paths,
++    dependencies,
++    scripts,
++    regions,
++  };
++}
++
++/** Paths that may hold `*`: still relative, still inside the project. */
++function isGlobList(value: unknown): value is string[] {
++  return (
++    Array.isArray(value) &&
++    value.every(
++      (item) =>
++        isSafeRelativePath(item) &&
++        // A glob of everything is not a feature.
++        !/^\*\*?(\/|$)/.test(item),
++    )
++  );
++}
++
+ /**
+  * A path these may delete: relative, forward slashes, and never climbing out of
+  * the project it is resolved against.
+diff --git a/packages/create/src/featureFlags.test.ts b/packages/create/src/featureFlags.test.ts
+index eadf601..728bfe5 100644
+--- a/packages/create/src/featureFlags.test.ts
++++ b/packages/create/src/featureFlags.test.ts
+@@ -1,4 +1,9 @@
+-import { parseFeatureFlags, reconcile } from "./featureFlags";
++import {
++  parseFeatureFlags,
++  parseWithout,
++  reconcile,
++  unknownWithout,
++} from "./featureFlags";
+ 
+ /**
+  * Answering the feature questions from the command line.
+@@ -71,3 +76,35 @@ describe("reconcile", () => {
+     expect(warning).toMatch(/--no-mcp/);
+   });
+ });
++
++describe("parseWithout", () => {
++  it("reads a list, the = form, and more than one", () => {
++    expect(
++      parseWithout([
++        "my-site",
++        "--without",
++        "blog,docs",
++        "--without=storybook",
++        "--use-pnpm",
++      ]),
++    ).toEqual({
++      ids: ["blog", "docs", "storybook"],
++      rest: ["my-site", "--use-pnpm"],
++      missingValue: false,
++    });
++  });
++
++  it("says when the list is missing, rather than eating the next flag", () => {
++    expect(parseWithout(["--without", "--use-pnpm"])).toEqual({
++      ids: [],
++      rest: ["--use-pnpm"],
++      missingValue: true,
++    });
++  });
++
++  it("names the ids a template does not have", () => {
++    expect(unknownWithout(["blog", "comments"], ["blog", "docs"])).toEqual([
++      "comments",
++    ]);
++  });
++});
+diff --git a/packages/create/src/featureFlags.ts b/packages/create/src/featureFlags.ts
+index a1bd425..c36d730 100644
+--- a/packages/create/src/featureFlags.ts
++++ b/packages/create/src/featureFlags.ts
+@@ -80,3 +80,49 @@ export function reconcile(features: Features): {
+   }
+   return { features, warning: null };
+ }
++
++/**
++ * `--without blog,docs`: features to take out of the template by their id in
++ * the catalog, for the templates that have more than MCP to choose from. Also
++ * `--without=blog`, and given more than once.
++ *
++ * Not checked against a template here, because the template is not known yet:
++ * `unknownWithout` does that once it is.
++ */
++export function parseWithout(args: string[]): {
++  ids: string[];
++  rest: string[];
++  /** `--without` at the end, with no ids after it. */
++  missingValue: boolean;
++} {
++  const ids: string[] = [];
++  const rest: string[] = [];
++  let missingValue = false;
++  for (let index = 0; index < args.length; index++) {
++    const arg = args[index];
++    let value: string | undefined;
++    if (arg === "--without") {
++      value = args[index + 1];
++      if (value === undefined || value.startsWith("-")) {
++        missingValue = true;
++        continue;
++      }
++      index++;
++    } else if (arg.startsWith("--without=")) {
++      value = arg.slice("--without=".length);
++    } else {
++      rest.push(arg);
++      continue;
++    }
++    for (const id of value.split(",")) {
++      const trimmed = id.trim();
++      if (trimmed !== "" && !ids.includes(trimmed)) ids.push(trimmed);
++    }
++  }
++  return { ids, rest, missingValue };
++}
++
++/** The ids `--without` named that the chosen template has no feature for. */
++export function unknownWithout(ids: string[], available: string[]): string[] {
++  return ids.filter((id) => !available.includes(id));
++}
+diff --git a/packages/create/src/features.ts b/packages/create/src/features.ts
+index 0d24465..406fa6f 100644
+--- a/packages/create/src/features.ts
++++ b/packages/create/src/features.ts
+@@ -1,13 +1,13 @@
+ import {
+-  existsSync,
+   readdirSync,
+   readFileSync,
+   rmdirSync,
+   rmSync,
+   writeFileSync,
+ } from "fs";
+-import { dirname, join } from "path";
++import { dirname, join, relative, resolve, sep } from "path";
+ import type { CatalogFeatures } from "./catalog";
++import { removeFeatures, type ProjectFiles } from "./templateFeatures";
+ 
+ /**
+  * Turning the two optional parts of the template off.
+@@ -18,7 +18,8 @@ import type { CatalogFeatures } from "./catalog";
+  * is one repository rather than a set of fragments that only assemble
+  * correctly here. The cost is that every removal below has to be exact, which
+  * is why each one is a whole file, a whole directory, a named dependency or a
+- * marked region — never a line matched by shape.
++ * marked region — never a line matched by shape. The removal itself is
++ * `templateFeatures.ts`, which runs anywhere; this is it on a directory.
+  */
+ 
+ export type Features = {
+@@ -28,37 +29,6 @@ export type Features = {
+   imageUploads: boolean;
+ };
+ 
+-/**
+- * What the image tools file becomes when image uploads are declined.
+- *
+- * Replaced whole rather than edited, so there is no partial state to get
+- * wrong — and the file stays, with the comment, so turning the feature on later
+- * is reading one file rather than finding out it was ever an option.
+- */
+-const IMAGE_TOOLS_OFF = `import type { ValToolImpl } from "@valbuild/mcp";
+-
+-/**
+- * Image uploads are off for this project.
+- *
+- * To turn them on, install \`sharp\` and replace this file with:
+- *
+- * \`\`\`ts
+- * import { createValImageTools } from "@valbuild/mcp";
+- * import { sharpImageProcessor } from "@valbuild/mcp/sharp";
+- * import sharp from "sharp";
+- *
+- * export const valImageTools = createValImageTools(sharpImageProcessor(sharp));
+- * \`\`\`
+- *
+- * \`sharp\` is a separate install because it ships a compiled binary per
+- * platform, and Val does not put one in every project that installs it.
+- */
+-export const valImageTools: ValToolImpl[] = [];
+-`;
+-
+-const SECTION_START = "<!-- val:mcp:start -->";
+-const SECTION_END = "<!-- val:mcp:end -->";
+-
+ /**
+  * Take the declined features out of a freshly downloaded template.
+  *
+@@ -71,6 +41,9 @@ const SECTION_END = "<!-- val:mcp:end -->";
+  * these files should not fail a project's creation over it, and everything
+  * removed here is additive to a project that works without it.
+  *
++ * `without` are further features to remove by id (`--without blog,docs`), for
++ * the templates that have them.
++ *
+  * Returns whether anything was removed, which is what decides whether the
+  * template's generated files have to be brought up to date afterwards.
+  */
+@@ -78,193 +51,96 @@ export function applyFeatures(
+   projectPath: string,
+   features: Features,
+   available: CatalogFeatures,
++  without: string[] = [],
+ ): boolean {
+-  const { mcp, imageUploads } = available;
+-  if (mcp !== undefined && !features.mcp) {
+-    // The image tools file is removed with the endpoint even where the catalog
+-    // lists it only under `imageUploads`: left behind, it imports `sharp`,
+-    // which is removed with the rest of MCP's dependencies just below.
+-    for (const relativePath of [
+-      ...mcp.paths,
+-      ...(imageUploads ? [imageUploads.file] : []),
+-    ]) {
+-      remove(projectPath, relativePath);
+-    }
+-    removeDependencies(projectPath, [
+-      ...mcp.dependencies,
+-      ...(imageUploads?.dependencies ?? []),
+-    ]);
+-    for (const doc of mcp.docs) {
+-      removeMarkedSection(join(projectPath, doc));
+-    }
+-    return true;
++  const ids = [
++    ...without,
++    ...(available.mcp !== undefined && !features.mcp ? ["mcp"] : []),
++    ...(available.imageUploads !== undefined && !features.imageUploads
++      ? ["imageUploads"]
++      : []),
++  ];
++  if (ids.length === 0) {
++    return false;
+   }
+-  if (imageUploads !== undefined && !features.imageUploads) {
+-    writeIfPresent(join(projectPath, imageUploads.file), IMAGE_TOOLS_OFF);
+-    removeDependencies(projectPath, imageUploads.dependencies);
+-    return true;
+-  }
+-  return false;
++  const result = removeFeatures(
++    directoryProject(projectPath),
++    { features: available },
++    ids,
++  );
++  return result.deleted.length > 0 || result.changed.length > 0;
+ }
+ 
+ /**
+- * Remove a file or directory, and then any directory it leaves empty.
++ * A project on disk, for `removeFeatures`.
+  *
+- * The empty parents go too because they are part of what the feature was:
+- * `src/app/api/mcp` is the only thing in `src/app/api` in a Next template, and a
+- * project with an empty `api` folder looks like something was half-deleted.
+- * Never above the project itself.
++ * Removing a file also removes the directories it leaves empty, because they
++ * are part of what the feature was: `src/app/api/mcp` is the only thing in
++ * `src/app/api` in a Next template, and a project with an empty `api` folder
++ * looks like something was half-deleted. Never above the project itself, and
++ * never a path outside it. A file that cannot be read, written or removed is
++ * skipped rather than failing the creation.
+  */
+-function remove(projectPath: string, relativePath: string): void {
+-  const path = join(projectPath, relativePath);
+-  if (!existsSync(path)) {
+-    return;
+-  }
+-  try {
+-    rmSync(path, { recursive: true, force: true });
+-  } catch {
+-    // Not worth failing the whole creation over.
+-    return;
+-  }
+-  let parent = dirname(path);
+-  while (parent !== projectPath && parent.startsWith(projectPath)) {
+-    try {
+-      if (readdirSync(parent).length > 0) {
+-        return;
+-      }
+-      rmdirSync(parent);
+-    } catch {
+-      return;
++export function directoryProject(projectPath: string): ProjectFiles {
++  const root = resolve(projectPath);
++  const inside = (file: string): string | null => {
++    const full = resolve(root, file);
++    return full.startsWith(root + sep) ? full : null;
++  };
++  const walk = (dir: string): string[] => {
++    const out: string[] = [];
++    for (const entry of readdirSync(dir, { withFileTypes: true })) {
++      if (entry.name === "node_modules" || entry.name === ".git") continue;
++      const full = join(dir, entry.name);
++      if (entry.isDirectory()) out.push(...walk(full));
++      else out.push(relative(root, full).split(sep).join("/"));
+     }
+-    parent = dirname(parent);
+-  }
+-}
+-
+-function writeIfPresent(path: string, contents: string): void {
+-  if (!existsSync(path)) {
+-    return;
+-  }
+-  try {
+-    writeFileSync(path, contents, "utf-8");
+-  } catch {
+-    // As above.
+-  }
+-}
+-
+-/**
+- * Drop dependencies by name from the project's package.json.
+- *
+- * By name and from both blocks, rather than by rewriting the file from a list
+- * we hold here: the template owns its dependencies, and a copy of them in this
+- * package would be wrong the first time the template added one.
+- */
+-function removeDependencies(projectPath: string, names: string[]): void {
+-  const packageJsonPath = join(projectPath, "package.json");
+-  if (!existsSync(packageJsonPath)) {
+-    return;
+-  }
+-  try {
+-    const contents: unknown = JSON.parse(
+-      readFileSync(packageJsonPath, "utf-8"),
+-    );
+-    if (typeof contents !== "object" || contents === null) {
+-      return;
+-    }
+-    const packageJson: Record<string, unknown> = {
+-      ...(contents as Record<string, unknown>),
+-    };
+-    for (const block of ["dependencies", "devDependencies"]) {
+-      const deps = packageJson[block];
+-      if (typeof deps !== "object" || deps === null) {
+-        continue;
++    return out;
++  };
++  return {
++    list: () => {
++      try {
++        return walk(root).sort();
++      } catch {
++        return [];
+       }
+-      const remaining: Record<string, unknown> = {
+-        ...(deps as Record<string, unknown>),
+-      };
+-      for (const name of names) {
+-        delete remaining[name];
++    },
++    read: (file) => {
++      const full = inside(file);
++      if (full === null) return null;
++      try {
++        return readFileSync(full, "utf-8");
++      } catch {
++        return null;
+       }
+-      packageJson[block] = remaining;
+-    }
+-    // pnpm's list of packages allowed to run install scripts. `sharp` is on it
+-    // for its binary, and a name left there for a package that is gone is the
+-    // one trace of the feature a reader would still find.
+-    const pnpm = packageJson.pnpm;
+-    if (typeof pnpm === "object" && pnpm !== null && !Array.isArray(pnpm)) {
+-      const pnpmConfig: Record<string, unknown> = {
+-        ...(pnpm as Record<string, unknown>),
+-      };
+-      const allowed = pnpmConfig.onlyBuiltDependencies;
+-      if (Array.isArray(allowed)) {
+-        pnpmConfig.onlyBuiltDependencies = allowed.filter(
+-          (name) => !names.includes(name),
+-        );
+-        packageJson.pnpm = pnpmConfig;
++    },
++    write: (file, text) => {
++      const full = inside(file);
++      if (full === null) return;
++      try {
++        writeFileSync(full, text, "utf-8");
++      } catch {
++        // Not worth failing the whole creation over.
+       }
+-    }
+-    writeFileSync(
+-      packageJsonPath,
+-      `${JSON.stringify(packageJson, null, 2)}\n`,
+-      "utf-8",
+-    );
+-  } catch {
+-    // As above.
+-  }
+-  removeAllowedBuilds(projectPath, names);
+-}
+-
+-/**
+- * The same list where pnpm 11 reads it: `allowBuilds` in pnpm-workspace.yaml,
+- * one `name: true` line per package. Edited as lines rather than parsed, so
+- * the rest of the file is left exactly as the template wrote it.
+- */
+-function removeAllowedBuilds(projectPath: string, names: string[]): void {
+-  const workspacePath = join(projectPath, "pnpm-workspace.yaml");
+-  if (!existsSync(workspacePath)) {
+-    return;
+-  }
+-  try {
+-    const lines = readFileSync(workspacePath, "utf-8").split("\n");
+-    let inAllowBuilds = false;
+-    const kept = lines.filter((line) => {
+-      if (/^\S/.test(line)) {
+-        inAllowBuilds = line.startsWith("allowBuilds:");
+-        return true;
++    },
++    remove: (file) => {
++      const full = inside(file);
++      if (full === null) return;
++      try {
++        rmSync(full, { recursive: true, force: true });
++      } catch {
++        return;
+       }
+-      if (!inAllowBuilds) {
+-        return true;
++      let parent = dirname(full);
++      while (parent !== root && parent.startsWith(root + sep)) {
++        try {
++          if (readdirSync(parent).length > 0) return;
++          rmdirSync(parent);
++        } catch {
++          return;
++        }
++        parent = dirname(parent);
+       }
+-      const entry = /^\s+["']?([^"':]+)["']?\s*:/.exec(line);
+-      return !(entry && names.includes(entry[1]));
+-    });
+-    writeFileSync(workspacePath, kept.join("\n"), "utf-8");
+-  } catch {
+-    // As above.
+-  }
+-}
+-
+-/** A doc's MCP section, between the markers the template puts around it. */
+-function removeMarkedSection(docPath: string): void {
+-  if (!existsSync(docPath)) {
+-    return;
+-  }
+-  try {
+-    const contents = readFileSync(docPath, "utf-8");
+-    const start = contents.indexOf(SECTION_START);
+-    const end = contents.indexOf(SECTION_END);
+-    if (start === -1 || end === -1 || end < start) {
+-      // The markers are the contract. Without them there is no region to be
+-      // sure of, and a README that documents a feature the project does not
+-      // have is a smaller problem than one cut in the wrong place.
+-      return;
+-    }
+-    const before = contents.slice(0, start);
+-    const after = contents.slice(end + SECTION_END.length);
+-    // A section at the very end leaves nothing after it, and the file should
+-    // still end in exactly one newline rather than the blank lines around it.
+-    const rest = after.trim() === "" ? "" : `\n${after.trimStart()}`;
+-    writeFileSync(docPath, `${before.trimEnd()}\n${rest}`, "utf-8");
+-  } catch {
+-    // As above.
+-  }
++    },
++  };
+ }
+diff --git a/packages/create/src/index.ts b/packages/create/src/index.ts
+index 61f848b..b84897a 100644
+--- a/packages/create/src/index.ts
++++ b/packages/create/src/index.ts
+@@ -5,7 +5,12 @@ import degit from "degit";
+ import { confirm, input, select } from "@inquirer/prompts";
+ import chalk from "chalk";
+ import { applyFeatures, type Features } from "./features";
+-import { parseFeatureFlags, reconcile } from "./featureFlags";
++import {
++  parseFeatureFlags,
++  parseWithout,
++  reconcile,
++  unknownWithout,
++} from "./featureFlags";
+ import { pruneTemplateRepoFiles } from "./templateRepoFiles";
+ import {
+   DEFAULT_FRAMEWORK,
+@@ -62,6 +67,7 @@ ${chalk.bold("Options:")}
+   )}> Same, spelled out (--pm also works)
+   --mcp, --no-mcp Serve Val's content tools over MCP, so coding agents can edit your content (asked if not given)
+   --image-uploads, --no-image-uploads Let those agents upload images. Adds sharp (asked if not given)
++  --without <id,...> Leave these parts of the template out, e.g. ${chalk.cyan("--without blog,docs")}. The Full template's: blog, docs, products, styleguide, storybook
+ 
+ ${chalk.dim(
+   "By default the package manager that ran this command is used, so `pnpm create @valbuild` installs with pnpm.",
+@@ -397,7 +403,21 @@ async function main() {
+     // Answers given on the command line, so the prompts below only ask what is
+     // still open. Taken out of `args` first, or the project name would be
+     // whichever of them came first.
+-    const flags = parseFeatureFlags(args);
++    const without = parseWithout(args);
++    if (without.missingValue) {
++      console.error(
++        chalk.red(
++          "❌ Error: --without needs the parts to leave out, e.g. --without blog,docs.",
++        ),
++      );
++      process.exit(1);
++    }
++    const flags = parseFeatureFlags(without.rest);
++    // `--without mcp` is `--no-mcp`, so it is not asked either.
++    if (without.ids.includes("mcp")) flags.answers.mcp ??= false;
++    if (without.ids.includes("imageUploads")) {
++      flags.answers.imageUploads ??= false;
++    }
+     if (flags.contradiction !== null) {
+       console.error(
+         chalk.red(`❌ Error: ${flags.contradiction} cannot both be given.`),
+@@ -513,6 +533,33 @@ async function main() {
+     currentStep++;
+     renderTimeline(currentStep);
+ 
++    // Checked now that there is a template to check them against: an id it
++    // does not have would otherwise be quietly ignored, and the person would
++    // get the part they asked to leave out.
++    const available = [
++      ...(selectedTemplate.features.removable ?? []).map(
++        (feature) => feature.id,
++      ),
++      ...(selectedTemplate.features.mcp ? ["mcp"] : []),
++      ...(selectedTemplate.features.imageUploads ? ["imageUploads"] : []),
++    ];
++    const unknown = unknownWithout(without.ids, available);
++    if (unknown.length > 0) {
++      console.error(
++        chalk.red(
++          `❌ Error: the ${selectedTemplate.name} template has no ${unknown.join(", ")} to leave out.`,
++        ),
++      );
++      console.error(
++        chalk.yellow(
++          available.length > 0
++            ? `It has: ${available.join(", ")}`
++            : "It has no optional parts.",
++        ),
++      );
++      process.exit(1);
++    }
++
+     // Step 3: Enter project name — unless it was given as an argument
+     const projectName =
+       projectNameArg ??
+@@ -607,6 +654,7 @@ async function main() {
+       projectPath,
+       features,
+       selectedTemplate.features,
++      without.ids,
+     );
+     pruneForeignLockFiles(projectPath, packageManager);
+     // The template's own CI, which is about the template rather than about
+diff --git a/packages/create/src/templateFeatures.test.ts b/packages/create/src/templateFeatures.test.ts
+new file mode 100644
+index 0000000..4c01c28
+--- /dev/null
++++ b/packages/create/src/templateFeatures.test.ts
+@@ -0,0 +1,297 @@
++import {
++  IMAGE_TOOLS_OFF,
++  cutRegions,
++  featuresOf,
++  filesMatching,
++  memoryProject,
++  removeFeatures,
++  resolveRemoval,
++  type FeaturesInput,
++} from "./templateFeatures";
++
++/**
++ * The same cases as `scripts/features.test.mjs` in valbuild/templates, whose
++ * `features.mjs` is the reference this is kept equal to.
++ */
++
++function expectEqual(actual: unknown, expected: unknown) {
++  expect(actual).toEqual(expected);
++}
++
++/** A file that has to be there. */
++function text(project: { read(path: string): string | null }, file: string) {
++  const value = project.read(file);
++  if (value === null) throw new Error(`${file} is gone`);
++  return value;
++}
++
++function expectTruthy(value: unknown) {
++  expect(value).toBeTruthy();
++}
++
++const template: { features: FeaturesInput; regenerate: unknown } = {
++  regenerate: { script: "generate-routes", files: ["src/routeTree.gen.ts"] },
++  features: {
++    removable: [
++      {
++        id: "blog",
++        name: "Blog",
++        description: "A blog",
++        removes: "The blog",
++        requires: [],
++        paths: ["src/blog", "src/routes/_site.blog.*", "public/avatar-*.svg"],
++        dependencies: [],
++        scripts: [],
++        regions: ["src/nav.tsx", "README.md"],
++      },
++      {
++        id: "storybook",
++        name: "Storybook",
++        description: "Storybook",
++        removes: "Storybook",
++        requires: [],
++        paths: [".storybook", "src/**/*.stories.tsx"],
++        dependencies: ["storybook"],
++        scripts: ["storybook"],
++        regions: [],
++      },
++    ],
++    mcp: {
++      paths: ["src/mcp.ts"],
++      dependencies: ["sharp", "mcp-handler"],
++      docs: ["README.md"],
++    },
++    imageUploads: {
++      file: "src/images.ts",
++      dependencies: ["sharp"],
++    },
++  },
++};
++
++const files = (): Record<string, string> => ({
++  "package.json": `${JSON.stringify(
++    {
++      scripts: { dev: "vite", storybook: "storybook dev" },
++      dependencies: { react: "^19", sharp: "^0.35", "mcp-handler": "^2" },
++      devDependencies: { storybook: "^10" },
++    },
++    null,
++    2,
++  )}\n`,
++  "pnpm-workspace.yaml":
++    'allowBuilds:\n  "esbuild": true\n  "sharp": true\n\noverrides:\n  "sharp": "1"\n',
++  "src/blog/Post.tsx": "export const Post = 1;\n",
++  "src/blog/Post.stories.tsx": "export default {};\n",
++  "src/routes/_site.blog.index.tsx": "x\n",
++  "src/routes/_site.index.tsx": "x\n",
++  "src/Button.stories.tsx": "export default {};\n",
++  ".storybook/main.ts": "x\n",
++  "public/avatar-ada.svg": "<svg/>",
++  "src/mcp.ts": "x\n",
++  "src/images.ts": "import sharp from 'sharp';\n",
++  "src/nav.tsx": [
++    "<nav>",
++    "  <a>Home</a>",
++    "  {/* val:blog:start */}",
++    "  <a>Blog</a>",
++    "  {/* val:blog:end */}",
++    "</nav>",
++    "",
++  ].join("\n"),
++  "README.md": [
++    "# Site",
++    "",
++    "<!-- val:blog:start -->",
++    "",
++    "## The blog",
++    "",
++    "<!-- val:blog:end -->",
++    "",
++    "## Running it",
++    "",
++    "<!-- val:mcp:start -->",
++    "",
++    "## MCP",
++    "",
++    "<!-- val:mcp:end -->",
++    "",
++  ].join("\n"),
++});
++
++test("a region is cut from its start line to its end line", () => {
++  const { text, cut, problems } = cutRegions(files()["src/nav.tsx"], ["blog"]);
++  expectEqual(problems, []);
++  expectEqual(cut, true);
++  expectEqual(text, "<nav>\n  <a>Home</a>\n</nav>\n");
++});
++
++test("a kept feature's markers stay, so it can be removed later", () => {
++  const source = files()["src/nav.tsx"];
++  expectEqual(cutRegions(source, ["docs"]), {
++    text: source,
++    cut: false,
++    problems: [],
++  });
++});
++
++test("every comment syntax is a marker", () => {
++  const text = [
++    "a",
++    "// val:x:start",
++    "b",
++    "// val:x:end",
++    "/* val:x:start */",
++    "c",
++    "/* val:x:end */",
++    "# val:x:start",
++    "d",
++    "# val:x:end",
++    "e",
++  ].join("\n");
++  expectEqual(cutRegions(text, ["x"]).text, "a\ne");
++});
++
++test("nested regions go when either feature does", () => {
++  const text = [
++    "a",
++    "// val:x:start",
++    "b",
++    "// val:y:start",
++    "c",
++    "// val:y:end",
++    "// val:x:end",
++    "d",
++  ].join("\n");
++  expectEqual(
++    cutRegions(text, ["y"]).text,
++    "a\n// val:x:start\nb\n// val:x:end\nd",
++  );
++  expectEqual(cutRegions(text, ["x"]).text, "a\nd");
++});
++
++test("a cut between two blank lines leaves one", () => {
++  expectEqual(
++    cutRegions(files()["README.md"], ["blog", "mcp"]).text,
++    "# Site\n\n## Running it\n",
++  );
++});
++
++test("markers that do not pair up are not cut at a guess", () => {
++  for (const text of [
++    "// val:x:start\na",
++    "a\n// val:x:end",
++    "// val:x:start\n// val:y:start\n// val:x:end\n// val:y:end",
++  ]) {
++    const result = cutRegions(text, ["x"]);
++    expectEqual(result.text, text);
++    expectEqual(result.cut, false);
++    expect(result.problems.length).toBeGreaterThan(0);
++  }
++});
++
++test("a marker is a line of its own, not a mention", () => {
++  const text = 'const s = "// val:x:start";\n// see val:x:end\n';
++  expectEqual(cutRegions(text, ["x"]).problems, []);
++  expectEqual(cutRegions(text, ["x"]).text, text);
++});
++
++test("globs: * within a segment, ** across them", () => {
++  const all = Object.keys(files());
++  expectEqual(filesMatching(all, "src/**/*.stories.tsx").sort(), [
++    "src/Button.stories.tsx",
++    "src/blog/Post.stories.tsx",
++  ]);
++  expectEqual(filesMatching(all, "src/routes/_site.blog.*"), [
++    "src/routes/_site.blog.index.tsx",
++  ]);
++  expectEqual(filesMatching(all, "src/blog"), [
++    "src/blog/Post.tsx",
++    "src/blog/Post.stories.tsx",
++  ]);
++  expectEqual(filesMatching(all, "src/bl"), []);
++});
++
++test("removing a feature removes what requires it", () => {
++  expectEqual(resolveRemoval(featuresOf(template.features), ["mcp"]), {
++    ids: ["mcp", "imageUploads"],
++    unknown: [],
++  });
++  expectEqual(
++    resolveRemoval(featuresOf(template.features), ["imageUploads", "nope"]),
++    {
++      ids: ["imageUploads"],
++      unknown: ["nope"],
++    },
++  );
++});
++
++test("blog: its files and regions go, nothing else", () => {
++  const project = memoryProject(files());
++  const result = removeFeatures(project, template, ["blog"]);
++  expectEqual(result.removed, ["blog"]);
++  expectEqual(result.deleted, [
++    "public/avatar-ada.svg",
++    "src/blog/Post.stories.tsx",
++    "src/blog/Post.tsx",
++    "src/routes/_site.blog.index.tsx",
++  ]);
++  expectEqual(result.changed, ["README.md", "src/nav.tsx"]);
++  expectEqual(result.regenerate, true);
++  expectEqual(project.read("package.json"), files()["package.json"]);
++  expectTruthy(project.read(".storybook/main.ts"));
++});
++
++test("storybook: globbed files, a dependency and a script", () => {
++  const project = memoryProject(files());
++  removeFeatures(project, template, ["storybook"]);
++  const pkg = JSON.parse(text(project, "package.json"));
++  expectEqual(pkg.scripts, { dev: "vite" });
++  expectEqual(pkg.devDependencies, {});
++  expectEqual(project.read("src/Button.stories.tsx"), null);
++  expectEqual(project.read(".storybook/main.ts"), null);
++  expectTruthy(project.read("src/blog/Post.tsx"));
++});
++
++test("imageUploads: the file is replaced, sharp goes from both lists", () => {
++  const project = memoryProject(files());
++  removeFeatures(project, template, ["imageUploads"]);
++  expectEqual(project.read("src/images.ts"), IMAGE_TOOLS_OFF);
++  expectEqual(JSON.parse(text(project, "package.json")).dependencies, {
++    react: "^19",
++    "mcp-handler": "^2",
++  });
++  expectEqual(
++    project.read("pnpm-workspace.yaml"),
++    'allowBuilds:\n  "esbuild": true\n\noverrides:\n  "sharp": "1"\n',
++  );
++});
++
++test("mcp: takes imageUploads with it, and its docs region", () => {
++  const project = memoryProject(files());
++  const result = removeFeatures(project, template, ["mcp"]);
++  expectEqual(result.removed, ["mcp", "imageUploads"]);
++  expectEqual(project.read("src/mcp.ts"), null);
++  expectTruthy(!text(project, "README.md").includes("## MCP"));
++  expectTruthy(text(project, "README.md").includes("## The blog"));
++});
++
++test("mcp: the image tools file goes too, even listed only under imageUploads", () => {
++  const project = memoryProject(files());
++  const result = removeFeatures(project, template, ["mcp"]);
++  expectEqual(project.read("src/images.ts"), null);
++  expectTruthy(result.deleted.includes("src/images.ts"));
++});
++
++test("nothing to remove changes nothing", () => {
++  const project = memoryProject(files());
++  const result = removeFeatures(project, template, []);
++  expectEqual(result, {
++    removed: [],
++    unknown: [],
++    changed: [],
++    deleted: [],
++    regenerate: false,
++    problems: [],
++  });
++  expectEqual(Object.fromEntries(project.files), files());
++});
+diff --git a/packages/create/src/templateFeatures.ts b/packages/create/src/templateFeatures.ts
+new file mode 100644
+index 0000000..42d97fc
+--- /dev/null
++++ b/packages/create/src/templateFeatures.ts
+@@ -0,0 +1,441 @@
++/**
++ * Taking optional features out of a project made from a template.
++ *
++ * A template is made with every feature switched on, and a project is made by
++ * taking back the ones that were not wanted. What a feature is made of is the
++ * template's to say, in `valbuild/templates`' catalog (`catalog.ts`), and it is
++ * said declaratively, so the same removal runs the same wherever it runs: here
++ * in `npm create @valbuild`, on the server that makes a project for
++ * admin.val.build/new, or in a browser. Hence nothing from Node in this file:
++ * a project is anything that lists, reads, writes and removes its files.
++ *
++ * Every removal is a whole file, a whole directory, a named dependency or
++ * script, or a marked region — never a line matched by its shape:
++ *
++ * - `paths`: files, directories and globs (`*`, `**`) to delete;
++ * - `dependencies` and `scripts`: dropped from package.json, and from
++ *   `allowBuilds` in pnpm-workspace.yaml;
++ * - `regions`: files with marked regions to cut. A region is every line from
++ *   a `val:<id>:start` marker line to its `val:<id>:end` line, the marker
++ *   alone on its line in the file's comment syntax (`// val:blog:start`,
++ *   `{/* val:blog:start *\/}`, `<!-- val:blog:start -->`, `# val:blog:start`).
++ *   Regions of different features nest; a line in two goes with either;
++ * - `requires`: features this one cannot exist without, and is removed with.
++ *
++ * The reference implementation is `scripts/features.mjs` in
++ * valbuild/templates, which checks its catalog with it on every push; this
++ * one passes the same cases (`templateFeatures.test.ts`).
++ */
++
++/** What a project is, to a removal. Paths are relative, with forward slashes. */
++export type ProjectFiles = {
++  list(): string[];
++  read(path: string): string | null;
++  write(path: string, text: string): void;
++  remove(path: string): void;
++};
++
++/** One optional feature, as the runner reads it. */
++export type TemplateFeature = {
++  id: string;
++  name: string;
++  description: string;
++  removes: string;
++  requires: string[];
++  paths: string[];
++  dependencies: string[];
++  scripts: string[];
++  regions: string[];
++  /** Files written whole instead of deleted: `imageUploads`'s tools file. */
++  replace: Record<string, string>;
++};
++
++/** What a removal did. */
++export type RemovalResult = {
++  /** The ids removed, those that required them included, in catalog order. */
++  removed: string[];
++  /** Ids asked for that the template does not have. Nothing is done for them. */
++  unknown: string[];
++  changed: string[];
++  deleted: string[];
++  /**
++   * Whether the template's generated files (its `regenerate` step) must be
++   * brought up to date: run its script where there is Node, or leave it to the
++   * build.
++   */
++  regenerate: boolean;
++  /** Regions that could not be cut; everything else was still removed. */
++  problems: string[];
++};
++
++const MARKER =
++  /^\s*(?:\/\/|\{\/\*|\/\*|<!--|#)\s*val:([A-Za-z][\w-]*):(start|end)\s*(?:\*\/\}|\*\/|-->)?\s*\r?$/;
++
++/**
++ * What the image tools file becomes when image uploads are declined.
++ *
++ * Replaced whole rather than edited, so there is no partial state to get wrong,
++ * and the file stays, with the way back written in it.
++ */
++export const IMAGE_TOOLS_OFF = `import type { ValToolImpl } from "@valbuild/mcp";
++
++/**
++ * Image uploads are off for this project.
++ *
++ * To turn them on, install \`sharp\` and replace this file with:
++ *
++ * \`\`\`ts
++ * import { createValImageTools } from "@valbuild/mcp";
++ * import { sharpImageProcessor } from "@valbuild/mcp/sharp";
++ * import sharp from "sharp";
++ *
++ * export const valImageTools = createValImageTools(sharpImageProcessor(sharp));
++ * \`\`\`
++ *
++ * \`sharp\` is a separate install because it ships a compiled binary per
++ * platform, and Val does not put one in every project that installs it.
++ */
++export const valImageTools: ValToolImpl[] = [];
++`;
++
++/** The catalog's `features` of one template, as far as removing them goes. */
++export type FeaturesInput = {
++  mcp?: { paths: string[]; dependencies: string[]; docs: string[] };
++  imageUploads?: { file: string; dependencies: string[] };
++  /** Every other feature, by id, in catalog order. */
++  removable?: Omit<TemplateFeature, "replace">[];
++};
++
++/** Every optional feature of a template, in one shape. */
++export function featuresOf(features: FeaturesInput): TemplateFeature[] {
++  const out: TemplateFeature[] = (features.removable ?? []).map((feature) => ({
++    ...feature,
++    replace: {},
++  }));
++  if (features.mcp) {
++    out.push({
++      id: "mcp",
++      name: "MCP",
++      description: "",
++      removes: "",
++      requires: [],
++      // The image tools file goes with the endpoint even where the catalog
++      // names it only under `imageUploads`: left behind, it imports packages
++      // that go with MCP.
++      paths: [
++        ...features.mcp.paths,
++        ...(features.imageUploads ? [features.imageUploads.file] : []),
++      ],
++      dependencies: features.mcp.dependencies,
++      scripts: [],
++      regions: features.mcp.docs,
++      replace: {},
++    });
++  }
++  if (features.imageUploads) {
++    out.push({
++      id: "imageUploads",
++      name: "Image uploads",
++      description: "",
++      removes: "",
++      requires: ["mcp"],
++      paths: [],
++      dependencies: features.imageUploads.dependencies,
++      scripts: [],
++      regions: [],
++      replace: { [features.imageUploads.file]: IMAGE_TOOLS_OFF },
++    });
++  }
++  return out;
++}
++
++/** The features that go when `ids` do: those, and all that require them. */
++export function resolveRemoval(
++  features: TemplateFeature[],
++  ids: string[],
++): { ids: string[]; unknown: string[] } {
++  const known = new Set(features.map((feature) => feature.id));
++  const unknown = ids.filter((id) => !known.has(id));
++  const removed = new Set(ids.filter((id) => known.has(id)));
++  let grew = true;
++  while (grew) {
++    grew = false;
++    for (const feature of features) {
++      if (
++        !removed.has(feature.id) &&
++        feature.requires.some((id) => removed.has(id))
++      ) {
++        removed.add(feature.id);
++        grew = true;
++      }
++    }
++  }
++  return {
++    ids: features.map((feature) => feature.id).filter((id) => removed.has(id)),
++    unknown,
++  };
++}
++
++/** `*` within a path segment, `**` across them. */
++export function globToRegExp(glob: string): RegExp {
++  const escaped = glob
++    .replace(/[.+^$()|[\]\\{}]/g, "\\$&")
++    .replace(/\*\*\//g, "\u0000")
++    .replace(/\*\*/g, "\u0001")
++    .replace(/\*/g, "[^/]*")
++    .replace(/\?/g, "[^/]")
++    .replace(/\u0000/g, "(?:.*/)?")
++    .replace(/\u0001/g, ".*");
++  return new RegExp(`^${escaped}$`);
++}
++
++/** The files `entry` names: itself, everything under it, or a glob's matches. */
++export function filesMatching(files: string[], entry: string): string[] {
++  if (/[*?]/.test(entry)) {
++    const pattern = globToRegExp(entry);
++    return files.filter((file) => pattern.test(file));
++  }
++  return files.filter((file) => file === entry || file.startsWith(`${entry}/`));
++}
++
++/**
++ * Cut the regions of `ids` out of a text.
++ *
++ * Markers that do not pair up leave the text as it was, with a problem: a
++ * region that cannot be told apart from the rest is not cut at a guess.
++ */
++export function cutRegions(
++  text: string,
++  ids: Iterable<string>,
++): { text: string; cut: boolean; problems: string[] } {
++  const removed = new Set(ids);
++  const lines = text.split("\n");
++  const open: string[] = [];
++  const problems: string[] = [];
++  const keep: string[] = [];
++  let cutting = false;
++  let blankBeforeCut = false;
++  lines.forEach((line, index) => {
++    const marker = MARKER.exec(line);
++    let drop = open.some((id) => removed.has(id));
++    if (marker) {
++      const id = marker[1];
++      if (marker[2] === "start") {
++        if (open.includes(id)) {
++          problems.push(`line ${index + 1}: val:${id}:start inside itself`);
++        }
++        open.push(id);
++      } else {
++        const top = open[open.length - 1];
++        if (top !== id) {
++          problems.push(
++            `line ${index + 1}: val:${id}:end ${top === undefined ? "with nothing open" : `closes val:${top}`}`,
++          );
++        }
++        const at = open.lastIndexOf(id);
++        if (at !== -1) open.splice(at, 1);
++      }
++      drop = drop || removed.has(id);
++    }
++    if (drop) {
++      if (!cutting) {
++        cutting = true;
++        blankBeforeCut =
++          keep.length === 0 || keep[keep.length - 1].trim() === "";
++      }
++      return;
++    }
++    if (cutting) {
++      cutting = false;
++      // A cut between two blank lines leaves one.
++      if (blankBeforeCut && line.trim() === "") return;
++    }
++    keep.push(line);
++  });
++  if (open.length > 0) {
++    problems.push(`val:${open.join(", val:")} never ends`);
++  }
++  if (problems.length > 0) return { text, cut: false, problems };
++  while (
++    keep.length > 1 &&
++    keep[keep.length - 1] === "" &&
++    keep[keep.length - 2].trim() === ""
++  ) {
++    keep.pop();
++  }
++  const next = keep.join("\n");
++  return { text: next, cut: next !== text, problems };
++}
++
++function isRecord(value: unknown): value is Record<string, unknown> {
++  return typeof value === "object" && value !== null && !Array.isArray(value);
++}
++
++/** package.json without the named dependencies and scripts. */
++function editPackageJson(
++  text: string,
++  dependencies: string[],
++  scripts: string[],
++): string {
++  const parsed: unknown = JSON.parse(text);
++  if (!isRecord(parsed)) return text;
++  const pkg: Record<string, unknown> = { ...parsed };
++  for (const block of [
++    "dependencies",
++    "devDependencies",
++    "optionalDependencies",
++    "peerDependencies",
++  ]) {
++    const deps = pkg[block];
++    if (isRecord(deps)) {
++      const remaining = { ...deps };
++      for (const name of dependencies) delete remaining[name];
++      pkg[block] = remaining;
++    }
++  }
++  if (isRecord(pkg.scripts)) {
++    const remaining = { ...pkg.scripts };
++    for (const name of scripts) delete remaining[name];
++    pkg.scripts = remaining;
++  }
++  // pnpm before 11 read its build allowlist here.
++  if (isRecord(pkg.pnpm) && Array.isArray(pkg.pnpm.onlyBuiltDependencies)) {
++    pkg.pnpm = {
++      ...pkg.pnpm,
++      onlyBuiltDependencies: pkg.pnpm.onlyBuiltDependencies.filter(
++        (name: unknown) =>
++          typeof name !== "string" || !dependencies.includes(name),
++      ),
++    };
++  }
++  return `${JSON.stringify(pkg, null, 2)}\n`;
++}
++
++/** pnpm 11's `allowBuilds`, edited as lines so the rest stays as written. */
++function editWorkspace(text: string, dependencies: string[]): string {
++  let inAllowBuilds = false;
++  return text
++    .split("\n")
++    .filter((line) => {
++      if (/^\S/.test(line)) {
++        inAllowBuilds = line.startsWith("allowBuilds:");
++        return true;
++      }
++      if (!inAllowBuilds) return true;
++      const entry = /^\s+["']?([^"':]+)["']?\s*:/.exec(line);
++      return !(entry && dependencies.includes(entry[1]));
++    })
++    .join("\n");
++}
++
++/**
++ * Take features out of a project.
++ *
++ * `ids` are feature ids from the template's catalog entry; the features that
++ * require them go too. `regenerate` is the template's `regenerate` step, if it
++ * has one: only whether it is there matters here.
++ */
++export function removeFeatures(
++  project: ProjectFiles,
++  template: { features: FeaturesInput; regenerate?: unknown },
++  ids: string[],
++): RemovalResult {
++  const all = featuresOf(template.features);
++  const { ids: removedIds, unknown } = resolveRemoval(all, ids);
++  const features = all.filter((feature) => removedIds.includes(feature.id));
++  const result: RemovalResult = {
++    removed: removedIds,
++    unknown,
++    changed: [],
++    deleted: [],
++    regenerate: false,
++    problems: [],
++  };
++  if (features.length === 0) return result;
++  const removedSet = new Set(removedIds);
++  const files = project.list();
++
++  const doomed = new Set<string>();
++  for (const feature of features) {
++    for (const entry of feature.paths) {
++      for (const file of filesMatching(files, entry)) doomed.add(file);
++    }
++  }
++
++  const changed = new Set<string>();
++  for (const file of new Set(features.flatMap((feature) => feature.regions))) {
++    if (doomed.has(file)) continue;
++    const text = project.read(file);
++    if (text === null) continue;
++    const cut = cutRegions(text, removedSet);
++    for (const problem of cut.problems) {
++      result.problems.push(`${file}: ${problem}`);
++    }
++    if (cut.cut) {
++      project.write(file, cut.text);
++      changed.add(file);
++    }
++  }
++
++  for (const feature of features) {
++    for (const [file, text] of Object.entries(feature.replace)) {
++      if (doomed.has(file) || project.read(file) === null) continue;
++      project.write(file, text);
++      changed.add(file);
++    }
++  }
++
++  const dependencies = features.flatMap((feature) => feature.dependencies);
++  const scripts = features.flatMap((feature) => feature.scripts);
++  if (dependencies.length > 0 || scripts.length > 0) {
++    const pkg = project.read("package.json");
++    if (pkg !== null) {
++      let next = pkg;
++      try {
++        next = editPackageJson(pkg, dependencies, scripts);
++      } catch {
++        result.problems.push("package.json: not JSON, left as it was");
++      }
++      if (next !== pkg) {
++        project.write("package.json", next);
++        changed.add("package.json");
++      }
++    }
++    const workspace = project.read("pnpm-workspace.yaml");
++    if (workspace !== null && dependencies.length > 0) {
++      const next = editWorkspace(workspace, dependencies);
++      if (next !== workspace) {
++        project.write("pnpm-workspace.yaml", next);
++        changed.add("pnpm-workspace.yaml");
++      }
++    }
++  }
++
++  const deleted = [...doomed].sort();
++  for (const file of deleted) project.remove(file);
++
++  result.deleted = deleted;
++  result.changed = [...changed].filter((file) => !doomed.has(file)).sort();
++  result.regenerate =
++    template.regenerate !== undefined &&
++    (result.deleted.length > 0 || result.changed.length > 0);
++  return result;
++}
++
++/** A project held in memory, for a browser, a server or a test. */
++export function memoryProject(
++  files: Map<string, string> | Record<string, string>,
++): ProjectFiles & { files: Map<string, string> } {
++  const map = files instanceof Map ? files : new Map(Object.entries(files));
++  return {
++    files: map,
++    list: () => [...map.keys()].sort(),
++    read: (file) => map.get(file) ?? null,
++    write: (file, text) => {
++      map.set(file, text);
++    },
++    remove: (file) => {
++      map.delete(file);
++    },
++  };
++}
+diff --git a/packages/create/src/templateFeatures/index.ts b/packages/create/src/templateFeatures/index.ts
+new file mode 100644
+index 0000000..0dfeedd
+--- /dev/null
++++ b/packages/create/src/templateFeatures/index.ts
+@@ -0,0 +1,22 @@
++/**
++ * `@valbuild/create/templateFeatures`: the feature removals on their own, with
++ * nothing from Node, for whatever else makes a project from a template (the
++ * server behind admin.val.build/new, a builder in a browser). See
++ * `../templateFeatures.ts`.
++ */
++export {
++  IMAGE_TOOLS_OFF,
++  cutRegions,
++  featuresOf,
++  filesMatching,
++  globToRegExp,
++  memoryProject,
++  removeFeatures,
++  resolveRemoval,
++} from "../templateFeatures";
++export type {
++  FeaturesInput,
++  ProjectFiles,
++  RemovalResult,
++  TemplateFeature,
++} from "../templateFeatures";
+diff --git a/packages/create/templateFeatures/package.json b/packages/create/templateFeatures/package.json
+new file mode 100644
+index 0000000..62c5e13
+--- /dev/null
++++ b/packages/create/templateFeatures/package.json
+@@ -0,0 +1,4 @@
++{
++  "main": "dist/valbuild-create-templateFeatures.cjs.js",
++  "module": "dist/valbuild-create-templateFeatures.esm.js"
++}
+-- 
+2.43.0
+

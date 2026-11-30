@@ -222,3 +222,54 @@ Moving `blog/` and `docs/` into `shared/` is the first step when it follows.
    make the platform skip the template's lockfile (`wireUp`). Default: accept;
    C can cache builds for the common subsets.
 5. **Next.js Full** follows later (above).
+
+## Status
+
+Landed on `claude/onboarding-b-full-template-codemods` in valbuild/templates:
+
+- `tanstack/full` has the blog and the docs, with Latest posts on the front
+  page, nav links, the code map and the stories. Its checks pass: typecheck,
+  lint, Prettier, tests, build, `val validate`, Storybook.
+- The seven features above are in `catalog.json`. The runner is
+  `scripts/features.mjs`, with `scripts/features-node.mjs` for a folder and
+  the command line, and `scripts/features.test.mjs` for its cases.
+  `catalog.mjs --check` runs every subset (128) in memory in under a second.
+- `scripts/removal-check.mjs` makes a project and runs every check. These
+  pass: each feature alone, `--all`, `blog docs products` and
+  `blog docs products styleguide storybook`, about 20 s each.
+- `tanstack/blog` and `tanstack/docs` are derived (`scripts/derive.mjs`).
+  Their own checks pass, `install-check` passes on pnpm 10, 11 and latest,
+  and their screenshots, and Full's, are new.
+- The style guide's `SurfaceSample` moved to `src/stories/` in `shared/`, so
+  the style guide and Storybook can each go without the other. Next.js Full
+  passes typecheck, lint, Prettier, tests and Storybook with it.
+- `tsr.config.json` gives `tsr generate` the footer that TanStack Start's
+  build writes, so `generate-routes` (what `npm create` runs after a removal)
+  and the build write the same route tree. Before this, `generate-routes`
+  dropped the `Register` block. `tanstack/minimal` still has that gap.
+
+Changes from the plan:
+
+- The flag is `--without blog,docs`, not `--no-<id>`: one flag that takes any
+  id the catalog has, so a new feature needs no CLI release.
+- The pure entry point is `@valbuild/create/templateFeatures`.
+
+Left for someone with the access this session did not have:
+
+1. **CI**: `docs/plans/check-workflow.patch` adds the derive check, the runner
+   tests, a route-tree freshness step and the removal matrix to
+   `.github/workflows/check.yml`. The push token here lacks the `workflow`
+   scope. Apply it with `git apply docs/plans/check-workflow.patch`, and
+   delete the patch file in the same commit.
+2. **valbuild/val**: `docs/plans/val-create-template-features.patch` is one
+   commit for `packages/create`: `templateFeatures.ts` (the TypeScript port),
+   the catalog parser, `--without`, and the export. Apply it with `git am` on
+   a branch of val. It was checked in a harness (tsc, and 126 jest tests
+   including the existing ones), and end to end: the CLI from source made a
+   project from this branch with `--without blog,docs,products --no-mcp`,
+   which then passed typecheck, lint, Prettier, build and `val validate`. Not
+   run: `preconstruct validate` for the new entry point, and val's root lint.
+   It needs a changeset if val uses them for `@valbuild/create`.
+3. **valbuild/home**: the content server and the platform builder import
+   `removeFeatures` from `@valbuild/create/templateFeatures`, once it is
+   released, and pass their own `ProjectFiles`.
