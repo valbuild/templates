@@ -18,14 +18,40 @@
  * - and, the one that matters most, nothing LEFT after a feature is removed
  *   still imports what was removed — a file or a dependency. That is the
  *   project that would not build.
+ *
+ * For every feature (`features.mjs` says what the catalog can say), also:
+ * - it has a name and a description, and what it `requires` exists;
+ * - every path and glob matches something, every script exists, and every
+ *   region file has its `val:<id>` markers, paired — and no file outside
+ *   `regions` has any, nor a marker for a feature that does not exist;
+ * - and, for EVERY subset of the template's features, the removal is run on
+ *   the template in memory, with `features.mjs` itself: it must cut every
+ *   region cleanly, and leave no import of a file or package that is gone and
+ *   no Markdown naming a deleted file. The build matrix in CI then builds the
+ *   subsets that matter; this catches the rest in seconds.
  */
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+  featuresOf,
+  filesMatching,
+  markedIds,
+  removeFeatures,
+} from "./features.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const FRAMEWORKS = ["tanstack", "nextjs"];
 const SOURCE_EXTENSIONS = [".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs"];
+const TEXT_EXTENSIONS = new Set([
+  ...SOURCE_EXTENSIONS,
+  ".md",
+  ".json",
+  ".yaml",
+  ".yml",
+  ".css",
+]);
+const isText = (file) => TEXT_EXTENSIONS.has(path.extname(file));
 const IGNORED_DIRS = new Set([
   "node_modules",
   ".output",
@@ -298,6 +324,7 @@ for (const template of catalog.templates ?? []) {
       imageUploads.file,
     ]);
   }
+  checkFeatures(template, dir, pkg, generated);
   if (template.regenerate !== undefined) {
     if (!(template.regenerate.script in (pkg.scripts ?? {}))) {
       fail(
@@ -308,6 +335,190 @@ for (const template of catalog.templates ?? []) {
     for (const file of generated) {
       if (!isSafeRelativePath(file) || !fs.existsSync(path.join(dir, file))) {
         fail(where, `regenerate: ${JSON.stringify(file)} does not exist`);
+      }
+    }
+  }
+}
+
+/** Every file under `dir`, relative to it, whatever its kind. */
+function allFiles(dir, relative = "") {
+  const out = [];
+  for (const entry of fs.readdirSync(path.join(dir, relative), {
+    withFileTypes: true,
+  })) {
+    if (IGNORED_DIRS.has(entry.name) || entry.name === ".git") continue;
+    const child = relative ? `${relative}/${entry.name}` : entry.name;
+    if (entry.isDirectory()) out.push(...allFiles(dir, child));
+    else out.push(child);
+  }
+  return out.sort();
+}
+
+/** The generic checks of every feature, and every subset of them removed. */
+function checkFeatures(template, dir, pkg, generated) {
+  const where = `catalog.json ${template.id}`;
+  const features = featuresOf(template);
+  if (features.length === 0) return;
+  const ids = new Set(features.map((feature) => feature.id));
+  const files = allFiles(dir);
+  const original = new Map();
+  const read = (file) => {
+    if (!original.has(file)) {
+      original.set(file, fs.readFileSync(path.join(dir, file), "utf8"));
+    }
+    return original.get(file);
+  };
+  const declared = { ...pkg.dependencies, ...pkg.devDependencies };
+
+  // Which files mark which features.
+  const markedIn = new Map();
+  for (const file of files.filter(isText)) {
+    for (const id of markedIds(read(file))) {
+      if (!ids.has(id) && id !== "codemap") {
+        fail(where, `${file} marks val:${id}, which is no feature of it`);
+      }
+      if (!markedIn.has(id)) markedIn.set(id, new Set());
+      markedIn.get(id).add(file);
+    }
+  }
+
+  for (const feature of features) {
+    const at = `${where} ${feature.id}`;
+    if (!/^[a-z][a-zA-Z0-9]*$/.test(feature.id)) {
+      fail(at, "an id is camelCase letters and digits");
+    }
+    const raw = template.features[feature.id];
+    if (feature.id !== "mcp" && feature.id !== "imageUploads") {
+      for (const key of ["paths", "dependencies", "scripts", "regions"]) {
+        if (!Array.isArray(raw[key])) fail(at, `${key} must be a list`);
+      }
+    }
+    for (const key of ["name", "description", "removes"]) {
+      if (typeof raw[key] !== "string" || raw[key].length === 0) {
+        fail(at, `${key} is missing: a setup assistant shows it`);
+      }
+    }
+    for (const id of feature.requires) {
+      if (!ids.has(id) || id === feature.id) {
+        fail(at, `requires ${id}, which is no other feature of it`);
+      }
+    }
+    for (const entry of feature.paths) {
+      if (!isSafeRelativePath(entry)) {
+        fail(at, `${JSON.stringify(entry)} is not a relative path inside it`);
+      } else if (filesMatching(files, entry).length === 0) {
+        fail(at, `${entry} matches no file`);
+      }
+    }
+    for (const name of feature.dependencies) {
+      if (!(name in declared)) fail(at, `${name} is not a dependency`);
+    }
+    for (const name of feature.scripts) {
+      if (!(name in (pkg.scripts ?? {}))) fail(at, `no "${name}" script`);
+    }
+    const marked = markedIn.get(feature.id) ?? new Set();
+    for (const file of feature.regions) {
+      if (!files.includes(file)) {
+        fail(at, `region file ${file} does not exist`);
+      } else if (!marked.has(file)) {
+        fail(at, `${file} has no val:${feature.id} region`);
+      }
+    }
+    for (const file of marked) {
+      if (!feature.regions.includes(file)) {
+        fail(at, `${file} has val:${feature.id} markers: list it in regions`);
+      }
+    }
+  }
+
+  // Every subset, removed in memory by the runner itself.
+  // Smallest subsets first, and each problem said once, for the first
+  // subset that shows it.
+  const list = [...ids];
+  const subsets = [];
+  for (let mask = 1; mask < 1 << list.length; mask++) {
+    subsets.push(list.filter((_, index) => mask & (1 << index)));
+  }
+  subsets.sort((a, b) => a.length - b.length);
+  const seen = new Set();
+  const said = new Set();
+  const failOnce = (at, message) => {
+    if (said.has(message)) return;
+    said.add(message);
+    fail(at, message);
+  };
+  for (const chosen of subsets) {
+    const overlay = new Map();
+    const gone = new Set();
+    const project = {
+      list: () => files.filter((file) => !gone.has(file)),
+      read: (file) =>
+        gone.has(file) || !files.includes(file)
+          ? null
+          : overlay.has(file)
+            ? overlay.get(file)
+            : read(file),
+      write: (file, text) => void overlay.set(file, text),
+      remove: (file) => void gone.add(file),
+    };
+    const result = removeFeatures(project, template, chosen);
+    // `requires` folds some subsets into others: check each outcome once.
+    const key = result.removed.join(",");
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const at = `${where} without ${key}`;
+    for (const problem of result.problems) failOnce(at, problem);
+    const left = new Set(project.list());
+    const removedPackages = new Set(
+      features
+        .filter((feature) => result.removed.includes(feature.id))
+        .flatMap((feature) => feature.dependencies),
+    );
+    const deletedDirs = new Set();
+    for (const file of gone) {
+      let parent = path.posix.dirname(file);
+      while (parent !== ".") {
+        if (![...left].some((other) => other.startsWith(`${parent}/`))) {
+          deletedDirs.add(parent);
+        }
+        parent = path.posix.dirname(parent);
+      }
+    }
+    // A replaced file says in a comment how to put back what it replaced.
+    const replaced = features
+      .filter((feature) => result.removed.includes(feature.id))
+      .flatMap((feature) => Object.keys(feature.replace));
+    for (const file of left) {
+      if (generated.includes(file) || replaced.includes(file)) continue;
+      const ext = path.extname(file);
+      if (SOURCE_EXTENSIONS.includes(ext)) {
+        for (const specifier of importsOf(project.read(file))) {
+          const clean = specifier.replace(/\?.*$/, "");
+          if (clean.startsWith(".") || clean.startsWith("#/")) {
+            const relative = clean.startsWith("#/")
+              ? path.posix.relative(
+                  path.posix.dirname(file),
+                  `src/${clean.slice(2)}`,
+                ) || "."
+              : clean;
+            const resolved = candidatesFor(file, relative).some((candidate) =>
+              left.has(candidate),
+            );
+            if (!resolved) {
+              failOnce(at, `${file} imports ${specifier}, which is gone`);
+            }
+          } else if (removedPackages.has(packageOf(clean))) {
+            failOnce(at, `${file} imports ${specifier}, whose package is gone`);
+          }
+        }
+      } else if (ext === ".md") {
+        const text = project.read(file);
+        for (const match of text.matchAll(/`([^`\n]+)`|\]\(([^)\s]+)\)/g)) {
+          const token = (match[1] ?? match[2]).replace(/\/$/, "");
+          if (gone.has(token) || deletedDirs.has(token)) {
+            failOnce(at, `${file} names ${token}, which is gone`);
+          }
+        }
       }
     }
   }

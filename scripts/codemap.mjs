@@ -20,11 +20,12 @@
  *
  *   <!-- val:codemap:start -->  ...  <!-- val:codemap:end -->
  *
- * which `npm create @valbuild` leaves alone: it cuts only `val:mcp` regions
- * (`removeMarkedSection` in valbuild/val, packages/create/src/features.ts).
- * For the same reason nothing that serves MCP is in the map — it has to stay
- * true in a project that declined MCP, and `catalog.mjs --check` fails a
- * mention of it outside the `val:mcp` region.
+ * Nothing that serves MCP is in the map — it has to stay true in a project
+ * that declined MCP, and `catalog.mjs --check` fails a mention of it outside
+ * the `val:mcp` region. Every other feature in the catalog is in it, and each
+ * line that names a feature's file is wrapped in that feature's region
+ * (`<!-- val:blog:start -->` … `end`), so removing the feature
+ * (`features.mjs`) cuts the lines about it and the map stays true.
  *
  * `--check` fails when
  * - a map is not what the template's files say today (a renamed component, a
@@ -43,6 +44,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { featuresOf, filesMatching } from "./features.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const START = "<!-- val:codemap:start -->";
@@ -664,6 +666,79 @@ function generate(project) {
 }
 
 /* ------------------------------------------------------------------------
+ * Feature regions
+ * --------------------------------------------------------------------- */
+
+/**
+ * Wrap each line of the map that names a file of a removable feature in that
+ * feature's region, and runs of lines with the same features in one.
+ *
+ * A line names a file by its path, a folder the feature takes whole, or a
+ * file's bare name where no file that stays has that name too.
+ */
+function withFeatureRegions(map, template, files) {
+  const features = featuresOf(template).filter(
+    (feature) => feature.id !== "mcp" && feature.id !== "imageUploads",
+  );
+  if (features.length === 0) return map;
+  const owned = features.map((feature) => {
+    const own = new Set(
+      feature.paths.flatMap((entry) => filesMatching(files, entry)),
+    );
+    return { id: feature.id, own };
+  });
+  const everyOwned = new Set(owned.flatMap(({ own }) => [...own]));
+  const keptNames = new Set(
+    files.filter((file) => !everyOwned.has(file)).map(baseName),
+  );
+  const featuresOfLine = (line) => {
+    const ids = [];
+    const tokens = [...line.matchAll(/`([^`\n]+)`/g)].map((match) =>
+      match[1].replace(/\/$/, ""),
+    );
+    for (const { id, own } of owned) {
+      const named = tokens.some(
+        (token) =>
+          own.has(token) ||
+          // A folder, only where the feature takes all of it.
+          (files.some((file) => file.startsWith(`${token}/`)) &&
+            files
+              .filter((file) => file.startsWith(`${token}/`))
+              .every((file) => own.has(file))) ||
+          (!token.includes("/") &&
+            /\.\w+$/.test(token) &&
+            !keptNames.has(token) &&
+            [...own].some((file) => baseName(file) === token)),
+      );
+      if (named) ids.push(id);
+    }
+    return ids;
+  };
+  const out = [];
+  let open = [];
+  for (const line of map.split("\n")) {
+    const ids = line.trim() === "" ? [] : featuresOfLine(line);
+    if (ids.join() !== open.join()) {
+      // Markers are blocks of their own, with a blank line between them and
+      // the text, which is how Prettier writes them.
+      const markers = [
+        ...[...open].reverse().map((id) => `<!-- val:${id}:end -->`),
+        ...ids.map((id) => `<!-- val:${id}:start -->`),
+      ];
+      if (out.length > 0 && out.at(-1) !== "") out.push("");
+      out.push(...markers);
+      if (line !== "") out.push("");
+      open = ids;
+    }
+    out.push(line);
+  }
+  if (open.length > 0) {
+    out.push("", ...[...open].reverse().map((id) => `<!-- val:${id}:end -->`));
+  }
+  return out.join("\n");
+}
+
+/* ------------------------------------------------------------------------
  * AGENTS.md
  * --------------------------------------------------------------------- */
 
@@ -777,7 +852,9 @@ let written = 0;
 for (const template of catalog.templates) {
   const mcp = template.features?.mcp?.paths ?? [];
   const project = loadTemplate(template, mcp);
-  const { text: map, usedNotes: used } = generate(project);
+  const generated = generate(project);
+  const used = generated.usedNotes;
+  const map = withFeatureRegions(generated.text, template, project.files);
   // A map the rules above could not read is worse than none: say so, rather
   // than write `null` or an empty list into a prompt.
   if (!/^- `\/` — /m.test(map)) {

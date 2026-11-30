@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { val } from "../../val.config";
 import { NotFound } from "../components/NotFound";
-import { AnySection } from "../components/sections/AnySection";
+import { HomeSection } from "../components/home/HomeSection";
 import { useValRoute } from "../val/val.hooks";
 import { fetchValRoute } from "../val/val.server";
 import pageVal from "./_site.index.val";
@@ -37,6 +37,16 @@ export const Route = createFileRoute("/_site/")({
         ? [{ name: "description", content: loaderData.description }]
         : []),
     ],
+    // val:blog:start
+    links: [
+      {
+        rel: "alternate",
+        type: "application/rss+xml",
+        title: "RSS",
+        href: "/rss.xml",
+      },
+    ],
+    // val:blog:end
   }),
   component: Home,
 });
@@ -66,7 +76,7 @@ function Home() {
   return (
     <main>
       {pageContent.sections.map((section, index) => (
-        <AnySection
+        <HomeSection
           key={`${section.type}-${index}`}
           section={section}
           priority={index === 0}

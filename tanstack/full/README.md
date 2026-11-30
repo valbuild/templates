@@ -12,6 +12,40 @@ Everything about how it looks is content too: pick one of four presets in
 shape, density — in Val Studio. Every colour is built so that text stays
 readable, in light and dark mode, whatever you pick.
 
+What the site has besides its front page:
+
+- **Sections** that every page is built from, in light and dark.
+
+<!-- val:blog:start -->
+
+- **A blog** at `/blog`: posts, authors and an RSS feed at `/rss.xml`. See
+  [src/components/blog/README.md](src/components/blog/README.md).
+
+<!-- val:blog:end -->
+<!-- val:docs:start -->
+
+- **Documentation** at `/docs`, with a sidebar worked out from the pages. See
+  [src/components/docs/README.md](src/components/docs/README.md).
+
+<!-- val:docs:end -->
+<!-- val:products:start -->
+
+- **Example product pages** at `/products/product-1`: one route that serves a
+  page per entry. Delete them when you no longer need the example.
+
+<!-- val:products:end -->
+<!-- val:styleguide:start -->
+
+- **A style guide** at `/styleguide`: every component in the current theme.
+
+<!-- val:styleguide:end -->
+<!-- val:storybook:start -->
+
+- **Storybook** (`pnpm storybook`): the same components one by one, with every
+  preset and light/dark in its toolbar.
+
+<!-- val:storybook:end -->
+
 ## Getting Started
 
 Install the dependencies and run the development server with the package
@@ -28,9 +62,7 @@ bun install && bun dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the
-result, and [http://localhost:3000/styleguide](http://localhost:3000/styleguide)
-for every component in the current theme. `pnpm storybook` shows the same
-components one by one, with every preset and light/dark in its toolbar. Start editing at `src/routes/_site.index.val.ts` — the page updates as
+result. Start editing at `src/routes/_site.index.val.ts` — the page updates as
 you save.
 
 ## Val Studio
@@ -70,10 +102,26 @@ A Val module that holds a page's content is named after the route file it sits
 beside — the `.tsx` becomes `.val.ts` — and its keys are the URLs that route
 serves:
 
-| Route file                           | Content module                          | Keys                  |
-| ------------------------------------ | --------------------------------------- | --------------------- |
-| `src/routes/_site.index.tsx`         | `src/routes/_site.index.val.ts`         | `/`                   |
-| `src/routes/_site.products.$sku.tsx` | `src/routes/_site.products.$sku.val.ts` | `/products/product-1` |
+- `src/routes/_site.index.tsx` → `src/routes/_site.index.val.ts`, key `/`
+
+<!-- val:blog:start -->
+
+- `src/routes/_site.blog.$slug.tsx` → `src/routes/_site.blog.$slug.val.ts`,
+  keys `/blog/hello-world`, …
+
+<!-- val:blog:end -->
+<!-- val:docs:start -->
+
+- `src/routes/_site.docs.$.tsx` → `src/routes/_site.docs.$.val.ts`, keys
+  `/docs/getting-started/installation`, … (`$` is a splat: any depth)
+
+<!-- val:docs:end -->
+<!-- val:products:start -->
+
+- `src/routes/_site.products.$sku.tsx` → `src/routes/_site.products.$sku.val.ts`,
+  key `/products/product-1`
+
+<!-- val:products:end -->
 
 `.` and `/` both separate segments, `$param` is a parameter, `$` on its own is
 a splat, and `index`, `route`, `(groups)` and `_pathless` layouts add no URL
@@ -83,7 +131,7 @@ the route's pattern, and Val Studio lists these modules as a sitemap under
 
 `*.val.ts` files under `src/routes` are excluded from the route generator by
 `routeFileIgnorePattern`, set in both `vite.config.ts` and `tsr.config.json`.
-Without it the generator reads `products.$sku.val.ts` as a route.
+Without it the generator reads `_site.index.val.ts` as a route.
 
 ## Reading content
 
@@ -101,7 +149,7 @@ does — `head` metadata, a redirect, a `notFound()` that must happen during the
 request. It has to go through `createServerFn`: a route `loader` runs in the
 browser too, so importing `src/val/val.server.ts` into one puts
 `@valbuild/server` (and Node's `fs`) in the client bundle.
-`src/routes/_site.products.$sku.tsx` shows both halves.
+`src/routes/_site.index.tsx` shows both halves.
 
 ## Architecture
 

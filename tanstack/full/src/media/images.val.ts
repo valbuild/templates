@@ -17,6 +17,20 @@ export default c.define(
       .describe("What the image shows, for people who cannot see it."),
   }),
   {
+    // val:blog:start
+    "/public/val/images/avatar-ada.svg": {
+      width: 256,
+      height: 256,
+      mimeType: "image/svg+xml",
+      alt: "Portrait of Ada",
+    },
+    "/public/val/images/avatar-linus.svg": {
+      width: 256,
+      height: 256,
+      mimeType: "image/svg+xml",
+      alt: "Portrait of Linus",
+    },
+    // val:blog:end
     "/public/val/images/hero-dusk.svg": {
       width: 2400,
       height: 1200,

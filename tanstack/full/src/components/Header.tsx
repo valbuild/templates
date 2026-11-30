@@ -20,6 +20,25 @@ export default function Header({ toggle }: { toggle: boolean }) {
           >
             Home
           </Link>
+          {/* val:blog:start */}
+          <Link
+            to="/blog"
+            className="text-fg-muted no-underline hover:text-fg"
+            activeProps={{ className: "text-fg" }}
+          >
+            Blog
+          </Link>
+          {/* val:blog:end */}
+          {/* val:docs:start */}
+          <Link
+            to="/docs"
+            className="text-fg-muted no-underline hover:text-fg"
+            activeProps={{ className: "text-fg" }}
+          >
+            Docs
+          </Link>
+          {/* val:docs:end */}
+          {/* val:products:start */}
           <Link
             to="/products/$sku"
             params={{ sku: "product-1" }}
@@ -28,6 +47,7 @@ export default function Header({ toggle }: { toggle: boolean }) {
           >
             Example product
           </Link>
+          {/* val:products:end */}
           {/*
             A plain anchor, not a router Link: /val is Val Studio, a separate
             app that must be loaded with a full page navigation rather than
