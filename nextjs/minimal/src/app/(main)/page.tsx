@@ -27,7 +27,10 @@ export default async function Home() {
          * page's content with the page beside it (`canvas=1`), not on the
          * Studio's empty start.
          */}
-        <Link href="/val/~/src/content/home.val.ts?canvas=1" style={styles.link}>
+        <Link
+          href="/val/~/src/content/home.val.ts?canvas=1"
+          style={styles.link}
+        >
           Open Val Studio →
         </Link>
       </p>
