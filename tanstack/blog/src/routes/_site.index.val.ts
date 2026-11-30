@@ -2,12 +2,12 @@ import { s, c, tanstackRouter } from "../../val.config";
 import {
   homeSection,
   homeSectionPreview,
-} from "../components/blog/homeSection.val";
+} from "../components/home/homeSection.val";
 import { metaPreview, metaSchema } from "../shared/meta.val";
 
 const mainPageSchema = s.object({
   meta: metaSchema,
-  // Every shared section, and Latest Posts. See `homeSection.val.ts`.
+  // Every section type, and the front page's own (`homeSection.val.ts`).
   // The preview lives on the SECTION, the value being previewed - not on the
   // array around it, which would preview the whole list as one value.
   sections: s.array(homeSection.preview(homeSectionPreview)),
@@ -40,21 +40,21 @@ export default c.define(
       sections: [
         {
           type: "hero",
-          eyebrow: "A blog on Val + TanStack Start",
-          title: "Notes from the people who build this",
+          eyebrow: "Val + TanStack Start",
+          title: "Content as code, edited like a website",
           intro:
-            "Every post here lives in the repository, and is written, previewed and published in Val Studio, on the page it appears on.",
+            "Everything on this page lives in your repository, and every word, image and colour can be changed in Val Studio without touching a line of it.",
           buttons: [
-            {
-              type: "internal",
-              label: "Read the blog",
-              href: "/blog",
-              variant: "primary",
-            },
             {
               type: "external",
               label: "Open Val Studio",
               href: "/val",
+              variant: "primary",
+            },
+            {
+              type: "external",
+              label: "Read Val's docs",
+              href: "https://val.build/docs",
               variant: "secondary",
             },
           ],
@@ -64,6 +64,7 @@ export default c.define(
           },
           surface: "default",
         },
+        // val:blog:start
         {
           type: "latest-posts",
           eyebrow: "From the blog",
@@ -71,6 +72,50 @@ export default c.define(
           intro: null,
           count: 3,
           surface: "muted",
+        },
+        // val:blog:end
+        {
+          type: "card-grid",
+          eyebrow: "Why Val",
+          title: "A CMS that lives where your code does",
+          intro: null,
+          columns: "3",
+          cards: [
+            {
+              image: { path: "/public/val/images/card-local.svg" },
+              tag: "Local first",
+              title: "Your content is in your repository",
+              text: "Typed by schemas, reviewed in pull requests, and versioned with Git. No signup to start.",
+              link: {
+                type: "file",
+                label: "Download the guide (PDF)",
+                file: { path: "/public/val/files/getting-started.pdf" },
+              },
+            },
+            {
+              image: { path: "/public/val/images/card-visual.svg" },
+              tag: "Visual editing",
+              title: "Click the page to change it",
+              text: "Editors change text and images on the page itself, and see the result before anyone else does.",
+              link: {
+                type: "external",
+                label: "Open Val Studio",
+                href: "/val",
+              },
+            },
+            {
+              image: { path: "/public/val/images/card-theme.svg" },
+              tag: "Themeable",
+              title: "The look is content too",
+              text: "Pick a preset, then change colours, fonts and shapes in the Studio. Text stays readable whatever you choose.",
+              link: {
+                type: "external",
+                label: "Change the theme",
+                href: "/val",
+              },
+            },
+          ],
+          surface: "default",
         },
         {
           type: "image-text",
@@ -98,6 +143,32 @@ export default c.define(
               ],
             },
           ],
+        },
+        {
+          type: "media-carousel",
+          eyebrow: "Gallery",
+          title: "Images from the Studio",
+          intro:
+            "Upload an image, set its focal point, and it stays in frame however the layout crops it.",
+          slides: [
+            {
+              image: { path: "/public/val/images/forest.svg" },
+              caption: "Morning, inland.",
+            },
+            {
+              image: { path: "/public/val/images/desert.svg" },
+              caption: "Afternoon in the dunes.",
+            },
+            {
+              image: { path: "/public/val/images/night.svg" },
+              caption: "Night over the ridge.",
+            },
+            {
+              image: { path: "/public/val/images/coast.svg" },
+              caption: "Back to the coast.",
+            },
+          ],
+          surface: "default",
         },
         {
           type: "accordion",
@@ -147,46 +218,22 @@ export default c.define(
                 {
                   tag: "p",
                   children: [
-                    "Open the theme in Val Studio. Pick one of four presets, then override what you like: colours, fonts, button shape, spacing. The style guide at ",
+                    "Open the theme in Val Studio. Pick one of four presets, then override what you like: colours, fonts, button shape, spacing.",
+                    // val:styleguide:start
+                    " The style guide at ",
                     {
                       tag: "span",
                       styles: ["italic"],
                       children: ["/styleguide"],
                     },
                     " shows every component in the current theme.",
+                    // val:styleguide:end
                   ],
                 },
               ],
             },
           ],
           surface: "default",
-        },
-        {
-          type: "title-text",
-          surface: "brand",
-          title: "Follow along",
-          text: [
-            {
-              tag: "p",
-              children: [
-                "Every post, newest first, in any feed reader: subscribe to the RSS feed.",
-              ],
-            },
-          ],
-          buttons: [
-            {
-              type: "external",
-              href: "/rss.xml",
-              label: "Subscribe to the feed",
-              variant: "primary",
-            },
-            {
-              type: "internal",
-              href: "/blog",
-              label: "Read the blog",
-              variant: "secondary",
-            },
-          ],
         },
       ],
     },

@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { val } from "../../val.config";
 import { NotFound } from "../components/NotFound";
-import { HomeSection } from "../components/blog/HomeSection";
+import { HomeSection } from "../components/home/HomeSection";
 import { useValRoute } from "../val/val.hooks";
 import { fetchValRoute } from "../val/val.server";
 import pageVal from "./_site.index.val";
@@ -37,6 +37,7 @@ export const Route = createFileRoute("/_site/")({
         ? [{ name: "description", content: loaderData.description }]
         : []),
     ],
+    // val:blog:start
     links: [
       {
         rel: "alternate",
@@ -45,6 +46,7 @@ export const Route = createFileRoute("/_site/")({
         href: "/rss.xml",
       },
     ],
+    // val:blog:end
   }),
   component: Home,
 });

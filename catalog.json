@@ -173,6 +173,72 @@
         "catalog/screenshots/tanstack-blog-dark.png"
       ],
       "features": {
+        "blog": {
+          "name": "Blog",
+          "description": "A blog: posts with authors, the newest on the front page, and an RSS feed",
+          "removes": "The /blog pages, the RSS feed, the authors, the Latest posts section, and the blog's link in the menu",
+          "requires": [],
+          "paths": [
+            "src/components/blog",
+            "src/content/authors.val.ts",
+            "src/routes/_site.blog.*",
+            "src/routes/rss[.]xml.ts",
+            "public/val/images/avatar-*.svg"
+          ],
+          "dependencies": [],
+          "scripts": [],
+          "regions": [
+            "val.modules.ts",
+            "src/components/Header.tsx",
+            "src/components/home/homeSection.val.ts",
+            "src/components/home/HomeSection.tsx",
+            "src/routes/_site.index.tsx",
+            "src/routes/_site.index.val.ts",
+            "src/media/images.val.ts",
+            "README.md",
+            "AGENTS.md"
+          ]
+        },
+        "styleguide": {
+          "name": "Style guide",
+          "description": "A style guide page that shows every component in the site's current look",
+          "removes": "The /styleguide page",
+          "requires": [],
+          "paths": [
+            "src/routes/_site.styleguide.tsx",
+            "src/styleguide"
+          ],
+          "dependencies": [],
+          "scripts": [],
+          "regions": [
+            "src/routes/_site.index.val.ts",
+            "README.md",
+            "AGENTS.md"
+          ]
+        },
+        "storybook": {
+          "name": "Storybook",
+          "description": "Storybook, where developers work on one component at a time",
+          "removes": "Storybook, its stories and its packages. The site itself does not change",
+          "requires": [],
+          "paths": [
+            ".storybook",
+            "src/**/*.stories.tsx"
+          ],
+          "dependencies": [
+            "storybook",
+            "@storybook/react",
+            "@storybook/react-vite"
+          ],
+          "scripts": [
+            "storybook",
+            "build-storybook"
+          ],
+          "regions": [
+            "README.md",
+            "AGENTS.md"
+          ]
+        },
         "mcp": {
           "name": "Coding agents (MCP)",
           "description": "Let coding agents read and edit the site's content",
@@ -228,6 +294,66 @@
         "catalog/screenshots/tanstack-docs-dark.png"
       ],
       "features": {
+        "docs": {
+          "name": "Docs",
+          "description": "Documentation pages, with a sidebar, code blocks and callouts",
+          "removes": "The /docs pages, their sidebar, the docs link in the menu and on the front page",
+          "requires": [],
+          "paths": [
+            "src/components/docs",
+            "src/routes/_site.docs.tsx",
+            "src/routes/_site.docs.*"
+          ],
+          "dependencies": [],
+          "scripts": [],
+          "regions": [
+            "val.modules.ts",
+            "src/components/Header.tsx",
+            "src/routes/_site.index.val.ts",
+            "README.md",
+            "AGENTS.md"
+          ]
+        },
+        "styleguide": {
+          "name": "Style guide",
+          "description": "A style guide page that shows every component in the site's current look",
+          "removes": "The /styleguide page",
+          "requires": [],
+          "paths": [
+            "src/routes/_site.styleguide.tsx",
+            "src/styleguide"
+          ],
+          "dependencies": [],
+          "scripts": [],
+          "regions": [
+            "src/routes/_site.index.val.ts",
+            "README.md",
+            "AGENTS.md"
+          ]
+        },
+        "storybook": {
+          "name": "Storybook",
+          "description": "Storybook, where developers work on one component at a time",
+          "removes": "Storybook, its stories and its packages. The site itself does not change",
+          "requires": [],
+          "paths": [
+            ".storybook",
+            "src/**/*.stories.tsx"
+          ],
+          "dependencies": [
+            "storybook",
+            "@storybook/react",
+            "@storybook/react-vite"
+          ],
+          "scripts": [
+            "storybook",
+            "build-storybook"
+          ],
+          "regions": [
+            "README.md",
+            "AGENTS.md"
+          ]
+        },
         "mcp": {
           "name": "Coding agents (MCP)",
           "description": "Let coding agents read and edit the site's content",

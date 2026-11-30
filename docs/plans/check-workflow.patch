@@ -1,0 +1,82 @@
+diff --git a/.github/workflows/check.yml b/.github/workflows/check.yml
+index b54d054..deeaae9 100644
+--- a/.github/workflows/check.yml
++++ b/.github/workflows/check.yml
+@@ -23,6 +23,8 @@ jobs:
+       - run: node scripts/release-age.mjs --check
+       - run: node scripts/studio-ui.mjs --check
+       - run: node scripts/codemap.mjs --check
++      - run: node scripts/derive.mjs --check
++      - run: node --test scripts/features.test.mjs
+ 
+   # A fresh `pnpm install` of every template, as a person who just created a
+   # project runs it: an empty store, no --frozen-lockfile, and every pnpm they
+@@ -59,6 +61,8 @@ jobs:
+           cache: pnpm
+           cache-dependency-path: tanstack/full/pnpm-lock.yaml
+       - run: pnpm install --frozen-lockfile
++      # What the build writes, and what `npm create` regenerates after a removal.
++      - run: pnpm run generate-routes && git diff --exit-code src/routeTree.gen.ts
+       - run: pnpm run typecheck
+       - run: pnpm run lint
+       - run: pnpm exec prettier --check .
+@@ -67,6 +71,41 @@ jobs:
+       - run: pnpm exec val validate
+       - run: pnpm run build-storybook
+ 
++  # Full with features removed, as `npm create @valbuild`, admin.val.build/new
++  # and the setup assistant make it, through every check Full itself passes.
++  # `catalog.mjs --check` (above) already runs every subset for dangling
++  # imports in seconds; these build the ones that matter. Blog (without docs,
++  # products) and Docs (without blog, products) are the derived templates,
++  # built by their own jobs. See scripts/removal-check.mjs.
++  tanstack-full-without:
++    name: tanstack/full without ${{ matrix.remove }}
++    runs-on: ubuntu-latest
++    strategy:
++      fail-fast: false
++      matrix:
++        remove:
++          - blog
++          - docs
++          - products
++          - styleguide
++          - storybook
++          - mcp
++          - imageUploads
++          - blog docs products
++          - blog docs products styleguide storybook
++          - --all
++    steps:
++      - uses: actions/checkout@v4
++      - uses: pnpm/action-setup@v4
++        with:
++          version: 10
++      - uses: actions/setup-node@v4
++        with:
++          node-version: 22
++          cache: pnpm
++          cache-dependency-path: tanstack/full/pnpm-lock.yaml
++      - run: node scripts/removal-check.mjs tanstack/full ${{ matrix.remove }}
++
+   tanstack-blog:
+     runs-on: ubuntu-latest
+     defaults:
+@@ -83,6 +122,8 @@ jobs:
+           cache: pnpm
+           cache-dependency-path: tanstack/blog/pnpm-lock.yaml
+       - run: pnpm install --frozen-lockfile
++      # What the build writes, and what `npm create` regenerates after a removal.
++      - run: pnpm run generate-routes && git diff --exit-code src/routeTree.gen.ts
+       - run: pnpm run typecheck
+       - run: pnpm run lint
+       - run: pnpm exec prettier --check .
+@@ -107,6 +148,8 @@ jobs:
+           cache: pnpm
+           cache-dependency-path: tanstack/docs/pnpm-lock.yaml
+       - run: pnpm install --frozen-lockfile
++      # What the build writes, and what `npm create` regenerates after a removal.
++      - run: pnpm run generate-routes && git diff --exit-code src/routeTree.gen.ts
+       - run: pnpm run typecheck
+       - run: pnpm run lint
+       - run: pnpm exec prettier --check .

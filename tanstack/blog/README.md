@@ -3,18 +3,36 @@
 A [Val Build](https://val.build) site on [TanStack Start](https://tanstack.com/start),
 bootstrapped with `npm create @valbuild` (or `pnpm create @valbuild`).
 
-This is the **blog** template: a front page, a blog at `/blog` with one page
-per post, authors, and an RSS feed at `/rss.xml` — on the same theme, sections
-and components as the Full template.
-
 Content lives in `*.val.ts` files in this repository — type-checked,
 refactorable, reviewable in a pull request — and non-developers edit it in Val
-Studio at `/val`, where a new post is **New page** under `/blog`.
+Studio at `/val`.
 
 Everything about how it looks is content too: pick one of four presets in
 `src/theme/theme.val.ts` and override what you like — colours, fonts, button
 shape, density — in Val Studio. Every colour is built so that text stays
 readable, in light and dark mode, whatever you pick.
+
+What the site has besides its front page:
+
+- **Sections** that every page is built from, in light and dark.
+
+<!-- val:blog:start -->
+
+- **A blog** at `/blog`: posts, authors and an RSS feed at `/rss.xml`. See
+  [src/components/blog/README.md](src/components/blog/README.md).
+
+<!-- val:blog:end -->
+<!-- val:styleguide:start -->
+
+- **A style guide** at `/styleguide`: every component in the current theme.
+
+<!-- val:styleguide:end -->
+<!-- val:storybook:start -->
+
+- **Storybook** (`pnpm storybook`): the same components one by one, with every
+  preset and light/dark in its toolbar.
+
+<!-- val:storybook:end -->
 
 ## Getting Started
 
@@ -32,9 +50,7 @@ bun install && bun dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the
-result, and [http://localhost:3000/styleguide](http://localhost:3000/styleguide)
-for every component in the current theme. `pnpm storybook` shows the same
-components one by one, with every preset and light/dark in its toolbar. Start editing at `src/routes/_site.index.val.ts` — the page updates as
+result. Start editing at `src/routes/_site.index.val.ts` — the page updates as
 you save.
 
 ## Val Studio
@@ -52,20 +68,17 @@ The overlay then appears on every page, and anything read through the hooks in
 
 ## File structure
 
-| Path                         | What it is                                                    |
-| ---------------------------- | ------------------------------------------------------------- |
-| `val.config.ts`              | Your Val instance: `s`, `c`, `val`, `tanstackRouter`          |
-| `val.modules.ts`             | **Every module must be registered here**                      |
-| `src/val/val.hooks.ts`       | `useVal` / `useValRoute` — how components read content        |
-| `src/val/val.server.ts`      | The Val API, and content reads that must happen on the server |
-| `src/routes/_site.tsx`       | The site's layout: header, footer, `ValProvider`              |
-| `src/routes/_site.*.val.ts`  | A page's content                                              |
-| `src/routes/val/`            | Val Studio                                                    |
-| `src/routes/api/val.$.ts`    | The Val API endpoint                                          |
-| `src/components/`            | TABS components — see `src/components/README.md`              |
-| `src/components/blog/`       | The post schema, cards, byline, body and Latest Posts         |
-| `src/content/authors.val.ts` | The authors a post can name                                   |
-| `src/routes/rss[.]xml.ts`    | The RSS feed                                                  |
+| Path                        | What it is                                                    |
+| --------------------------- | ------------------------------------------------------------- |
+| `val.config.ts`             | Your Val instance: `s`, `c`, `val`, `tanstackRouter`          |
+| `val.modules.ts`            | **Every module must be registered here**                      |
+| `src/val/val.hooks.ts`      | `useVal` / `useValRoute` — how components read content        |
+| `src/val/val.server.ts`     | The Val API, and content reads that must happen on the server |
+| `src/routes/_site.tsx`      | The site's layout: header, footer, `ValProvider`              |
+| `src/routes/_site.*.val.ts` | A page's content                                              |
+| `src/routes/val/`           | Val Studio                                                    |
+| `src/routes/api/val.$.ts`   | The Val API endpoint                                          |
+| `src/components/`           | TABS components — see `src/components/README.md`              |
 
 Put every page of your site under the `_site` layout (or another layout you
 add). `__root.tsx` is the document shell for **every** route, Val Studio
@@ -77,11 +90,14 @@ A Val module that holds a page's content is named after the route file it sits
 beside — the `.tsx` becomes `.val.ts` — and its keys are the URLs that route
 serves:
 
-| Route file                        | Content module                       | Keys                |
-| --------------------------------- | ------------------------------------ | ------------------- |
-| `src/routes/_site.index.tsx`      | `src/routes/_site.index.val.ts`      | `/`                 |
-| `src/routes/_site.blog.index.tsx` | `src/routes/_site.blog.index.val.ts` | `/blog`             |
-| `src/routes/_site.blog.$slug.tsx` | `src/routes/_site.blog.$slug.val.ts` | `/blog/hello-world` |
+- `src/routes/_site.index.tsx` → `src/routes/_site.index.val.ts`, key `/`
+
+<!-- val:blog:start -->
+
+- `src/routes/_site.blog.$slug.tsx` → `src/routes/_site.blog.$slug.val.ts`,
+  keys `/blog/hello-world`, …
+
+<!-- val:blog:end -->
 
 `.` and `/` both separate segments, `$param` is a parameter, `$` on its own is
 a splat, and `index`, `route`, `(groups)` and `_pathless` layouts add no URL
@@ -91,7 +107,7 @@ the route's pattern, and Val Studio lists these modules as a sitemap under
 
 `*.val.ts` files under `src/routes` are excluded from the route generator by
 `routeFileIgnorePattern`, set in both `vite.config.ts` and `tsr.config.json`.
-Without it the generator reads `blog.$slug.val.ts` as a route.
+Without it the generator reads `_site.index.val.ts` as a route.
 
 ## Reading content
 
@@ -109,31 +125,7 @@ does — `head` metadata, a redirect, a `notFound()` that must happen during the
 request. It has to go through `createServerFn`: a route `loader` runs in the
 browser too, so importing `src/val/val.server.ts` into one puts
 `@valbuild/server` (and Node's `fs`) in the client bundle.
-`src/routes/_site.blog.$slug.tsx` shows both halves.
-
-## The blog
-
-A post is an entry in `src/routes/_site.blog.$slug.val.ts`, keyed by its URL:
-a title, a description (shown on every card, and to search engines), a date,
-an author, a cover and a body. The schema is in
-`src/components/blog/post.val.ts`.
-
-- **Posts are listed newest first**, by their date, everywhere: `/blog`, the
-  front page's Latest Posts section and the feed. Nothing has to be ordered by
-  hand.
-- **An author is picked from a list**, `src/content/authors.val.ts`, by key —
-  so renaming someone renames them on every post.
-- **Images in a post come from the image library**, like every other image on
-  the site.
-- **Links in a post may go anywhere.** The rest of the site's rich text checks
-  every link against the site's own routes; a post's body takes any `https://`
-  link too.
-- **The feed** at `/rss.xml` reads what the requester would see, so an editor
-  in preview gets their drafts in it. It is not marked cacheable for that
-  reason.
-
-The front page's sections are every shared section plus **Latest Posts**,
-which only this template has: see `src/components/blog/homeSection.val.ts`.
+`src/routes/_site.index.tsx` shows both halves.
 
 ## Architecture
 

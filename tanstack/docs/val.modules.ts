@@ -17,6 +17,8 @@ export default modules(config, [
   { def: () => import("./src/media/icons.val") },
   { def: () => import("./src/media/fonts.val") },
   { def: () => import("./src/routes/_site.index.val") },
+  // val:docs:start
   { def: () => import("./src/routes/_site.docs.index.val") },
   { def: () => import("./src/routes/_site.docs.$.val") },
+  // val:docs:end
 ]);

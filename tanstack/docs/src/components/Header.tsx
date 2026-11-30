@@ -20,6 +20,7 @@ export default function Header({ toggle }: { toggle: boolean }) {
           >
             Home
           </Link>
+          {/* val:docs:start */}
           <Link
             to="/docs"
             className="text-fg-muted no-underline hover:text-fg"
@@ -27,6 +28,7 @@ export default function Header({ toggle }: { toggle: boolean }) {
           >
             Docs
           </Link>
+          {/* val:docs:end */}
           {/*
             A plain anchor, not a router Link: /val is Val Studio, a separate
             app that must be loaded with a full page navigation rather than

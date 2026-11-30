@@ -4,15 +4,17 @@ Every template that `npm create @valbuild` can make, in one repository, so they
 can share code.
 
 ```
-tanstack/full/       Full on TanStack Start: a themeable design system + sections
+tanstack/full/       Full on TanStack Start: a themeable design system + sections, a blog, docs
 tanstack/minimal/    Minimal on TanStack Start: Val wired in, one black-and-white page
-tanstack/blog/       Blog on TanStack Start: Full's theme and sections, a blog, authors, RSS
-tanstack/docs/       Docs on TanStack Start: nested pages, a sidebar worked out from the pages
+tanstack/blog/       Blog: tanstack/full without docs and products, written by derive.mjs
+tanstack/docs/       Docs: tanstack/full without blog and products, written by derive.mjs
 nextjs/full/         Full on Next.js (App Router), with the same components
 nextjs/minimal/      Minimal on Next.js
 shared/              code that more than one template is made of
-templates.json       which parts of shared/ each template uses
+templates.json       which parts of shared/ each template uses, and which are derived
 scripts/sync.mjs     copies shared/ into the templates
+scripts/features.mjs removes optional features from a project (see "Features")
+scripts/derive.mjs   writes the derived templates from the one they come from
 catalog.json         what `npm create @valbuild` and admin.val.build/new offer
 mirrors.json         the template repositories /new seeds from and copies, see below
 scripts/mirror.sh    publishes them, then has valbuild/home reseed
@@ -36,7 +38,8 @@ CSS framework, no components, no theme.
 
 Every template serves Val's content tools over MCP at `/api/mcp`, which
 `npm create @valbuild` can leave out. Which files, dependencies and doc sections
-that removes is listed per template in `catalog.json` (below).
+that removes is listed per template in `catalog.json` (below). Full has more
+optional features, the blog and the docs among them: see "Features".
 
 The old starters (`valbuild/template-tanstack-starter` and
 `valbuild/template-nextjs-starter`) were brought in with their history and then
@@ -123,6 +126,62 @@ VAL_TEMPLATES_REF=my-branch npm create @valbuild@latest
 Screenshots are 1440×900, of the home page with nothing edited, in light and
 dark, from a production build.
 
+## Features, and taking them out
+
+`tanstack/full` has every feature a site might start with, and a project is
+made by REMOVING the ones it does not want, never by writing one. Each is an
+entry under `features` in `catalog.json`:
+
+| id             | What it is                                        | Requires |
+| -------------- | ------------------------------------------------- | -------- |
+| `blog`         | `/blog`, posts, authors, `/rss.xml`, Latest posts |          |
+| `docs`         | `/docs`, with a sidebar worked out from the pages |          |
+| `products`     | the example product pages, `/products/<sku>`      |          |
+| `styleguide`   | `/styleguide`                                     |          |
+| `storybook`    | Storybook and every story                         |          |
+| `mcp`          | Val's content tools at `/api/mcp`                 |          |
+| `imageUploads` | image uploads through those tools                 | `mcp`    |
+
+Each says, for a person choosing (`name`, `description`, `removes`), and for
+the runner:
+
+- `paths`: files, directories and globs to delete;
+- `dependencies` and `scripts`: what goes from `package.json` (and
+  `allowBuilds`);
+- `regions`: the files with a marked region for it. A region is every line
+  from a `val:<id>:start` marker to its `val:<id>:end`, each a line of its
+  own in the file's comment syntax: `// val:blog:start` in code,
+  `{/* val:blog:start */}` in JSX, `<!-- val:blog:start -->` in Markdown;
+- `requires`: features it cannot exist without, removed with them.
+
+`scripts/features.mjs` is the runner: `removeFeatures(project, template, ids)`,
+no dependencies and nothing from Node, so the same removal runs in
+`npm create @valbuild`, on a server, or in a browser. `features-node.mjs` runs
+it on a folder (`node scripts/features-node.mjs remove <dir> tanstack/full blog`).
+TanStack's route tree is generated: run `generate-routes` after, where the
+project is installed, or let the build write it.
+
+Light and dark, the theme toggle, the preset, colours, fonts and corners are
+not features: they are content, in `src/theme/theme.val.ts`.
+
+**When you add something to Full that belongs to a feature** (a link to the
+blog, a section that reads the docs), put it inside that feature's region and
+list the file in its `regions`; a new file of its own goes in its `paths`.
+`node scripts/catalog.mjs --check` runs the removal of every subset of
+features in memory and fails on an import, a region or a doc left pointing at
+what is gone. `node scripts/removal-check.mjs tanstack/full <ids>` makes the
+project and runs every check on it, as CI does for the combinations in
+`.github/workflows/check.yml`.
+
+### Derived templates
+
+`tanstack/blog` and `tanstack/docs` are `tanstack/full` with features removed
+(`derived` in `templates.json`), written by `node scripts/derive.mjs` and
+committed, so degit, the catalog and the mirrors treat them as templates of
+their own. Never edit them: change Full and run the script, which also writes
+their catalog entries' `features`. CI runs `--check`. A removal that drops a
+dependency cannot be derived yet, because the lockfile is Full's.
+
 ## Each template's AGENTS.md, and its code map
 
 A template's `AGENTS.md` ships with the project, for whoever changes its code:
@@ -141,8 +200,8 @@ changes are made:
   out for any project at run time, and this is what only a template knows. `node scripts/codemap.mjs` writes it from the
   template's files, and `--check` (in CI) fails when it is no longer what they
   say. Nothing that serves MCP is in it, so it stays true in a project that
-  declined MCP; `npm create @valbuild` cuts only `val:mcp` regions and leaves
-  this one.
+  declined MCP. A line that names a feature's file is wrapped in that
+  feature's region, so removing the feature cuts it.
 - **Recipes**, hand-written: every file to touch, in order, for adding a
   section, a field, a page, a theme token, a media field. `--check` fails a
   path they name that does not exist; a file yet to be made is written with a

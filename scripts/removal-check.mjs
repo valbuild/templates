@@ -1,0 +1,137 @@
+#!/usr/bin/env node
+/*
+ * Makes a project from a template with features removed, and runs every check
+ * on it that the template itself passes.
+ *
+ *   node scripts/removal-check.mjs <template> [<feature id>...] [--dir <dir>] [--only <step,...>]
+ *
+ *   node scripts/removal-check.mjs tanstack/full blog docs
+ *   node scripts/removal-check.mjs tanstack/full --all     # every feature removed
+ *
+ * What CI's removal matrix runs, once per combination (.github/workflows/check.yml).
+ * `catalog.mjs --check` already proves, for every subset and in seconds, that
+ * nothing left imports what is gone; this proves the project then builds,
+ * typechecks, lints, is formatted, passes its tests and `val validate`, and
+ * its AGENTS.md names only files it has.
+ *
+ * The project is copied with the template's files only (no node_modules), and
+ * installed with pnpm as a person who just made it would, except from the
+ * store CI caches: `--prefer-offline`, and not `--frozen-lockfile`, because a
+ * removal that drops a dependency changes what the lockfile has to say.
+ */
+import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { featuresOf, removeFeatures } from "./features.mjs";
+import { nodeProject } from "./features-node.mjs";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const args = process.argv.slice(2);
+const option = (name) => {
+  const index = args.indexOf(name);
+  if (index === -1) return undefined;
+  const [value] = args.splice(index, 2).slice(1);
+  return value;
+};
+const dirOption = option("--dir");
+const only = option("--only")?.split(",");
+const all = args.includes("--all");
+const [templatePath, ...ids] = args.filter((arg) => arg !== "--all");
+if (!templatePath) {
+  console.error(
+    "Usage: node scripts/removal-check.mjs <template> [<feature id>... | --all] [--dir <dir>] [--only <step,...>]",
+  );
+  process.exit(2);
+}
+const catalog = JSON.parse(
+  fs.readFileSync(path.join(ROOT, "catalog.json"), "utf8"),
+);
+const template = catalog.templates.find(
+  (entry) => entry.path === templatePath || entry.id === templatePath,
+);
+if (!template) {
+  console.error(`No template ${templatePath} in catalog.json`);
+  process.exit(2);
+}
+const chosen = all ? featuresOf(template).map((feature) => feature.id) : ids;
+
+const dir = path.resolve(
+  dirOption ??
+    fs.mkdtempSync(
+      path.join(
+        os.tmpdir(),
+        `val-${template.id}-without-${chosen.join("-") || "nothing"}-`,
+      ),
+    ),
+);
+fs.rmSync(dir, { recursive: true, force: true });
+fs.mkdirSync(dir, { recursive: true });
+
+// The template's own files, as degit would download them.
+const source = nodeProject(path.join(ROOT, template.path));
+for (const file of source.list()) {
+  fs.mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
+  fs.copyFileSync(path.join(ROOT, template.path, file), path.join(dir, file));
+}
+
+const result = removeFeatures(nodeProject(dir), template, chosen);
+if (result.unknown.length > 0) {
+  console.error(`${template.id} has no feature ${result.unknown.join(", ")}`);
+  process.exit(2);
+}
+if (result.problems.length > 0) {
+  console.error(result.problems.join("\n"));
+  process.exit(1);
+}
+console.log(
+  `${dir}: ${template.id} without ${result.removed.join(", ") || "nothing"} (${result.deleted.length} files deleted, ${result.changed.length} changed)`,
+);
+
+const pkg = JSON.parse(fs.readFileSync(path.join(dir, "package.json"), "utf8"));
+const has = (script) => script in (pkg.scripts ?? {});
+const run = (label, command, commandArgs, cwd = dir) => {
+  if (only && !only.includes(label)) return;
+  console.log(`\n$ ${[command, ...commandArgs].join(" ")}`);
+  const started = Date.now();
+  execFileSync(command, commandArgs, {
+    cwd,
+    stdio: "inherit",
+    env: { ...process.env, CI: "true" },
+  });
+  console.log(
+    `  ${label}: ok (${((Date.now() - started) / 1000).toFixed(1)}s)`,
+  );
+};
+
+try {
+  run("install", "pnpm", [
+    "install",
+    "--prefer-offline",
+    "--no-frozen-lockfile",
+  ]);
+  if (result.regenerate && template.regenerate) {
+    run("regenerate", "pnpm", ["run", template.regenerate.script]);
+  }
+  run(
+    "agents",
+    "node",
+    [path.join(ROOT, "scripts/codemap.mjs"), "--project", dir],
+    ROOT,
+  );
+  run("typecheck", "pnpm", ["run", "typecheck"]);
+  run("lint", "pnpm", ["run", "lint"]);
+  run("format", "pnpm", ["exec", "prettier", "--check", "."]);
+  if (has("test")) run("test", "pnpm", ["test"]);
+  run("build", "pnpm", ["run", "build"]);
+  run("validate", "pnpm", ["exec", "val", "validate"]);
+  if (has("build-storybook"))
+    run("storybook", "pnpm", ["run", "build-storybook"]);
+} catch {
+  console.error(`\nFailed in ${dir}`);
+  process.exit(1);
+}
+console.log(
+  `\n${template.id} without ${result.removed.join(", ") || "nothing"}: every check passes.`,
+);

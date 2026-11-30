@@ -5,6 +5,7 @@
  *   node scripts/codemap.mjs            # rewrite the maps
  *   node scripts/codemap.mjs --check    # what CI runs
  *   node scripts/codemap.mjs --print tanstack/full
+ *   node scripts/codemap.mjs --project <dir>  # a project with features removed
  *
  * Who it is for: an agent that changes a project's code and pays for every
  * look around. The Val Studio's assistant reads AGENTS.md from the project's
@@ -831,6 +832,29 @@ const printIndex = args.indexOf("--print");
 const catalog = JSON.parse(
   fs.readFileSync(path.join(ROOT, "catalog.json"), "utf8"),
 );
+
+/*
+ * `--project <dir>`: a project made from a template, with features removed.
+ * Its map cannot be regenerated without the catalog's view of it, but every
+ * path its AGENTS.md names must still exist. CI runs it on every removal it
+ * builds.
+ */
+const projectIndex = args.indexOf("--project");
+if (projectIndex !== -1) {
+  const dir = path.resolve(args[projectIndex + 1] ?? ".");
+  const agents = fs.readFileSync(path.join(dir, "AGENTS.md"), "utf8");
+  const missing = missingPaths({ dir }, agents);
+  if (missing.length > 0) {
+    console.error(
+      missing
+        .map((name) => `${dir}/AGENTS.md names \`${name}\`, which is gone`)
+        .join("\n"),
+    );
+    process.exit(1);
+  }
+  console.log(`Every path ${dir}/AGENTS.md names exists.`);
+  process.exit(0);
+}
 
 const KNOWN_ARGS = new Set(["--check", "--print"]);
 const unknown = args.filter(

@@ -16,8 +16,10 @@ export default modules(config, [
   { def: () => import("./src/media/files.val") },
   { def: () => import("./src/media/icons.val") },
   { def: () => import("./src/media/fonts.val") },
-  { def: () => import("./src/content/authors.val") },
   { def: () => import("./src/routes/_site.index.val") },
+  // val:blog:start
+  { def: () => import("./src/content/authors.val") },
   { def: () => import("./src/routes/_site.blog.index.val") },
   { def: () => import("./src/routes/_site.blog.$slug.val") },
+  // val:blog:end
 ]);
