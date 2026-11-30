@@ -161,6 +161,13 @@ it on a folder (`node scripts/features-node.mjs remove <dir> tanstack/full blog`
 TanStack's route tree is generated: run `generate-routes` after, where the
 project is installed, or let the build write it.
 
+Dependencies and scripts are taken out of `package.json` only with
+`{ dropDependencies: true }`, which `npm create @valbuild` passes. By default
+`package.json` and `pnpm-workspace.yaml` stay exactly the template's, because
+the platform behind admin.val.build/new reuses the template's lockfile and
+installed dependencies only while `package.json` matches; what a removal
+leaves is a few dependencies nothing imports. Both forms are checked.
+
 Light and dark, the theme toggle, the preset, colours, fonts and corners are
 not features: they are content, in `src/theme/theme.val.ts`.
 
@@ -179,8 +186,8 @@ project and runs every check on it, as CI does for the combinations in
 (`derived` in `templates.json`), written by `node scripts/derive.mjs` and
 committed, so degit, the catalog and the mirrors treat them as templates of
 their own. Never edit them: change Full and run the script, which also writes
-their catalog entries' `features`. CI runs `--check`. A removal that drops a
-dependency cannot be derived yet, because the lockfile is Full's.
+their catalog entries' `features`. CI runs `--check`. They keep Full's
+dependencies, so they share its lockfile.
 
 ## Each template's AGENTS.md, and its code map
 

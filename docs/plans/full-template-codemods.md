@@ -90,8 +90,8 @@ One function, no dependencies, works on files in memory so it runs in Node and
 in a browser:
 
 ```ts
-removeFeatures(project: ProjectFiles, template: CatalogTemplate, ids: string[])
-  => { removed: string[] /* ids, after `requires` */, changed: string[], deleted: string[], regenerate: boolean, problems: string[] }
+removeFeatures(project: ProjectFiles, template: CatalogTemplate, ids: string[], { dropDependencies = false })
+  => { removed: string[] /* ids, after `requires` */, changed: string[], deleted: string[], regenerate: boolean, problems: string[], keptDependencies: string[], keptScripts: string[] }
 
 type ProjectFiles = { list(): string[]; read(path): string | null; write(path, text): void; remove(path): void };
 ```
@@ -219,8 +219,16 @@ Moving `blog/` and `docs/` into `shared/` is the first step when it follows.
    accept it; Full's front page is written so each cut leaves a page that
    reads as made for it.
 4. **Removals that drop dependencies** (`mcp`, `imageUploads`, `storybook`)
-   make the platform skip the template's lockfile (`wireUp`). Default: accept;
-   C can cache builds for the common subsets.
+   would make the platform skip the template's lockfile and cached install
+   (`wireUp`). Decided (coordinator): dropping dependencies and scripts is
+   opt-in, `{ dropDependencies: true }`, off by default for `/new` and the
+   platform, on for `npm create`. Nothing forces a dependency out: the
+   templates have no unused-dependency lint or knip, no postinstall, and no
+   removed feature's package is a plugin in the site's Vite config (Storybook's
+   packages are used only by `.storybook/`, which goes with it). `sharp` keeps
+   its `allowBuilds` entry, so the install stays as it was. The scripts
+   `storybook` and `build-storybook` stay too, and fail if run without
+   `.storybook/`: `keptScripts` names them.
 5. **Next.js Full** follows later (above).
 
 ## Status
@@ -234,9 +242,12 @@ Landed on `claude/onboarding-b-full-template-codemods` in valbuild/templates:
   `scripts/features.mjs`, with `scripts/features-node.mjs` for a folder and
   the command line, and `scripts/features.test.mjs` for its cases.
   `catalog.mjs --check` runs every subset (128) in memory in under a second.
-- `scripts/removal-check.mjs` makes a project and runs every check. These
-  pass: each feature alone, `--all`, `blog docs products` and
-  `blog docs products styleguide storybook`, about 20 s each.
+- `scripts/removal-check.mjs` makes a project and runs every check, in two
+  forms: dependencies kept (the default, installed `--frozen-lockfile` from
+  the template's lockfile, as `/new` makes it) and `--drop-dependencies` (as
+  `npm create` makes it). Kept: each feature alone, `--all`,
+  `blog docs products` and `blog docs products styleguide storybook`.
+  Dropped: `storybook`, `mcp`, `imageUploads`, `--all`. About 20 s each.
 - `tanstack/blog` and `tanstack/docs` are derived (`scripts/derive.mjs`).
   Their own checks pass, `install-check` passes on pnpm 10, 11 and latest,
   and their screenshots, and Full's, are new.
@@ -264,7 +275,8 @@ Left for someone with the access this session did not have:
 2. **valbuild/val**: `docs/plans/val-create-template-features.patch` is one
    commit for `packages/create`: `templateFeatures.ts` (the TypeScript port),
    the catalog parser, `--without`, and the export. Apply it with `git am` on
-   a branch of val. It was checked in a harness (tsc, and 126 jest tests
+   a branch of val. `npm create` passes `{ dropDependencies: true }`. It was
+   checked in a harness (tsc, and 127 jest tests
    including the existing ones), and end to end: the CLI from source made a
    project from this branch with `--without blog,docs,products --no-mcp`,
    which then passed typecheck, lint, Prettier, build and `val validate`. Not
@@ -272,4 +284,5 @@ Left for someone with the access this session did not have:
    It needs a changeset if val uses them for `@valbuild/create`.
 3. **valbuild/home**: the content server and the platform builder import
    `removeFeatures` from `@valbuild/create/templateFeatures`, once it is
-   released, and pass their own `ProjectFiles`.
+   released, and pass their own `ProjectFiles`, leaving `dropDependencies`
+   off so the template's lockfile and cached install still apply.

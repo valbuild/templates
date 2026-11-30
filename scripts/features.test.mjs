@@ -231,7 +231,7 @@ test("blog: its files and regions go, nothing else", () => {
 
 test("storybook: globbed files, a dependency and a script", () => {
   const project = memoryProject(files());
-  removeFeatures(project, template, ["storybook"]);
+  removeFeatures(project, template, ["storybook"], { dropDependencies: true });
   const pkg = JSON.parse(project.read("package.json"));
   assert.deepEqual(pkg.scripts, { dev: "vite" });
   assert.deepEqual(pkg.devDependencies, {});
@@ -242,7 +242,9 @@ test("storybook: globbed files, a dependency and a script", () => {
 
 test("imageUploads: the file is replaced, sharp goes from both lists", () => {
   const project = memoryProject(files());
-  removeFeatures(project, template, ["imageUploads"]);
+  removeFeatures(project, template, ["imageUploads"], {
+    dropDependencies: true,
+  });
   assert.equal(project.read("src/images.ts"), IMAGE_TOOLS_OFF);
   assert.deepEqual(JSON.parse(project.read("package.json")).dependencies, {
     react: "^19",
@@ -270,6 +272,25 @@ test("mcp: the image tools file goes too, even listed only under imageUploads", 
   assert.ok(result.deleted.includes("src/images.ts"));
 });
 
+test("by default package.json and allowBuilds stay the template's", () => {
+  const project = memoryProject(files());
+  const result = removeFeatures(project, template, ["storybook", "mcp"]);
+  assert.equal(project.read("package.json"), files()["package.json"]);
+  assert.equal(
+    project.read("pnpm-workspace.yaml"),
+    files()["pnpm-workspace.yaml"],
+  );
+  assert.equal(project.read(".storybook/main.ts"), null);
+  assert.equal(project.read("src/mcp.ts"), null);
+  assert.deepEqual(result.keptDependencies, [
+    "storybook",
+    "sharp",
+    "mcp-handler",
+  ]);
+  assert.deepEqual(result.keptScripts, ["storybook"]);
+  assert.ok(!result.changed.includes("package.json"));
+});
+
 test("nothing to remove changes nothing", () => {
   const project = memoryProject(files());
   const result = removeFeatures(project, template, []);
@@ -280,6 +301,8 @@ test("nothing to remove changes nothing", () => {
     deleted: [],
     regenerate: false,
     problems: [],
+    keptDependencies: [],
+    keptScripts: [],
   });
   assert.deepEqual(Object.fromEntries(project.files), files());
 });

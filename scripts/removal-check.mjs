@@ -3,7 +3,7 @@
  * Makes a project from a template with features removed, and runs every check
  * on it that the template itself passes.
  *
- *   node scripts/removal-check.mjs <template> [<feature id>...] [--dir <dir>] [--only <step,...>]
+ *   node scripts/removal-check.mjs <template> [<feature id>...] [--drop-dependencies] [--dir <dir>] [--only <step,...>]
  *
  *   node scripts/removal-check.mjs tanstack/full blog docs
  *   node scripts/removal-check.mjs tanstack/full --all     # every feature removed
@@ -14,10 +14,19 @@
  * typechecks, lints, is formatted, passes its tests and `val validate`, and
  * its AGENTS.md names only files it has.
  *
- * The project is copied with the template's files only (no node_modules), and
- * installed with pnpm as a person who just made it would, except from the
- * store CI caches: `--prefer-offline`, and not `--frozen-lockfile`, because a
- * removal that drops a dependency changes what the lockfile has to say.
+ * Two forms, because there are two kinds of host:
+ *
+ * - by default the removed features' dependencies STAY, as on the platform
+ *   behind admin.val.build/new, which reuses the template's lockfile and
+ *   installed dependencies while package.json matches. The install is
+ *   `--frozen-lockfile`: the template's lockfile must still be right, and the
+ *   checks must pass with dependencies nothing imports any more;
+ * - `--drop-dependencies` takes them out too, as `npm create @valbuild` does,
+ *   and installs without `--frozen-lockfile`, since the lockfile is then the
+ *   template's minus what went.
+ *
+ * Either way from the store CI caches (`--prefer-offline`), with the
+ * template's files only (no node_modules).
  */
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -38,7 +47,10 @@ const option = (name) => {
 const dirOption = option("--dir");
 const only = option("--only")?.split(",");
 const all = args.includes("--all");
-const [templatePath, ...ids] = args.filter((arg) => arg !== "--all");
+const dropDependencies = args.includes("--drop-dependencies");
+const [templatePath, ...ids] = args.filter(
+  (arg) => arg !== "--all" && arg !== "--drop-dependencies",
+);
 if (!templatePath) {
   console.error(
     "Usage: node scripts/removal-check.mjs <template> [<feature id>... | --all] [--dir <dir>] [--only <step,...>]",
@@ -76,7 +88,9 @@ for (const file of source.list()) {
   fs.copyFileSync(path.join(ROOT, template.path, file), path.join(dir, file));
 }
 
-const result = removeFeatures(nodeProject(dir), template, chosen);
+const result = removeFeatures(nodeProject(dir), template, chosen, {
+  dropDependencies,
+});
 if (result.unknown.length > 0) {
   console.error(`${template.id} has no feature ${result.unknown.join(", ")}`);
   process.exit(2);
@@ -85,9 +99,13 @@ if (result.problems.length > 0) {
   console.error(result.problems.join("\n"));
   process.exit(1);
 }
+const form = dropDependencies ? "dependencies dropped" : "dependencies kept";
 console.log(
-  `${dir}: ${template.id} without ${result.removed.join(", ") || "nothing"} (${result.deleted.length} files deleted, ${result.changed.length} changed)`,
+  `${dir}: ${template.id} without ${result.removed.join(", ") || "nothing"}, ${form} (${result.deleted.length} files deleted, ${result.changed.length} changed)`,
 );
+if (result.keptDependencies.length > 0) {
+  console.log(`  unused, and kept: ${result.keptDependencies.join(", ")}`);
+}
 
 const pkg = JSON.parse(fs.readFileSync(path.join(dir, "package.json"), "utf8"));
 const has = (script) => script in (pkg.scripts ?? {});
@@ -109,7 +127,7 @@ try {
   run("install", "pnpm", [
     "install",
     "--prefer-offline",
-    "--no-frozen-lockfile",
+    dropDependencies ? "--no-frozen-lockfile" : "--frozen-lockfile",
   ]);
   if (result.regenerate && template.regenerate) {
     run("regenerate", "pnpm", ["run", template.regenerate.script]);
@@ -126,12 +144,15 @@ try {
   if (has("test")) run("test", "pnpm", ["test"]);
   run("build", "pnpm", ["run", "build"]);
   run("validate", "pnpm", ["exec", "val", "validate"]);
-  if (has("build-storybook"))
+  // With dependencies kept, the script outlives Storybook's config: it is
+  // run only where Storybook is still there.
+  if (has("build-storybook") && fs.existsSync(path.join(dir, ".storybook"))) {
     run("storybook", "pnpm", ["run", "build-storybook"]);
+  }
 } catch {
   console.error(`\nFailed in ${dir}`);
   process.exit(1);
 }
 console.log(
-  `\n${template.id} without ${result.removed.join(", ") || "nothing"}: every check passes.`,
+  `\n${template.id} without ${result.removed.join(", ") || "nothing"}, ${form}: every check passes.`,
 );

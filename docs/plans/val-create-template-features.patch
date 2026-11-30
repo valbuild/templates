@@ -1,4 +1,4 @@
-From 50ac215bb20f8d24db98ca741037a1e6477c2936 Mon Sep 17 00:00:00 2001
+From c06cc12764e998b8142670788143db9df984e6ca Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Mon, 30 Nov 2026 19:37:49 +0000
 Subject: [PATCH] create: remove any catalog feature, and --without <ids>
@@ -12,6 +12,11 @@ is the removal, with nothing from Node, so it is also exported as
 a browser. applyFeatures runs it on the downloaded project, and --without
 blog,docs leaves features out. --no-mcp and --no-image-uploads are unchanged.
 
+Dependencies and scripts are dropped only with { dropDependencies: true },
+which npm create passes: by default package.json stays the template's, so a
+host that reuses the template's lockfile and installed dependencies keeps
+doing so.
+
 The reference implementation is scripts/features.mjs in valbuild/templates;
 templateFeatures.test.ts is its cases.
 
@@ -23,13 +28,13 @@ Claude-Session: https://claude.ai/code/session_01RT854RWiE13eEVpMizNnzv
  packages/create/src/catalog.ts                |  83 ++++
  packages/create/src/featureFlags.test.ts      |  39 +-
  packages/create/src/featureFlags.ts           |  46 ++
- packages/create/src/features.ts               | 296 ++++--------
- packages/create/src/index.ts                  |  52 ++-
- packages/create/src/templateFeatures.test.ts  | 297 ++++++++++++
- packages/create/src/templateFeatures.ts       | 441 ++++++++++++++++++
- packages/create/src/templateFeatures/index.ts |  22 +
+ packages/create/src/features.ts               | 300 ++++-------
+ packages/create/src/index.ts                  |  52 +-
+ packages/create/src/templateFeatures.test.ts  | 316 ++++++++++++
+ packages/create/src/templateFeatures.ts       | 469 ++++++++++++++++++
+ packages/create/src/templateFeatures/index.ts |  23 +
  packages/create/templateFeatures/package.json |   4 +
- 11 files changed, 1131 insertions(+), 214 deletions(-)
+ 11 files changed, 1183 insertions(+), 214 deletions(-)
  create mode 100644 packages/create/src/templateFeatures.test.ts
  create mode 100644 packages/create/src/templateFeatures.ts
  create mode 100644 packages/create/src/templateFeatures/index.ts
@@ -355,7 +360,7 @@ index a1bd425..c36d730 100644
 +  return ids.filter((id) => !available.includes(id));
 +}
 diff --git a/packages/create/src/features.ts b/packages/create/src/features.ts
-index 0d24465..406fa6f 100644
+index 0d24465..5d32e95 100644
 --- a/packages/create/src/features.ts
 +++ b/packages/create/src/features.ts
 @@ -1,13 +1,13 @@
@@ -432,7 +437,7 @@ index 0d24465..406fa6f 100644
   * Returns whether anything was removed, which is what decides whether the
   * template's generated files have to be brought up to date afterwards.
   */
-@@ -78,193 +51,96 @@ export function applyFeatures(
+@@ -78,193 +51,100 @@ export function applyFeatures(
    projectPath: string,
    features: Features,
    available: CatalogFeatures,
@@ -473,10 +478,14 @@ index 0d24465..406fa6f 100644
 -    return true;
 -  }
 -  return false;
++  // Dependencies too: this project is installed fresh just after, so there
++  // is no lockfile or cached install to keep matching, and `sharp` in
++  // particular is a compiled binary not worth downloading for nothing.
 +  const result = removeFeatures(
 +    directoryProject(projectPath),
 +    { features: available },
 +    ids,
++    { dropDependencies: true },
 +  );
 +  return result.deleted.length > 0 || result.changed.length > 0;
  }
@@ -798,10 +807,10 @@ index 61f848b..b84897a 100644
      // The template's own CI, which is about the template rather than about
 diff --git a/packages/create/src/templateFeatures.test.ts b/packages/create/src/templateFeatures.test.ts
 new file mode 100644
-index 0000000..4c01c28
+index 0000000..2a8e84e
 --- /dev/null
 +++ b/packages/create/src/templateFeatures.test.ts
-@@ -0,0 +1,297 @@
+@@ -0,0 +1,316 @@
 +import {
 +  IMAGE_TOOLS_OFF,
 +  cutRegions,
@@ -1047,7 +1056,7 @@ index 0000000..4c01c28
 +
 +test("storybook: globbed files, a dependency and a script", () => {
 +  const project = memoryProject(files());
-+  removeFeatures(project, template, ["storybook"]);
++  removeFeatures(project, template, ["storybook"], { dropDependencies: true });
 +  const pkg = JSON.parse(text(project, "package.json"));
 +  expectEqual(pkg.scripts, { dev: "vite" });
 +  expectEqual(pkg.devDependencies, {});
@@ -1058,7 +1067,9 @@ index 0000000..4c01c28
 +
 +test("imageUploads: the file is replaced, sharp goes from both lists", () => {
 +  const project = memoryProject(files());
-+  removeFeatures(project, template, ["imageUploads"]);
++  removeFeatures(project, template, ["imageUploads"], {
++    dropDependencies: true,
++  });
 +  expectEqual(project.read("src/images.ts"), IMAGE_TOOLS_OFF);
 +  expectEqual(JSON.parse(text(project, "package.json")).dependencies, {
 +    react: "^19",
@@ -1086,6 +1097,21 @@ index 0000000..4c01c28
 +  expectTruthy(result.deleted.includes("src/images.ts"));
 +});
 +
++test("by default package.json and allowBuilds stay the template's", () => {
++  const project = memoryProject(files());
++  const result = removeFeatures(project, template, ["storybook", "mcp"]);
++  expectEqual(project.read("package.json"), files()["package.json"]);
++  expectEqual(
++    project.read("pnpm-workspace.yaml"),
++    files()["pnpm-workspace.yaml"],
++  );
++  expectEqual(project.read(".storybook/main.ts"), null);
++  expectEqual(project.read("src/mcp.ts"), null);
++  expectEqual(result.keptDependencies, ["storybook", "sharp", "mcp-handler"]);
++  expectEqual(result.keptScripts, ["storybook"]);
++  expectTruthy(!result.changed.includes("package.json"));
++});
++
 +test("nothing to remove changes nothing", () => {
 +  const project = memoryProject(files());
 +  const result = removeFeatures(project, template, []);
@@ -1096,15 +1122,17 @@ index 0000000..4c01c28
 +    deleted: [],
 +    regenerate: false,
 +    problems: [],
++    keptDependencies: [],
++    keptScripts: [],
 +  });
 +  expectEqual(Object.fromEntries(project.files), files());
 +});
 diff --git a/packages/create/src/templateFeatures.ts b/packages/create/src/templateFeatures.ts
 new file mode 100644
-index 0000000..42d97fc
+index 0000000..f10467f
 --- /dev/null
 +++ b/packages/create/src/templateFeatures.ts
-@@ -0,0 +1,441 @@
+@@ -0,0 +1,469 @@
 +/**
 + * Taking optional features out of a project made from a template.
 + *
@@ -1173,6 +1201,25 @@ index 0000000..42d97fc
 +  regenerate: boolean;
 +  /** Regions that could not be cut; everything else was still removed. */
 +  problems: string[];
++  /**
++   * What `dropDependencies` would have taken out of package.json, left there
++   * because it was off: nothing uses them any more.
++   */
++  keptDependencies: string[];
++  keptScripts: string[];
++};
++
++export type RemovalOptions = {
++  /**
++   * Also take the removed features' `dependencies` and `scripts` out of
++   * package.json (and `allowBuilds`). Off by default, so package.json and
++   * pnpm-workspace.yaml stay exactly the template's: a host that reuses the
++   * template's lockfile and installed dependencies while package.json matches
++   * (the platform behind admin.val.build/new) keeps doing so, and what is left
++   * is a few dependencies nothing imports, which cost nothing at run time.
++   * `npm create @valbuild`, which installs fresh anyway, turns it on.
++   */
++  dropDependencies?: boolean;
 +};
 +
 +const MARKER =
@@ -1446,7 +1493,9 @@ index 0000000..42d97fc
 +  project: ProjectFiles,
 +  template: { features: FeaturesInput; regenerate?: unknown },
 +  ids: string[],
++  options: RemovalOptions = {},
 +): RemovalResult {
++  const dropDependencies = options.dropDependencies === true;
 +  const all = featuresOf(template.features);
 +  const { ids: removedIds, unknown } = resolveRemoval(all, ids);
 +  const features = all.filter((feature) => removedIds.includes(feature.id));
@@ -1457,6 +1506,8 @@ index 0000000..42d97fc
 +    deleted: [],
 +    regenerate: false,
 +    problems: [],
++    keptDependencies: [],
++    keptScripts: [],
 +  };
 +  if (features.length === 0) return result;
 +  const removedSet = new Set(removedIds);
@@ -1492,9 +1543,14 @@ index 0000000..42d97fc
 +    }
 +  }
 +
-+  const dependencies = features.flatMap((feature) => feature.dependencies);
-+  const scripts = features.flatMap((feature) => feature.scripts);
-+  if (dependencies.length > 0 || scripts.length > 0) {
++  const dependencies = [
++    ...new Set(features.flatMap((feature) => feature.dependencies)),
++  ];
++  const scripts = [...new Set(features.flatMap((feature) => feature.scripts))];
++  if (!dropDependencies) {
++    result.keptDependencies = dependencies;
++    result.keptScripts = scripts;
++  } else if (dependencies.length > 0 || scripts.length > 0) {
 +    const pkg = project.read("package.json");
 +    if (pkg !== null) {
 +      let next = pkg;
@@ -1548,10 +1604,10 @@ index 0000000..42d97fc
 +}
 diff --git a/packages/create/src/templateFeatures/index.ts b/packages/create/src/templateFeatures/index.ts
 new file mode 100644
-index 0000000..0dfeedd
+index 0000000..f1a5caf
 --- /dev/null
 +++ b/packages/create/src/templateFeatures/index.ts
-@@ -0,0 +1,22 @@
+@@ -0,0 +1,23 @@
 +/**
 + * `@valbuild/create/templateFeatures`: the feature removals on their own, with
 + * nothing from Node, for whatever else makes a project from a template (the
@@ -1571,6 +1627,7 @@ index 0000000..0dfeedd
 +export type {
 +  FeaturesInput,
 +  ProjectFiles,
++  RemovalOptions,
 +  RemovalResult,
 +  TemplateFeature,
 +} from "../templateFeatures";

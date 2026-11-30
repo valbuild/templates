@@ -461,7 +461,11 @@ function checkFeatures(template, dir, pkg, generated) {
       write: (file, text) => void overlay.set(file, text),
       remove: (file) => void gone.add(file),
     };
-    const result = removeFeatures(project, template, chosen);
+    // With dependencies dropped, the stricter form: an import of a package
+    // that went is caught. Kept, they are only unused, which nothing checks.
+    const result = removeFeatures(project, template, chosen, {
+      dropDependencies: true,
+    });
     // `requires` folds some subsets into others: check each outcome once.
     const key = result.removed.join(",");
     if (seen.has(key)) continue;

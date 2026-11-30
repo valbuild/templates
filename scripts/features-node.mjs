@@ -3,7 +3,7 @@
  * The feature removals of `features.mjs`, on a project on disk.
  *
  *   node scripts/features-node.mjs list <template path or id>
- *   node scripts/features-node.mjs remove <project dir> <template path or id> <id>...
+ *   node scripts/features-node.mjs remove <project dir> <template path or id> <id>... [--drop-dependencies]
  *
  * `remove` reads the template's entry from this repository's catalog.json. It
  * does not run the template's `regenerate` script: run it after, where the
@@ -102,10 +102,14 @@ function main(argv) {
     }
     return;
   }
-  if (command === "remove" && rest.length >= 2) {
-    const [dir, templatePath, ...ids] = rest;
+  const dropDependencies = rest.includes("--drop-dependencies");
+  const positional = rest.filter((arg) => arg !== "--drop-dependencies");
+  if (command === "remove" && positional.length >= 2) {
+    const [dir, templatePath, ...ids] = positional;
     const template = find(templatePath);
-    const result = removeFeatures(nodeProject(dir), template, ids);
+    const result = removeFeatures(nodeProject(dir), template, ids, {
+      dropDependencies,
+    });
     if (result.unknown.length > 0) {
       console.error(
         `${template.id} has no feature ${result.unknown.join(", ")}`,
@@ -115,6 +119,11 @@ function main(argv) {
     console.log(
       `Removed ${result.removed.join(", ") || "nothing"}: ${result.deleted.length} files deleted, ${result.changed.length} changed.`,
     );
+    if (result.keptDependencies.length > 0) {
+      console.log(
+        `Left in package.json, unused now: ${result.keptDependencies.join(", ")} (--drop-dependencies takes them out).`,
+      );
+    }
     if (result.problems.length > 0) {
       console.error(result.problems.join("\n"));
       process.exit(1);
@@ -122,7 +131,7 @@ function main(argv) {
     return;
   }
   console.error(
-    "Usage: node scripts/features-node.mjs list <template>\n       node scripts/features-node.mjs remove <project dir> <template> <feature id>...",
+    "Usage: node scripts/features-node.mjs list <template>\n       node scripts/features-node.mjs remove <project dir> <template> <feature id>... [--drop-dependencies]",
   );
   process.exit(2);
 }

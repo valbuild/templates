@@ -299,13 +299,25 @@ function editWorkspace(text, dependencies) {
  *   the project's files, by path relative to its root with forward slashes
  * @param {object} template the project's template entry in catalog.json
  * @param {string[]} ids the features to remove; those that require them go too
- * @returns {{ removed: string[], unknown: string[], changed: string[], deleted: string[], regenerate: boolean, problems: string[] }}
+ * @param {{ dropDependencies?: boolean }} [options]
+ *   `dropDependencies`: also take the removed features' `dependencies` and
+ *   `scripts` out of package.json (and `allowBuilds`). Off by default, so
+ *   package.json and pnpm-workspace.yaml stay exactly the template's: a host
+ *   that reuses the template's lockfile and installed dependencies (the
+ *   platform behind admin.val.build/new does, when package.json matches) keeps
+ *   doing so, and what is left behind is a few dependencies nothing imports,
+ *   which cost nothing at run time. `npm create @valbuild`, which installs
+ *   fresh anyway, turns it on.
+ * @returns {{ removed: string[], unknown: string[], changed: string[], deleted: string[], regenerate: boolean, problems: string[], keptDependencies: string[], keptScripts: string[] }}
+ *   `keptDependencies` and `keptScripts` are what `dropDependencies` would
+ *   have taken out: nothing uses them any more.
  *   `regenerate` is whether the template's generated files (`template.regenerate`)
  *   must be brought up to date: run its script where there is Node, or leave it
  *   to the build. `problems` are regions that could not be cut; the rest of the
  *   removal still happened.
  */
-export function removeFeatures(project, template, ids) {
+export function removeFeatures(project, template, ids, options = {}) {
+  const dropDependencies = options.dropDependencies === true;
   const { ids: removedIds, unknown } = resolveRemoval(template, ids);
   const features = featuresOf(template).filter((feature) =>
     removedIds.includes(feature.id),
@@ -317,6 +329,8 @@ export function removeFeatures(project, template, ids) {
     deleted: [],
     regenerate: false,
     problems: [],
+    keptDependencies: [],
+    keptScripts: [],
   };
   if (features.length === 0) return result;
   const removedSet = new Set(removedIds);
@@ -353,9 +367,14 @@ export function removeFeatures(project, template, ids) {
     }
   }
 
-  const dependencies = features.flatMap((feature) => feature.dependencies);
-  const scripts = features.flatMap((feature) => feature.scripts);
-  if (dependencies.length > 0 || scripts.length > 0) {
+  const dependencies = [
+    ...new Set(features.flatMap((feature) => feature.dependencies)),
+  ];
+  const scripts = [...new Set(features.flatMap((feature) => feature.scripts))];
+  if (!dropDependencies) {
+    result.keptDependencies = dependencies;
+    result.keptScripts = scripts;
+  } else if (dependencies.length > 0 || scripts.length > 0) {
     const pkg = project.read("package.json");
     if (pkg !== null) {
       const next = editPackageJson(pkg, dependencies, scripts);

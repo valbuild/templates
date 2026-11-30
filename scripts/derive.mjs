@@ -22,9 +22,11 @@
  * The generated files (`regenerate.files`, TanStack's route tree) are not
  * compared in `--check`, because making them needs the template installed: the
  * write runs the template's own generator when it is, and the template's CI
- * job checks they are up to date. A removal
- * that drops a dependency is refused, because the lockfile copied from `from`
- * would then not match.
+ * job checks they are up to date.
+ *
+ * Dependencies are kept (`removeFeatures`' default), so a derived template's
+ * package.json and lockfile are its source's, and the platform behind /new
+ * reuses one installed dependency layer for all of them.
  */
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -77,12 +79,6 @@ for (const [target, { from, remove }] of Object.entries(derived)) {
     continue;
   }
   for (const problem of result.problems) errors.push(`${target}: ${problem}`);
-  if (result.changed.includes("package.json")) {
-    errors.push(
-      `${target}: removing ${remove.join(", ")} changes package.json, and the lockfile copied from ${from} would not match it`,
-    );
-    continue;
-  }
 
   const generated = source.regenerate?.files ?? [];
   const want = project.files;
