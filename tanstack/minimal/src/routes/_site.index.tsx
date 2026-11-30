@@ -26,8 +26,12 @@ function Home() {
         </p>
       ))}
       <p style={styles.text}>
-        {/* A plain anchor: /val is Val Studio, a separate app. */}
-        <a href="/val" style={styles.link}>
+        {/*
+         * A plain anchor: /val is Val Studio, a separate app. It opens on
+         * this page's content with the page beside it (`canvas=1`), not on
+         * the Studio's empty start.
+         */}
+        <a href="/val/~/src/content/home.val.ts?canvas=1" style={styles.link}>
           Open Val Studio →
         </a>
       </p>

@@ -48,7 +48,7 @@ export default c.define(
             {
               type: "external",
               label: "Open Val Studio",
-              href: "/val",
+              href: "/val/~/src/app/(main)/page.val.ts?p=%22%2F%22&canvas=1",
               variant: "primary",
             },
             {
@@ -90,7 +90,7 @@ export default c.define(
               link: {
                 type: "external",
                 label: "Open Val Studio",
-                href: "/val",
+                href: "/val/~/src/app/(main)/page.val.ts?p=%22%2F%22&canvas=1",
               },
             },
             {

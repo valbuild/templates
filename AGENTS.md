@@ -53,6 +53,10 @@ The rules that are easy to break:
   that does not exist (a file yet to be made is written with a placeholder,
   `<name>`). The Val Studio reads that file into its assistant's prompt and
   cuts it at 20,000 characters: keep it under 12,000 where you can.
+- **"Open Val Studio" opens the Studio on the page it is pressed on**:
+  `/val/~<the page's module>` with `canvas=1`, never plain `/val`, which is
+  the Studio's empty start. `node scripts/studio-links.mjs --check` holds each
+  template's link against the module it names.
 - **Packages allowed to run build scripts go in `allowBuilds` in the
   template's `pnpm-workspace.yaml`**, not in `package.json`. pnpm 11 ignores
   `pnpm.onlyBuiltDependencies` there and fails the install on an unapproved
@@ -69,7 +73,7 @@ pnpm run typecheck && pnpm run lint && pnpm exec prettier --check . \
 
 For a Minimal template, the same without `test` and `build-storybook`.
 
-And from the root, always: `node scripts/sync.mjs --check && node scripts/catalog.mjs --check && node scripts/app-config.mjs --check && node scripts/release-age.mjs --check && node scripts/studio-ui.mjs --check && node scripts/codemap.mjs --check`.
+And from the root, always: `node scripts/sync.mjs --check && node scripts/catalog.mjs --check && node scripts/app-config.mjs --check && node scripts/release-age.mjs --check && node scripts/studio-ui.mjs --check && node scripts/codemap.mjs --check && node scripts/studio-links.mjs --check`.
 After a change to a template's dependencies or its `pnpm-workspace.yaml`, also
 `node scripts/install-check.mjs` (a few minutes: it installs every template with
 pnpm 10, 11 and the latest).
