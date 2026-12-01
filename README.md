@@ -148,6 +148,15 @@ changes are made:
   path they name that does not exist; a file yet to be made is written with a
   placeholder (`src/routes/_site.<name>.tsx`).
 
+- **Instructions per layer**, in the Full templates: `src/theme/AGENTS.md`
+  and `src/components/<layer>/AGENTS.md`, from `shared/`. The Studio gives
+  its assistant a folder's `AGENTS.md` with a picked element's files and with
+  the first read or edit in that folder each turn
+  (`packages/ui/spa/proposals/directoryInstructions.ts` in valbuild/val), so
+  what is true of buttons or spacing is said there, at whatever length it
+  needs (up to 8,000 characters), and costs nothing on a change elsewhere.
+  The root names each one, for an agent that does not read them by itself.
+
 The map comes first and the recipes second, so a cut — a project's own
 additions share the budget — loses the conventions last read, not the map.
 `--check` also fails a file over 12,000 characters.

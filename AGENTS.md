@@ -53,6 +53,14 @@ The rules that are easy to break:
   that does not exist (a file yet to be made is written with a placeholder,
   `<name>`). The Val Studio reads that file into its assistant's prompt and
   cuts it at 20,000 characters: keep it under 12,000 where you can.
+- **A recipe about one layer goes in that layer's `AGENTS.md`, not the root's.**
+  `shared/src/theme/AGENTS.md` and `shared/src/components/<layer>/AGENTS.md`
+  are copied into every Full template like the rest of `shared/`. The Val
+  Studio gives its assistant a folder's `AGENTS.md` only when it works in
+  that folder, so a recipe there costs nothing on a change elsewhere. It cuts
+  each one at 8,000 characters. `codemap.mjs --check` holds their paths and
+  size as it does the root's. The root keeps the code map, the rules for the
+  whole site and a line pointing at each layer's file.
 - **"Open Val Studio" opens the Studio on the page it is pressed on**:
   `/val/~<the page's module>` with `canvas=1`, never plain `/val`, which is
   the Studio's empty start. `node scripts/studio-links.mjs --check` holds each
