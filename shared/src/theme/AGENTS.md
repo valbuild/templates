@@ -17,4 +17,5 @@ How the site looks is content: an editor picks a preset in `src/theme/theme.val.
 ## Rules
 
 - **Components read tokens, never colours.** `bg-red-600` is wrong in dark mode and on a brand section. A colour the tokens do not have is a new token.
+- **Classes, never an inline `style`**, for anything written in the code: `border-2 border-action`, not `style={{ border: "2px solid green" }}`. Inline style is for a value worked out while the page runs.
 - Every token is a `light-dark()` pair, written at runtime by `surfaces.ts`. Never move them into `theme.css`: the production CSS build would rewrite them into a polyfill that never switches.

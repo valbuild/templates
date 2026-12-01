@@ -121,6 +121,7 @@ How the site looks is mostly content: `src/theme/theme.val.ts` (`colors.brand`, 
 How the site looks is content: an editor picks a preset in `src/theme/theme.val.ts` and overrides single choices, and `src/routes/_site.tsx` renders the result as CSS variables.
 
 - **Components read tokens, never colours**: a literal colour is wrong in dark mode or on a brand section.
+- **Style with Tailwind classes and the theme's tokens, never an inline `style`**: `border-2 border-action`, not `style={{ border: "2px solid green" }}`. An inline style is only for a value worked out while the page runs; one written in the code is a class, and a rule more than one component shares goes in `src/theme/theme.css`.
 - **Backgrounds are surfaces.** A section sets `data-surface` (`default`, `muted`, `brand`, `inverse`) and everything inside follows. `pnpm test` checks their contrast: run it after changing a surface or a ramp.
 - **Components never import the framework**: router links and Val's renderers come from `src/framework.tsx`.
 
