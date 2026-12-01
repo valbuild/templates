@@ -1,14 +1,14 @@
 minimumReleaseAgeExclude:
-  - "@valbuild/cli@0.158.3"
+  - "@valbuild/cli@0.158.4"
   - "@valbuild/core@0.158.0"
   - "@valbuild/eslint-plugin@0.150.13"
-  - "@valbuild/language-server@0.158.3"
-  - "@valbuild/mcp@0.158.3"
-  - "@valbuild/next@0.158.3"
-  - "@valbuild/react@0.158.3"
-  - "@valbuild/server@0.158.3"
-  - "@valbuild/shared@0.158.2"
-  - "@valbuild/ui@0.158.3"
+  - "@valbuild/language-server@0.158.4"
+  - "@valbuild/mcp@0.158.4"
+  - "@valbuild/next@0.158.4"
+  - "@valbuild/react@0.158.4"
+  - "@valbuild/server@0.158.4"
+  - "@valbuild/shared@0.158.4"
+  - "@valbuild/ui@0.158.4"
 
 allowBuilds:
   "@tailwindcss/oxide": true
