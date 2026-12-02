@@ -30,11 +30,11 @@ importers:
         specifier: 0.158.0
         version: 0.158.0
       '@valbuild/mcp':
-        specifier: 0.159.3
-        version: 0.159.3(@types/react@19.3.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+        specifier: 0.159.4
+        version: 0.159.4(@types/react@19.3.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@valbuild/next':
-        specifier: 0.159.3
-        version: 0.159.3(@types/react@19.3.0)(next@16.4.6(@babel/core@7.29.7(supports-color@7.2.0))(@types/node@26.4.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+        specifier: 0.159.4
+        version: 0.159.4(@types/react@19.3.0)(next@16.4.6(@babel/core@7.29.7(supports-color@7.2.0))(@types/node@26.4.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       mcp-handler:
         specifier: ^2.1.1
         version: 2.2.0(@modelcontextprotocol/server@2.3.1)(next@16.4.6(@babel/core@7.29.7(supports-color@7.2.0))(@types/node@26.4.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))
@@ -76,8 +76,8 @@ importers:
         specifier: ^19
         version: 19.3.0(@types/react@19.3.0)
       '@valbuild/cli':
-        specifier: 0.159.3
-        version: 0.159.3(@types/react@19.3.0)(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(prettier@3.9.9)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(rolldown@1.2.15)(typescript@5.9.3)
+        specifier: 0.159.4
+        version: 0.159.4(@types/react@19.3.0)(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(prettier@3.9.9)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(rolldown@1.2.15)(typescript@5.9.3)
       '@valbuild/eslint-plugin':
         specifier: 0.150.13
         version: 0.150.13(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(typescript@5.9.3)
@@ -1435,8 +1435,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@valbuild/cli@0.159.3':
-    resolution: {integrity: sha512-HZ2Cy32wyy28CPh4r5KRIexMPqm4zUufoV6B6ReHujc/EwG+brNoWQNsPE2gI1NstLcxi0Wb4ufVighiH0tfKA==}
+  '@valbuild/cli@0.159.4':
+    resolution: {integrity: sha512-+gD5fWizT2vBhORG8F0mnFP/VrNDn5u1DktLPO4e1NqCU/2KAfnRz3caUnsYCqmd/j6mIPa03SPccTtFroJhuA==}
     engines: {node: ^22.13.0 || >=23.5.0}
     hasBin: true
     peerDependencies:
@@ -1466,24 +1466,24 @@ packages:
       eslint: ^8.40.0 || ^9.0.0 || ^10.0.0
       typescript: 5 || 6
 
-  '@valbuild/language-server@0.159.3':
-    resolution: {integrity: sha512-UKGW7uCVyOIpak+Irx/KwHXSEJBQxSkwl/G0mV1Gd+ev8wyl4D9NoomeZWVSkhYwjaYhTLZmXt/GqyjLnhZSxg==}
+  '@valbuild/language-server@0.159.4':
+    resolution: {integrity: sha512-H6D4I+dq3+wvc9QMzl0O6hIOp39IkA7pMQEdpst5OfDtOGDwZDt5gsYL9OsK7ja9w9nxE0PmJOW03FoTwyEvAw==}
     engines: {node: ^20.19.0 || >=22}
     hasBin: true
 
-  '@valbuild/mcp@0.159.3':
-    resolution: {integrity: sha512-/wFMwrRrAazMviHkUWDXk4YBVFlbszzUgRlrG03sLT4L+CANbJ1CnCYg1RSJ1saoH3CaB4iYBfNVPKEUT8qQrA==}
+  '@valbuild/mcp@0.159.4':
+    resolution: {integrity: sha512-yC6Y72fhx8XVqUVmoB5lEcWDm1wKNndjdwOgxVzcIHuIwKC68jD5XMnyXqVI2pjrXxv8QqLbia98uVu83g8QYQ==}
     engines: {node: ^20.19.0 || >=22}
 
-  '@valbuild/next@0.159.3':
-    resolution: {integrity: sha512-jUiXmlKOBP53+O6hVcyAvSdYEdVFnWDl8yzZ784AO5IA1SXn8NRYs/garxJ8NQwIALOY9lHdPC4tM7YubGDHJg==}
+  '@valbuild/next@0.159.4':
+    resolution: {integrity: sha512-7IO8PpedrzfcEmHk0Gnl15z50TDZP8m7Z9FZjuRoKedUJcL3rZ/YT9Zbxaf8i6OWEnEBBVeM5ZRpmFDA2tv0zg==}
     peerDependencies:
       next: '>=14.3.0'
       react: '>=19.0.0'
       react-dom: '>=19.0.0'
 
-  '@valbuild/react@0.159.3':
-    resolution: {integrity: sha512-yKy8LNVhzX3xvvvppetRuZO1rvXhOkcRC+rLZfgyZEkGZpWOf/ZGiA9EyqYoylyW/y/+fWNj9pS/CNG/qAY2jA==}
+  '@valbuild/react@0.159.4':
+    resolution: {integrity: sha512-jb/F/DmvnkP6wH4MZ68KtCGZYSEA1wBAjV7o37CwRWpM0Nx6/Iyc20bZ+XjYv7rbfMSamLTtCqoSy4tfrS3LOw==}
     peerDependencies:
       '@types/react': '*'
       react: '>=19.0.0'
@@ -1492,15 +1492,15 @@ packages:
       '@types/react':
         optional: true
 
-  '@valbuild/server@0.159.3':
-    resolution: {integrity: sha512-0H/F56jaeC72Ix4DUZz1xdTTAgehNMv5fqh7+zzjfU6zOxIFo4nC9AwKdGJruQA9MEAvOlFBKJ4SuomuzQWDng==}
+  '@valbuild/server@0.159.4':
+    resolution: {integrity: sha512-Ju/irAS8bg5WpbL2EMUTCPvYlG/nexybdVHoSdbmJ6QP80TZxrldIHdeNkkvwzgL/gaH7UJBiR7uhCUlw5s5PQ==}
     engines: {node: ^20.19.0 || >=22}
 
-  '@valbuild/shared@0.159.3':
-    resolution: {integrity: sha512-2pI/swAACUHytyiB1ZMQl5i5pPvUj2pi7NUlzcf80obSq5kQLZniz5l54e5b6Jem1le4k9HWh1+8MYVwDaW4Yw==}
+  '@valbuild/shared@0.159.4':
+    resolution: {integrity: sha512-qT5R5YsRQJNdweX7YIrno06OC7iE1H702o+CmSAW78Cj4YHLs+ULf63cTSsyGq/vPEMQzpjtP1stbfTN8HPXXg==}
 
-  '@valbuild/ui@0.159.3':
-    resolution: {integrity: sha512-93c5IN6pde63wZgh9eCW9TQqgfKiCGAbGq770RDrnReqZgSQHZVNiAcrZVktXpyzySX23JK3ZxnPsfJJjBZn3g==}
+  '@valbuild/ui@0.159.4':
+    resolution: {integrity: sha512-xx87a8rCPXCPWzhP1LE5InnTZogh2TVzn4smx4A0RYqI4yQJN2HXnwU3XsfCNNf7/VkPKk/drB1qt3KNJYY2mg==}
     peerDependencies:
       '@types/express': '*'
       '@types/react': '*'
@@ -4656,13 +4656,13 @@ snapshots:
   '@unrs/resolver-binding-win32-x64-msvc@1.12.2':
     optional: true
 
-  '@valbuild/cli@0.159.3(@types/react@19.3.0)(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(prettier@3.9.9)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(rolldown@1.2.15)(typescript@5.9.3)':
+  '@valbuild/cli@0.159.4(@types/react@19.3.0)(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(prettier@3.9.9)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(rolldown@1.2.15)(typescript@5.9.3)':
     dependencies:
       '@valbuild/core': 0.158.0
       '@valbuild/eslint-plugin': 0.150.13(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(typescript@5.9.3)
-      '@valbuild/language-server': 0.159.3(@types/react@19.3.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
-      '@valbuild/server': 0.159.3(@types/react@19.3.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
-      '@valbuild/shared': 0.159.3
+      '@valbuild/language-server': 0.159.4(@types/react@19.3.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      '@valbuild/server': 0.159.4(@types/react@19.3.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      '@valbuild/shared': 0.159.4
       chalk: 6.0.1
       chokidar: 5.0.0
       fast-glob: 3.3.3
@@ -4691,11 +4691,11 @@ snapshots:
       eslint: 9.39.5(jiti@2.7.0)(supports-color@7.2.0)
       typescript: 5.9.3
 
-  '@valbuild/language-server@0.159.3(@types/react@19.3.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
+  '@valbuild/language-server@0.159.4(@types/react@19.3.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
       '@valbuild/core': 0.158.0
-      '@valbuild/server': 0.159.3(@types/react@19.3.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
-      '@valbuild/shared': 0.159.3
+      '@valbuild/server': 0.159.4(@types/react@19.3.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      '@valbuild/shared': 0.159.4
       typescript: 6.0.3
       vscode-languageserver: 10.1.2
       vscode-languageserver-textdocument: 1.0.15
@@ -4705,11 +4705,11 @@ snapshots:
       - react
       - react-dom
 
-  '@valbuild/mcp@0.159.3(@types/react@19.3.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
+  '@valbuild/mcp@0.159.4(@types/react@19.3.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
       '@valbuild/core': 0.158.0
-      '@valbuild/server': 0.159.3(@types/react@19.3.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
-      '@valbuild/shared': 0.159.3
+      '@valbuild/server': 0.159.4(@types/react@19.3.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      '@valbuild/shared': 0.159.4
       minimatch: 10.2.6
       zod: 4.6.7
     transitivePeerDependencies:
@@ -4718,15 +4718,15 @@ snapshots:
       - react
       - react-dom
 
-  '@valbuild/next@0.159.3(@types/react@19.3.0)(next@16.4.6(@babel/core@7.29.7(supports-color@7.2.0))(@types/node@26.4.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
+  '@valbuild/next@0.159.4(@types/react@19.3.0)(next@16.4.6(@babel/core@7.29.7(supports-color@7.2.0))(@types/node@26.4.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
       '@valbuild/core': 0.158.0
-      '@valbuild/language-server': 0.159.3(@types/react@19.3.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
-      '@valbuild/mcp': 0.159.3(@types/react@19.3.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
-      '@valbuild/react': 0.159.3(@types/react@19.3.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
-      '@valbuild/server': 0.159.3(@types/react@19.3.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
-      '@valbuild/shared': 0.159.3
-      '@valbuild/ui': 0.159.3(@types/react@19.3.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      '@valbuild/language-server': 0.159.4(@types/react@19.3.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      '@valbuild/mcp': 0.159.4(@types/react@19.3.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      '@valbuild/react': 0.159.4(@types/react@19.3.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      '@valbuild/server': 0.159.4(@types/react@19.3.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      '@valbuild/shared': 0.159.4
+      '@valbuild/ui': 0.159.4(@types/react@19.3.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       client-only: 0.0.1
       next: 16.4.6(@babel/core@7.29.7(supports-color@7.2.0))(@types/node@26.4.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       react: 19.2.8
@@ -4736,11 +4736,11 @@ snapshots:
       - '@types/express'
       - '@types/react'
 
-  '@valbuild/react@0.159.3(@types/react@19.3.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
+  '@valbuild/react@0.159.4(@types/react@19.3.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
       '@valbuild/core': 0.158.0
-      '@valbuild/shared': 0.159.3
-      '@valbuild/ui': 0.159.3(@types/react@19.3.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      '@valbuild/shared': 0.159.4
+      '@valbuild/ui': 0.159.4(@types/react@19.3.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@vercel/stega': 1.1.0
       base64-arraybuffer: 1.0.2
       react: 19.2.8
@@ -4750,11 +4750,11 @@ snapshots:
     transitivePeerDependencies:
       - '@types/express'
 
-  '@valbuild/server@0.159.3(@types/react@19.3.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
+  '@valbuild/server@0.159.4(@types/react@19.3.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
       '@valbuild/core': 0.158.0
-      '@valbuild/shared': 0.159.3
-      '@valbuild/ui': 0.159.3(@types/react@19.3.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      '@valbuild/shared': 0.159.4
+      '@valbuild/ui': 0.159.4(@types/react@19.3.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       chokidar: 5.0.0
       image-size: 2.0.4
       minimatch: 10.2.6
@@ -4768,7 +4768,7 @@ snapshots:
       - react
       - react-dom
 
-  '@valbuild/shared@0.159.3':
+  '@valbuild/shared@0.159.4':
     dependencies:
       '@valbuild/core': 0.158.0
       flexsearch: 0.8.212
@@ -4777,7 +4777,7 @@ snapshots:
       zod: 4.6.7
       zod-validation-error: 5.0.0(zod@4.6.7)
 
-  '@valbuild/ui@0.159.3(@types/react@19.3.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
+  '@valbuild/ui@0.159.4(@types/react@19.3.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
       react: 19.2.8
       react-dom: 19.2.8(react@19.2.8)
