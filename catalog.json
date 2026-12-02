@@ -57,7 +57,9 @@
             "src/components/Header.tsx",
             "src/routes/_site.index.val.ts",
             "README.md",
-            "AGENTS.md"
+            "AGENTS.md",
+            "src/components/home/sectionFeature.ts",
+            "src/components/home/sectionFeature.test.ts"
           ]
         },
         "products": {
@@ -75,7 +77,9 @@
             "src/components/Header.tsx",
             "src/routes/_site.index.val.ts",
             "README.md",
-            "AGENTS.md"
+            "AGENTS.md",
+            "src/components/home/sectionFeature.ts",
+            "src/components/home/sectionFeature.test.ts"
           ]
         },
         "styleguide": {
@@ -412,7 +416,9 @@
             "src/components/Header.tsx",
             "src/routes/_site.index.val.ts",
             "README.md",
-            "AGENTS.md"
+            "AGENTS.md",
+            "src/components/home/sectionFeature.ts",
+            "src/components/home/sectionFeature.test.ts"
           ]
         },
         "styleguide": {

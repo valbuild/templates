@@ -1,5 +1,6 @@
 import { AnySection } from "../sections/AnySection";
 import type { HomeSectionSchema } from "./homeSection.val";
+import { sectionFeature } from "./sectionFeature";
 // val:blog:start
 import { LatestPostsSection } from "../blog/LatestPostsSection";
 // val:blog:end
@@ -24,5 +25,15 @@ export function HomeSection({
     );
   }
   // val:blog:end
-  return <AnySection section={section} priority={priority} />;
+  const rendered = <AnySection section={section} priority={priority} />;
+  // An ordinary section that leads only into a feature's pages is that
+  // feature's, for the preview to hide with it (`sectionFeature.ts`).
+  const feature = "buttons" in section ? sectionFeature(section) : null;
+  return feature === null ? (
+    rendered
+  ) : (
+    <div data-val-feature={feature} className="contents">
+      {rendered}
+    </div>
+  );
 }
