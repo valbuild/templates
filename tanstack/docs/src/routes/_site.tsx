@@ -13,6 +13,11 @@ import { useVal } from "../val/val.hooks";
 import themeVal from "../theme/theme.val";
 import { resolveTheme } from "../theme/resolveTheme";
 import { ThemeRoot } from "../theme/ThemeRoot";
+import {
+  SetupPreviewHiding,
+  useSetupPreview,
+  withSetupPreview,
+} from "../theme/setupPreview";
 import appCss from "../styles.css?url";
 
 /*
@@ -101,9 +106,18 @@ function ThemedSite() {
    * `val.raw`, because every value here ends up in CSS. The edit tags that
    * make text click-to-edit would be garbage inside a colour or a font URL.
    */
-  const theme = resolveTheme(val.raw(useVal(themeVal)));
+  /*
+   * Inside the setup assistant's preview frame on admin.val.build only: the
+   * person's choices over the theme, and their removed features' links
+   * hidden, before the site is built. Null everywhere else.
+   */
+  const preview = useSetupPreview();
+  const theme = resolveTheme(
+    withSetupPreview(val.raw(useVal(themeVal)), preview),
+  );
   return (
     <ThemeRoot theme={theme} className="flex min-h-screen flex-col">
+      <SetupPreviewHiding preview={preview} />
       <Header toggle={theme.toggle} />
       {/*
        * Required, because `suspend` above means the hooks can suspend.
