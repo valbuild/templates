@@ -41,7 +41,13 @@ function DocsLayout() {
             />
           </div>
         </aside>
-        <Outlet />
+        {/*
+          The page's landmark, around the page and not the sidebar, which is
+          navigation. The docs' own pages render no <main> of their own.
+        */}
+        <main className="min-w-0">
+          <Outlet />
+        </main>
       </div>
     </Container>
   );

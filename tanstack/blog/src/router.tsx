@@ -22,7 +22,7 @@ export function getRouter() {
      * that comes with it. Note that a component cannot throw `notFound()` to
      * reach this — see src/routes/_site.index.tsx.
      */
-    defaultNotFoundComponent: NotFound,
+    defaultNotFoundComponent: () => <NotFound />,
   });
 
   return router;
