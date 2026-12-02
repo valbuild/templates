@@ -85,16 +85,9 @@ A new route needs a build; the build rewrites `src/routeTree.gen.ts` (locally, `
 
 `src/components/Header.tsx` (the first link is the site's name, then the `<nav>`) and `src/components/Footer.tsx`. To let editors change their text, move it into a content module (`src/content/<name>.val.ts`, registered in `val.modules.ts`) and read it with `useVal`.
 
-### Restyle: bigger, tighter, another colour
+### Restyle, and anything inside a component
 
-- Site-wide it is content, not code: a value in `src/theme/theme.val.ts` (`colors.brand`, `typography.scale`, `base.density`, `base.radius`, `atoms.button.shape`…).
-- One component: its Tailwind classes, in its file. Heading sizes: `SIZE` in `src/components/typography/Heading.tsx`.
-- `SCALE_RATIO`, `RADIUS`, `DENSITY` in `src/theme/themeCss.ts` are what a scale step, radius or density is. Button, link and card rules: `src/theme/theme.css`. Another font: the top of `src/theme/fonts.ts` says how.
-
-### Add a theme token
-
-- A colour: `src/theme/surfaces.ts` (in `SurfaceToken`, `DEFAULT`, and `inverse` and `brand` of `SURFACES`; in `TEXT_PAIRS` if text is drawn in it), then `--color-<token>: var(--<token>);` in `@theme inline` in `src/theme/theme.css`, which makes `bg-<token>` and `text-<token>`. Run `pnpm test`.
-- A choice for editors, in order: `src/theme/theme.val.ts` (nullable in `themeSchema`, `null` in the content), `src/theme/types.ts` (`Theme`), `src/theme/resolveTheme.ts` (`ThemeInput`; `resolveTheme` as `input ?? preset`), `src/theme/presets.ts` (every preset), `src/theme/themeCss.ts` (`themeVariables`, or `themeAttributes`), then use `var(--<name>)`.
+How the site looks is mostly content: `src/theme/theme.val.ts` (`colors.brand`, `typography.heading`, `base.density`, `atoms.button.style`…). For code, each layer has its own instructions beside it, read before changing it: `src/theme/AGENTS.md` (tokens, a new colour, fonts), `src/components/atoms/AGENTS.md` (buttons and their colours, links), `src/components/base/AGENTS.md` (space between things, widths, cards), `src/components/typography/AGENTS.md` (heading sizes, fonts) and `src/components/sections/AGENTS.md`. The Val Studio gives its assistant the ones for the folder it works in.
 
 ### Add an image, video or file field
 
@@ -128,6 +121,7 @@ A new route needs a build; the build rewrites `src/routeTree.gen.ts` (locally, `
 How the site looks is content: an editor picks a preset in `src/theme/theme.val.ts` and overrides single choices, and `src/routes/_site.tsx` renders the result as CSS variables.
 
 - **Components read tokens, never colours**: a literal colour is wrong in dark mode or on a brand section.
+- **Style with Tailwind classes and the theme's tokens, never an inline `style`**: `border-2 border-action`, not `style={{ border: "2px solid green" }}`. An inline style is only for a value worked out while the page runs; one written in the code is a class, and a rule more than one component shares goes in `src/theme/theme.css`.
 - **Backgrounds are surfaces.** A section sets `data-surface` (`default`, `muted`, `brand`, `inverse`) and everything inside follows. `pnpm test` checks their contrast: run it after changing a surface or a ramp.
 - **Components never import the framework**: router links and Val's renderers come from `src/framework.tsx`.
 

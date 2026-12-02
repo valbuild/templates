@@ -52,6 +52,8 @@ const END = "<!-- val:codemap:end -->";
  * project's own additions and its CLAUDE.md come out of the same budget.
  */
 const MAX_AGENTS_CHARS = 12_000;
+/** `MAX_DIRECTORY_INSTRUCTION_CHARS` in the Studio, for an AGENTS.md below the root. */
+const MAX_NESTED_AGENTS_CHARS = 8_000;
 
 const IGNORED_DIRS = new Set([
   "node_modules",
@@ -823,6 +825,26 @@ for (const template of catalog.templates) {
     errors.push(
       `${where}: ${next.length} characters, over the ${MAX_AGENTS_CHARS} it may be. The Studio cuts a project's instructions at 20,000, and the project's own share that.`,
     );
+  }
+  // A folder's own instructions: the Studio gives them to its assistant when
+  // it works in that folder, so they name paths as the root's do.
+  for (const nested of walk(project.dir).filter((file) =>
+    /^.+\/AGENTS\.md$/.test(file),
+  )) {
+    const nestedWhere = `${template.path}/${nested}`;
+    const text = fs
+      .readFileSync(path.join(project.dir, nested), "utf8")
+      .replaceAll("\r\n", "\n");
+    for (const missing of missingPaths(project, text)) {
+      errors.push(
+        `${nestedWhere}: names \`${missing}\`, which is not in the template. Correct it, or write a path that is yet to be made with a placeholder (\`<name>\`).`,
+      );
+    }
+    if (text.length > MAX_NESTED_AGENTS_CHARS) {
+      errors.push(
+        `${nestedWhere}: ${text.length} characters, over the ${MAX_NESTED_AGENTS_CHARS} it may be. The Studio cuts a folder's instructions there.`,
+      );
+    }
   }
 }
 if (printIndex === -1) {
