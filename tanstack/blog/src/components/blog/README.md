@@ -16,8 +16,9 @@ an author, a cover and a body. The schema is in
   every link against the site's own routes; a post's body takes any `https://`
   link too.
 - **The feed** at `/rss.xml` reads what the requester would see, so an editor
-  in preview gets their drafts in it. It is not marked cacheable for that
-  reason.
+  in preview gets their drafts in it. A draft feed is sent
+  `Cache-Control: private, no-store`, so no shared cache keeps it, and the
+  published one `no-cache`, so a publish shows at once.
 
 **Latest Posts** is a section of the front page only: its schema is
 `latestPostsSection.val.ts` here, and the front page's list of sections,
