@@ -1,5 +1,5 @@
 diff --git a/.github/workflows/check.yml b/.github/workflows/check.yml
-index b54d054..2e84144 100644
+index b54d054..cddad45 100644
 --- a/.github/workflows/check.yml
 +++ b/.github/workflows/check.yml
 @@ -23,6 +23,8 @@ jobs:
@@ -84,6 +84,15 @@ index b54d054..2e84144 100644
 @@ -107,6 +158,8 @@ jobs:
            cache: pnpm
            cache-dependency-path: tanstack/docs/pnpm-lock.yaml
+       - run: pnpm install --frozen-lockfile
++      # What the build writes, and what `npm create` regenerates after a removal.
++      - run: pnpm run generate-routes && git diff --exit-code src/routeTree.gen.ts
+       - run: pnpm run typecheck
+       - run: pnpm run lint
+       - run: pnpm exec prettier --check .
+@@ -131,6 +184,8 @@ jobs:
+           cache: pnpm
+           cache-dependency-path: tanstack/minimal/pnpm-lock.yaml
        - run: pnpm install --frozen-lockfile
 +      # What the build writes, and what `npm create` regenerates after a removal.
 +      - run: pnpm run generate-routes && git diff --exit-code src/routeTree.gen.ts

@@ -257,7 +257,7 @@ Landed on `claude/onboarding-b-full-template-codemods` in valbuild/templates:
 - `tsr.config.json` gives `tsr generate` the footer that TanStack Start's
   build writes, so `generate-routes` (what `npm create` runs after a removal)
   and the build write the same route tree. Before this, `generate-routes`
-  dropped the `Register` block. `tanstack/minimal` still has that gap.
+  dropped the `Register` block. `tanstack/minimal` has the same fix.
 
 Changes from the plan:
 
