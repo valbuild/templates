@@ -272,16 +272,13 @@ Left for someone with the access this session did not have:
    `.github/workflows/check.yml`. The push token here lacks the `workflow`
    scope. Apply it with `git apply docs/plans/check-workflow.patch`, and
    delete the patch file in the same commit.
-2. **valbuild/val**: `docs/plans/val-create-template-features.patch` is one
-   commit for `packages/create`: `templateFeatures.ts` (the TypeScript port),
-   the catalog parser, `--without`, and the export. Apply it with `git am` on
-   a branch of val. `npm create` passes `{ dropDependencies: true }`. It was
-   checked in a harness (tsc, and 127 jest tests
-   including the existing ones), and end to end: the CLI from source made a
-   project from this branch with `--without blog,docs,products --no-mcp`,
-   which then passed typecheck, lint, Prettier, build and `val validate`. Not
-   run: `preconstruct validate` for the new entry point, and val's root lint.
-   It needs a changeset if val uses them for `@valbuild/create`.
+2. **valbuild/val**: landed on val's branch
+   `claude/onboarding-b-full-template-codemods`, applied by the coordinator,
+   with a changeset (`@valbuild/create`: patch) and a lint fix (`globToRegExp`
+   without control characters in a regex, now the same here). It passed root
+   lint, Prettier, typecheck, the full jest suite, `preconstruct validate`,
+   the build, and the built CLI end to end against this branch. It still
+   needs a pull request and a release before home can import it.
 3. **valbuild/home**: the content server and the platform builder import
    `removeFeatures` from `@valbuild/create/templateFeatures`, once it is
    released, and pass their own `ProjectFiles`, leaving `dropDependencies`

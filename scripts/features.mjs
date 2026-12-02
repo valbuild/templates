@@ -155,8 +155,12 @@ export function globToRegExp(glob) {
     .replace(/\*\*/g, "\u0001")
     .replace(/\*/g, "[^/]*")
     .replace(/\?/g, "[^/]")
-    .replace(/\u0000/g, "(?:.*/)?")
-    .replace(/\u0001/g, ".*");
+    // Split and joined, not replaced with a regex: no control characters in
+    // a regex (`no-control-regex`), as in the port in @valbuild/create.
+    .split("\u0000")
+    .join("(?:.*/)?")
+    .split("\u0001")
+    .join(".*");
   return new RegExp(`^${escaped}$`);
 }
 
