@@ -40,7 +40,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { featuresOf, removeFeatures } from "./features.mjs";
 import { nodeProject } from "./features-node.mjs";
-import { applyPreset } from "./presets.mjs";
+import { applyPreset, presetsOf } from "./presets.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
@@ -80,19 +80,55 @@ if (presetId && (all || ids.length > 0 || dropDependencies)) {
 }
 const chosen = all ? featuresOf(template).map((feature) => feature.id) : ids;
 
-const dir = path.resolve(
-  dirOption ??
-    fs.mkdtempSync(
-      path.join(
-        os.tmpdir(),
-        presetId
-          ? `val-${template.id}-preset-${presetId}-`
-          : `val-${template.id}-without-${chosen.join("-") || "nothing"}-`,
-      ),
+// Everything that can be refused is refused before a file is touched.
+const known = new Set(featuresOf(template).map((feature) => feature.id));
+const unknownIds = chosen.filter((id) => !known.has(id));
+if (unknownIds.length > 0) {
+  console.error(`${template.id} has no feature ${unknownIds.join(", ")}`);
+  process.exit(2);
+}
+if (presetId && !presetsOf(template).some((preset) => preset.id === presetId)) {
+  console.error(`${template.id} has no preset ${presetId}`);
+  process.exit(2);
+}
+
+/*
+ * The project's directory. A fresh temporary one unless `--dir` names one,
+ * which is used only if it is empty or one this script made before (it leaves
+ * MARK in it), and then emptied: never a checkout, a home directory or
+ * anything else that happens to be at the path.
+ */
+const MARK = ".val-removal-check";
+let dir;
+if (dirOption === undefined) {
+  dir = fs.mkdtempSync(
+    path.join(
+      os.tmpdir(),
+      presetId
+        ? `val-${template.id}-preset-${presetId}-`
+        : `val-${template.id}-without-${chosen.join("-") || "nothing"}-`,
     ),
+  );
+} else {
+  dir = path.resolve(dirOption);
+  if (fs.existsSync(dir)) {
+    const entries = fs.readdirSync(dir);
+    if (entries.length > 0 && !entries.includes(MARK)) {
+      console.error(
+        `${dir} is not empty, and not a project this script made: give an empty or new directory`,
+      );
+      process.exit(2);
+    }
+    for (const entry of entries) {
+      fs.rmSync(path.join(dir, entry), { recursive: true, force: true });
+    }
+  }
+  fs.mkdirSync(dir, { recursive: true });
+}
+fs.writeFileSync(
+  path.join(dir, MARK),
+  "Made by valbuild/templates scripts/removal-check.mjs, which may empty this directory.\n",
 );
-fs.rmSync(dir, { recursive: true, force: true });
-fs.mkdirSync(dir, { recursive: true });
 
 // The template's own files, as degit would download them.
 const source = nodeProject(path.join(ROOT, template.path));
