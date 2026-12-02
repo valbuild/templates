@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   hiddenFeaturesCss,
   parsePreviewMessage,
+  siteNameOf,
   withSetupPreview,
 } from "./setupPreview";
 import type { ThemeInput } from "./resolveTheme";
@@ -93,6 +94,26 @@ test("anything else in a message is dropped, not applied", () => {
   assert.deepEqual(preview?.theme, {});
   assert.deepEqual(withSetupPreview(theme, preview), theme);
   assert.deepEqual(preview?.hide, ["blog"]);
+});
+
+test("the site's name is shown as given, trimmed, and only when it is one", () => {
+  const named = (name: unknown) =>
+    parsePreviewMessage({ type: "val-setup-preview", version: 1, name })?.name;
+  assert.equal(named("  Nordlys studio "), "Nordlys studio");
+  assert.equal(named("Ø".repeat(60)), "Ø".repeat(60));
+  assert.equal(named(""), undefined);
+  assert.equal(named("   "), undefined);
+  assert.equal(named("x".repeat(61)), undefined);
+  assert.equal(named("Two\nlines"), undefined);
+  assert.equal(named("Bell\u0007"), undefined);
+  assert.equal(named(42), undefined);
+  assert.equal(siteNameOf(undefined), null);
+  // No name: the message is the same as before names.
+  assert.equal(
+    "name" in
+      (parsePreviewMessage({ type: "val-setup-preview", version: 1 }) ?? {}),
+    false,
+  );
 });
 
 test("not a preview message: nothing", () => {

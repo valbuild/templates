@@ -251,6 +251,25 @@ export function presetProblems(template, read, exists, takenIds = new Set()) {
     }
   }
 
+  // Where the site's name lives, which /new writes as content at create.
+  if (template.siteModule !== undefined) {
+    const text =
+      typeof template.siteModule === "string"
+        ? read(template.siteModule)
+        : null;
+    if (text === null) {
+      problems.push(
+        `${where}: siteModule ${template.siteModule} does not exist`,
+      );
+    } else if (withTheme(text, {}) === null) {
+      problems.push(
+        `${where}: ${template.siteModule} is not a module /new can write a name into (c.define(path, schema, { name: ... }) with a plain object literal)`,
+      );
+    } else if (typeof themeOptions(text)?.source.name !== "string") {
+      problems.push(`${where}: ${template.siteModule} has no name to set`);
+    }
+  }
+
   for (const id of ids) {
     const at = `${where} preset ${id}`;
     const raw = presets[id];

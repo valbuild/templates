@@ -155,6 +155,7 @@
         }
       },
       "themeModule": "src/theme/theme.val.ts",
+      "siteModule": "src/content/site.val.ts",
       "presets": {
         "landing": {
           "name": "Landing page",

@@ -35,11 +35,29 @@ const ALLOWED_ORIGINS = [
 /** A part of `theme.val.ts`, as valid as the module: see {@link THEME_FIELDS}. */
 export type ThemePatch = { [group: string]: unknown };
 
-/** What the preview applies: a part of the look, and features to hide. */
+/**
+ * What the preview applies: a part of the look, features to hide, and the
+ * site's name, when the person has given one (`siteName` in valbuild/home's
+ * `POST /v1/projects`, which writes it into `src/content/site.val.ts`).
+ */
 export type SetupPreview = {
   theme: ThemePatch;
   hide: string[];
+  name?: string;
 };
+
+/**
+ * A site name as `POST /v1/projects` accepts one: trimmed, 1 to 60
+ * characters, no control characters. Anything else is null: not shown.
+ */
+export function siteNameOf(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const name = value.trim();
+  if (name.length < 1 || name.length > 60) return null;
+  // eslint-disable-next-line no-control-regex
+  if (/[\u0000-\u001f\u007f-\u009f]/.test(name)) return null;
+  return name;
+}
 
 /**
  * The choices admin.val.build sends, once this page is in its frame; null
@@ -170,7 +188,8 @@ export function parsePreviewMessage(data: unknown): SetupPreview | null {
           typeof id === "string" && /^[A-Za-z][A-Za-z0-9-]*$/.test(id),
       )
     : [];
-  return { theme, hide };
+  const name = siteNameOf(message["name"]);
+  return { theme, hide, ...(name !== null ? { name } : {}) };
 }
 
 /** Deep-merges the patch: a value given, `null` included, replaces the module's. */

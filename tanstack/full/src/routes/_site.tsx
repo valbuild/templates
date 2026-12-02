@@ -11,6 +11,7 @@ import Header from "../components/Header";
 import { fetchValDraft } from "../val/val.server";
 import { useVal } from "../val/val.hooks";
 import themeVal from "../theme/theme.val";
+import siteVal from "../content/site.val";
 import { resolveTheme } from "../theme/resolveTheme";
 import { ThemeRoot } from "../theme/ThemeRoot";
 import {
@@ -115,10 +116,13 @@ function ThemedSite() {
   const theme = resolveTheme(
     withSetupPreview(val.raw(useVal(themeVal)), preview),
   );
+  // The preview's name, while a person is still choosing one; the site's
+  // own, as content an editor can click, everywhere else.
+  const site = useVal(siteVal);
   return (
     <ThemeRoot theme={theme} className="flex min-h-screen flex-col">
       <SetupPreviewHiding preview={preview} />
-      <Header toggle={theme.toggle} />
+      <Header name={preview?.name ?? site.name} toggle={theme.toggle} />
       {/*
        * Required, because `suspend` above means the hooks can suspend.
        *
