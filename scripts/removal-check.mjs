@@ -7,6 +7,11 @@
  *
  *   node scripts/removal-check.mjs tanstack/full blog docs
  *   node scripts/removal-check.mjs tanstack/full --all     # every feature removed
+ *   node scripts/removal-check.mjs tanstack/full --preset landing
+ *
+ * `--preset <id>` makes the pre-made site instead (`presets.mjs`): its
+ * removals and its theme, as valbuild/home seeds it. `val validate` is then
+ * what proves the theme values against the real schema.
  *
  * What CI's removal matrix runs, once per combination (.github/workflows/check.yml).
  * `catalog.mjs --check` already proves, for every subset and in seconds, that
@@ -35,6 +40,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { featuresOf, removeFeatures } from "./features.mjs";
 import { nodeProject } from "./features-node.mjs";
+import { applyPreset } from "./presets.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
@@ -45,6 +51,7 @@ const option = (name) => {
   return value;
 };
 const dirOption = option("--dir");
+const presetId = option("--preset");
 const only = option("--only")?.split(",");
 const all = args.includes("--all");
 const dropDependencies = args.includes("--drop-dependencies");
@@ -67,6 +74,10 @@ if (!template) {
   console.error(`No template ${templatePath} in catalog.json`);
   process.exit(2);
 }
+if (presetId && (all || ids.length > 0 || dropDependencies)) {
+  console.error("--preset takes no feature ids, --all or --drop-dependencies");
+  process.exit(2);
+}
 const chosen = all ? featuresOf(template).map((feature) => feature.id) : ids;
 
 const dir = path.resolve(
@@ -74,7 +85,9 @@ const dir = path.resolve(
     fs.mkdtempSync(
       path.join(
         os.tmpdir(),
-        `val-${template.id}-without-${chosen.join("-") || "nothing"}-`,
+        presetId
+          ? `val-${template.id}-preset-${presetId}-`
+          : `val-${template.id}-without-${chosen.join("-") || "nothing"}-`,
       ),
     ),
 );
@@ -88,9 +101,15 @@ for (const file of source.list()) {
   fs.copyFileSync(path.join(ROOT, template.path, file), path.join(dir, file));
 }
 
-const result = removeFeatures(nodeProject(dir), template, chosen, {
-  dropDependencies,
-});
+let result;
+try {
+  result = presetId
+    ? applyPreset(nodeProject(dir), template, presetId)
+    : removeFeatures(nodeProject(dir), template, chosen, { dropDependencies });
+} catch (error) {
+  console.error(error.message);
+  process.exit(2);
+}
 if (result.unknown.length > 0) {
   console.error(`${template.id} has no feature ${result.unknown.join(", ")}`);
   process.exit(2);
@@ -99,7 +118,11 @@ if (result.problems.length > 0) {
   console.error(result.problems.join("\n"));
   process.exit(1);
 }
-const form = dropDependencies ? "dependencies dropped" : "dependencies kept";
+const form = presetId
+  ? `preset ${presetId}`
+  : dropDependencies
+    ? "dependencies dropped"
+    : "dependencies kept";
 console.log(
   `${dir}: ${template.id} without ${result.removed.join(", ") || "nothing"}, ${form} (${result.deleted.length} files deleted, ${result.changed.length} changed)`,
 );

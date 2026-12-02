@@ -154,6 +154,86 @@
           ]
         }
       },
+      "themeModule": "src/theme/theme.val.ts",
+      "presets": {
+        "landing": {
+          "name": "Landing page",
+          "pitch": "One page that says what you do, with sections you can rearrange",
+          "remove": [
+            "blog",
+            "docs",
+            "products",
+            "styleguide",
+            "storybook"
+          ],
+          "theme": {
+            "preset": "bold"
+          },
+          "order": 1
+        },
+        "blog": {
+          "name": "Blog",
+          "pitch": "A front page and a blog, with authors and an RSS feed",
+          "remove": [
+            "docs",
+            "products",
+            "styleguide",
+            "storybook"
+          ],
+          "theme": {
+            "preset": "editorial"
+          },
+          "order": 2
+        },
+        "docs": {
+          "name": "Documentation",
+          "pitch": "Documentation with a sidebar, code blocks and callouts",
+          "remove": [
+            "blog",
+            "products",
+            "styleguide",
+            "storybook"
+          ],
+          "theme": {
+            "preset": "clean"
+          },
+          "order": 3
+        },
+        "product": {
+          "name": "Product site",
+          "pitch": "A front page, documentation and a blog for news, for a product",
+          "remove": [
+            "products",
+            "styleguide",
+            "storybook"
+          ],
+          "theme": {
+            "preset": "clean",
+            "appearance": {
+              "mode": "dark"
+            },
+            "colors": {
+              "brand": "#7c3aed",
+              "accent": "#14b8a6"
+            }
+          },
+          "order": 4
+        },
+        "catalog": {
+          "name": "Products or services",
+          "pitch": "A front page and a page for each thing you offer. No checkout",
+          "remove": [
+            "blog",
+            "docs",
+            "styleguide",
+            "storybook"
+          ],
+          "theme": {
+            "preset": "soft"
+          },
+          "order": 5
+        }
+      },
       "regenerate": {
         "script": "generate-routes",
         "files": [
