@@ -189,6 +189,48 @@ their own. Never edit them: change Full and run the script, which also writes
 their catalog entries' `features`. CI runs `--check`. They keep Full's
 dependencies, so they share its lockfile.
 
+### Pre-made sites (presets)
+
+A pre-made site is a template with some features already removed and a look
+already set, which admin.val.build/new offers as a site to start from. It is
+not a folder: it is a recipe under its template in `catalog.json`:
+
+```jsonc
+"themeModule": "src/theme/theme.val.ts",
+"presets": {
+  "landing": {
+    "name": "Landing page",
+    "pitch": "One page that says what you do, with sections you can rearrange",
+    "remove": ["blog", "docs", "products", "styleguide", "storybook"],
+    "theme": { "preset": "bold" },
+    "screenshots": ["catalog/screenshots/preset-landing-light.png", "…-dark.png"],
+    "order": 1
+  }
+}
+```
+
+valbuild/home builds each one ahead of time as a seed (`preset-<id>`), from
+the template's mirror at the same commit as the template's own seed, with the
+recipe applied by `scripts/features.mjs` and `scripts/presets.mjs` **as they
+are at the commit the mirror was made from**. So a preset changes with a push
+here, like everything else, and the ids are a contract: the setup assistant
+picks by them. Dependencies are never dropped, so a preset is built on its
+template's dependency layer.
+
+- `remove` names feature ids; `theme` holds values for the theme module's
+  Source, only of fields the schema has, and only values it allows (an enum
+  member, `#rrggbb`, `null` to follow the preset). `settings` is merged into
+  `settings.val.ts`, as /new does.
+- `node scripts/presets.mjs --check` checks all of that without installing
+  anything: it reads the theme's options from `theme.val.ts`'s schema as text.
+  A field it cannot read is an error until `presets.mjs` learns it.
+- `node scripts/removal-check.mjs tanstack/full --preset <id>` makes the
+  preset and runs every check on it, `val validate` included.
+- `node scripts/presets.mjs make <dir> <id>` applies one to a copy of the
+  template.
+- The screenshots are of the seed as /new serves it, at 1440×900, light and
+  dark.
+
 ## Each template's AGENTS.md, and its code map
 
 A template's `AGENTS.md` ships with the project, for whoever changes its code:

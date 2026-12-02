@@ -169,6 +169,10 @@
           "theme": {
             "preset": "bold"
           },
+          "screenshots": [
+            "catalog/screenshots/preset-landing-light.png",
+            "catalog/screenshots/preset-landing-dark.png"
+          ],
           "order": 1
         },
         "blog": {
@@ -183,6 +187,10 @@
           "theme": {
             "preset": "editorial"
           },
+          "screenshots": [
+            "catalog/screenshots/preset-blog-light.png",
+            "catalog/screenshots/preset-blog-dark.png"
+          ],
           "order": 2
         },
         "docs": {
@@ -197,6 +205,10 @@
           "theme": {
             "preset": "clean"
           },
+          "screenshots": [
+            "catalog/screenshots/preset-docs-light.png",
+            "catalog/screenshots/preset-docs-dark.png"
+          ],
           "order": 3
         },
         "product": {
@@ -217,6 +229,10 @@
               "accent": "#14b8a6"
             }
           },
+          "screenshots": [
+            "catalog/screenshots/preset-product-light.png",
+            "catalog/screenshots/preset-product-dark.png"
+          ],
           "order": 4
         },
         "catalog": {
@@ -231,6 +247,10 @@
           "theme": {
             "preset": "soft"
           },
+          "screenshots": [
+            "catalog/screenshots/preset-catalog-light.png",
+            "catalog/screenshots/preset-catalog-dark.png"
+          ],
           "order": 5
         }
       },
