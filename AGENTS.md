@@ -69,6 +69,18 @@ The rules that are easy to break:
   that does not exist (a file yet to be made is written with a placeholder,
   `<name>`). The Val Studio reads that file into its assistant's prompt and
   cuts it at 20,000 characters: keep it under 12,000 where you can.
+- **A recipe about one layer goes in that layer's `AGENTS.md`, not the root's.**
+  `shared/src/theme/AGENTS.md` and `shared/src/components/<layer>/AGENTS.md`
+  are copied into every Full template like the rest of `shared/`. The Val
+  Studio gives its assistant a folder's `AGENTS.md` only when it works in
+  that folder, so a recipe there costs nothing on a change elsewhere. It cuts
+  each one at 8,000 characters. `codemap.mjs --check` holds their paths and
+  size as it does the root's. The root keeps the code map, the rules for the
+  whole site and a line pointing at each layer's file.
+- **"Open Val Studio" opens the Studio on the page it is pressed on**:
+  `/val/~<the page's module>` with `canvas=1`, never plain `/val`, which is
+  the Studio's empty start. `node scripts/studio-links.mjs --check` holds each
+  template's link against the module it names.
 - **Packages allowed to run build scripts go in `allowBuilds` in the
   template's `pnpm-workspace.yaml`**, not in `package.json`. pnpm 11 ignores
   `pnpm.onlyBuiltDependencies` there and fails the install on an unapproved
@@ -85,7 +97,7 @@ pnpm run typecheck && pnpm run lint && pnpm exec prettier --check . \
 
 For a Minimal template, the same without `test` and `build-storybook`.
 
-And from the root, always: `node scripts/sync.mjs --check && node scripts/catalog.mjs --check && node scripts/app-config.mjs --check && node scripts/release-age.mjs --check && node scripts/studio-ui.mjs --check && node scripts/codemap.mjs --check && node scripts/derive.mjs --check && node scripts/presets.mjs --check && node --test scripts/features.test.mjs scripts/presets.test.mjs`.
+And from the root, always: `node scripts/sync.mjs --check && node scripts/catalog.mjs --check && node scripts/app-config.mjs --check && node scripts/release-age.mjs --check && node scripts/studio-ui.mjs --check && node scripts/codemap.mjs --check && node scripts/studio-links.mjs --check && node scripts/derive.mjs --check && node scripts/presets.mjs --check && node --test scripts/features.test.mjs scripts/presets.test.mjs`.
 After a change to Full that touches a feature, also
 `node scripts/removal-check.mjs tanstack/full <feature id>...` (about 20
 seconds once Full is installed), and `node scripts/derive.mjs`.

@@ -95,7 +95,7 @@ Val Studio's own, leave alone: `src/routes/__root.tsx`, `src/routes/api/val.$.ts
 
 ## How to make the common changes
 
-In Val Studio, a change to a `.val.ts` schema, a route or a dependency shows after a build, not in a quick preview. `<name>` is camelCase, `<Name>` PascalCase, `<kind>` kebab-case.
+In Val Studio, a change to a schema, a route or a dependency shows after a build, not in a quick preview. `<name>` is camelCase, `<Name>` PascalCase, `<kind>` kebab-case.
 
 ### Add a section type
 
@@ -109,7 +109,7 @@ In Val Studio, a change to a `.val.ts` schema, a route or a dependency shows aft
 ### Add a field to a section, or to any schema
 
 1. The schema file: add the field, `.nullable()` unless every existing entry is given a value.
-2. Every entry of it in the content (`src/routes/_site.index.val.ts`, and every other `.val.ts` that uses the schema): add the key (`null` if nullable).
+2. Every entry of it in the content (every `.val.ts` that uses the schema): add the key (`null` if nullable).
 3. The component: read the prop and render it.
 
 <!-- val:storybook:start -->
@@ -125,7 +125,7 @@ A section's fields are also props where `src/components/sections/Sections.storie
 3. `val.modules.ts`: add `{ def: () => import("./src/routes/_site.<name>.val") },`.
 4. `src/components/Header.tsx`: a `<Link to="/<name>">` in the `<nav>`, if it belongs in the navigation.
 
-A new route needs a build; the build rewrites `src/routeTree.gen.ts` (locally, `npm run dev` does).
+A new route needs a build, which rewrites `src/routeTree.gen.ts` (locally, `npm run dev`).
 
 <!-- val:products:start -->
 
@@ -135,43 +135,42 @@ For many pages of one kind, copy `src/routes/_site.products.$sku.tsx` and its `.
 
 ### Change the header or footer
 
-`src/components/Header.tsx` (the first link is the site's name, then the `<nav>`) and `src/components/Footer.tsx`. To let editors change their text, move it into a content module (`src/content/<name>.val.ts`, registered in `val.modules.ts`) and read it with `useVal`.
+`src/components/Header.tsx` (its name is content: `src/content/site.val.ts`) and `src/components/Footer.tsx`. More editable text: a content module, registered in `val.modules.ts`, read with `useVal`.
 
-### Restyle, or add a theme token
+### Restyle, and anything inside a component
 
-Site-wide it is content, not code: a value in `src/theme/theme.val.ts` (`colors.brand`, `typography.scale`, `base.density`, `base.radius`, `atoms.button.shape`…). One component: its Tailwind classes, in its file. What a step, radius or density is, and how to add a colour or a choice for editors: `src/theme/README.md`.
+Mostly content: `src/theme/theme.val.ts` (`colors.brand`, `typography.heading`, `base.density`, `atoms.button.style`…). For code, read the instructions beside each layer first: `src/theme/AGENTS.md` (tokens, colours, fonts), and `AGENTS.md` in `src/components/atoms` (buttons, links), `base` (spacing, widths, cards), `typography` and `sections`. The Studio's assistant gets the one for the folder it works in.
 
 ### Add an image, video or file field
 
-1. Schema: `image: s.image(imagesVal).nullable()`, with `import imagesVal from "../../media/images.val"` (the other kinds: Media libraries, above; `mediaSchema` is an image or a video).
+1. Schema: `image: s.image(imagesVal).nullable()`, with `import imagesVal from "../../media/images.val"` (other kinds: Media libraries, above; `mediaSchema` is image or video).
 2. Content: `null`, or `{ path: "/public/val/images/<file>" }` for a key already in `src/media/images.val.ts`: a field stores only the path, the rest is the library's (`src/media/README.md`). An editor uploads new files in the Studio.
 3. Component: `<Media media={{ type: "image", image }} />` from `src/components/atoms/Media.tsx`.
 
 ## Rules that are not obvious
 
-- **Every content module is registered in `val.modules.ts`**, or the Studio does not know it.
+- **Every content module is registered in `val.modules.ts`**, or the Studio misses it.
 - `export default c.define(...)` is written inline: assigned to a const first, it validates and then fails at publish time. Its first argument is the module's own path from the repository root, starting with `/`.
 - A route's content is named after its route file (`.tsx` becomes `.val.ts`) and keyed by the URLs it serves. `.` and `/` separate segments, `$param` is a parameter, `$` a splat; `index`, `route`, `(groups)` and `_pathless` layouts add no segment.
-- Leave `routeFileIgnorePattern` in `vite.config.ts` and `tsr.config.json`: it keeps `*.val.ts` out of the routes.
+- Keep `routeFileIgnorePattern` in `vite.config.ts` and `tsr.config.json`: it keeps `*.val.ts` out of routes.
 - Every page goes under the `_site` layout. `__root.tsx` is the shell for `/val` too: nothing site-specific goes in it.
 - Read content with `useVal` / `useValRoute` from `src/val/val.hooks.ts`: on the server and in the browser, click-to-editable. Read on the server (`src/val/val.server.ts`) only what must exist before the component does (`head`, a redirect, `notFound()`), and only **through `createServerFn`**: a `loader` runs in the browser too, and `val.server` would put Node's `fs` in the client bundle. `src/routes/_site.index.tsx` shows how.
 - Strings read through Val carry an invisible edit tag: use `val.raw()` wherever one must be exact (a URL, a `key`, a comparison, `<title>`). Locally, the browser console warns when a tag leaves React (`.env.development`): fix it with `val.raw()`.
 - `settings.val.ts` (`s.settings()`) is filled in by editors in the Studio. Keep its content a plain object literal.
-- Working locally, run `npm run validate` after changing content: it checks the content against the schemas and fixes what it can.
+- Working locally, run `npm run validate` after changing content: it checks content against the schemas and fixes what it can.
 
 ## Architecture and theme
 
 **TABS**: Typography, Atoms, Base, Sections (`src/components/README.md`). **Pages compose Sections and nothing else**; a section composes the three layers under it.
 
-How the site looks is content: an editor picks a preset in `src/theme/theme.val.ts` and overrides single choices, and `src/routes/_site.tsx` renders the result as CSS variables.
+An editor picks a theme preset and overrides single choices; `src/routes/_site.tsx` renders them as CSS variables.
 
 - **Components read tokens, never colours**: a literal colour is wrong in dark mode or on a brand section.
+- **Style with Tailwind classes and the theme's tokens, never an inline `style`** (`border-2 border-action`), except for a value worked out while the page runs. A rule several components share goes in `src/theme/theme.css`.
 - **Backgrounds are surfaces.** A section sets `data-surface` (`default`, `muted`, `brand`, `inverse`) and everything inside follows. `pnpm test` checks their contrast: run it after changing a surface or a ramp.
 - **Components never import the framework**: router links and Val's renderers come from `src/framework.tsx`.
 
-Parts with notes of their own, to read before changing them:
-
-- The components and their layers: `src/components/README.md`
+Notes to read before changing these:
 
 <!-- val:blog:start -->
 

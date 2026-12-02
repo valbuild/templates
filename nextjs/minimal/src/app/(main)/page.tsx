@@ -23,9 +23,14 @@ export default async function Home() {
       <p style={styles.text}>
         {/*
          * /val is Val Studio, under its own root layout, so Next loads it as a
-         * full page rather than swapping it into this one.
+         * full page rather than swapping it into this one. It opens on this
+         * page's content with the page beside it (`canvas=1`), not on the
+         * Studio's empty start.
          */}
-        <Link href="/val" style={styles.link}>
+        <Link
+          href="/val/~/src/content/home.val.ts?canvas=1"
+          style={styles.link}
+        >
           Open Val Studio →
         </Link>
       </p>
