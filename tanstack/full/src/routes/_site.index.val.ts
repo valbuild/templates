@@ -1,17 +1,16 @@
 import { s, c, tanstackRouter } from "../../val.config";
 import {
-  anySection,
-  sectionListPreview,
-} from "../components/sections/anySection.val";
+  homeSection,
+  homeSectionPreview,
+} from "../components/home/homeSection.val";
 import { metaPreview, metaSchema } from "../shared/meta.val";
 
 const mainPageSchema = s.object({
   meta: metaSchema,
-  // Every section type. A page that should offer fewer lists its own, as
-  // `_site.products.$sku.val.ts` does.
+  // Every section type, and the front page's own (`homeSection.val.ts`).
   // The preview lives on the SECTION, the value being previewed - not on the
   // array around it, which would preview the whole list as one value.
-  sections: s.array(anySection.preview(sectionListPreview)),
+  sections: s.array(homeSection.preview(homeSectionPreview)),
 });
 
 /*
@@ -54,7 +53,7 @@ export default c.define(
             },
             {
               type: "external",
-              label: "Read the docs",
+              label: "Read Val's docs",
               href: "https://val.build/docs",
               variant: "secondary",
             },
@@ -65,6 +64,16 @@ export default c.define(
           },
           surface: "default",
         },
+        // val:blog:start
+        {
+          type: "latest-posts",
+          eyebrow: "From the blog",
+          title: "Latest posts",
+          intro: null,
+          count: 3,
+          surface: "muted",
+        },
+        // val:blog:end
         {
           type: "card-grid",
           eyebrow: "Why Val",
@@ -101,8 +110,8 @@ export default c.define(
               text: "Pick a preset, then change colours, fonts and shapes in the Studio. Text stays readable whatever you choose.",
               link: {
                 type: "external",
-                label: "See the style guide",
-                href: "/styleguide",
+                label: "Change the theme",
+                href: "/val",
               },
             },
           ],
@@ -161,6 +170,29 @@ export default c.define(
           ],
           surface: "default",
         },
+        // val:docs:start
+        {
+          type: "title-text",
+          surface: "muted",
+          title: "Start with the docs",
+          text: [
+            {
+              tag: "p",
+              children: [
+                "Every page of the docs is content in this repository. The sidebar is worked out from the pages themselves, so a new page is in it as soon as it exists.",
+              ],
+            },
+          ],
+          buttons: [
+            {
+              type: "internal",
+              href: "/docs",
+              label: "Read the docs",
+              variant: "primary",
+            },
+          ],
+        },
+        // val:docs:end
         {
           type: "accordion",
           eyebrow: "Questions",
@@ -209,13 +241,16 @@ export default c.define(
                 {
                   tag: "p",
                   children: [
-                    "Open the theme in Val Studio. Pick one of four presets, then override what you like: colours, fonts, button shape, spacing. The style guide at ",
+                    "Open the theme in Val Studio. Pick one of four presets, then override what you like: colours, fonts, button shape, spacing.",
+                    // val:styleguide:start
+                    " The style guide at ",
                     {
                       tag: "span",
                       styles: ["italic"],
                       children: ["/styleguide"],
                     },
                     " shows every component in the current theme.",
+                    // val:styleguide:end
                   ],
                 },
               ],
@@ -223,6 +258,7 @@ export default c.define(
           ],
           surface: "default",
         },
+        // val:products:start
         {
           type: "title-text",
           surface: "brand",
@@ -244,6 +280,7 @@ export default c.define(
             },
           ],
         },
+        // val:products:end
       ],
     },
   },

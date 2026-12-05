@@ -1,4 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { createServerFn } from "@tanstack/react-start";
+import { val } from "../../val.config";
 import { NotFound } from "../components/NotFound";
 import { Container } from "../components/base/Container";
 import { Grid } from "../components/base/Grid";
@@ -8,12 +10,35 @@ import { Text } from "../components/typography/Text";
 import { PostCard } from "../components/blog/PostCard";
 import { newestFirst } from "../components/blog/posts";
 import { useVal, useValRoute } from "../val/val.hooks";
+import { fetchValRoute } from "../val/val.server";
 import pageVal from "./_site.blog.index.val";
 import postsVal from "./_site.blog.$slug.val";
 
+/**
+ * The page's title and meta description, read on the server for `head`, as
+ * `_site.index.tsx` does: editable in the Studio like the rest of the page.
+ */
+const getMeta = createServerFn().handler(async () => {
+  const page = await fetchValRoute(pageVal, {});
+  if (!page) {
+    return null;
+  }
+  // `val.raw`: this ends up in `<title>` and `<meta>`.
+  return {
+    title: val.raw(page.meta.title),
+    description: val.raw(page.meta.description),
+  };
+});
+
 export const Route = createFileRoute("/_site/blog/")({
-  head: () => ({
-    meta: [{ title: "Blog" }],
+  loader: () => getMeta(),
+  head: ({ loaderData }) => ({
+    meta: [
+      { title: loaderData?.title ?? "Blog" },
+      ...(loaderData?.description
+        ? [{ name: "description", content: loaderData.description }]
+        : []),
+    ],
     links: [
       {
         rel: "alternate",
