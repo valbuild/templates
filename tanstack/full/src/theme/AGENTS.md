@@ -5,6 +5,7 @@ How the site looks is content: an editor picks a preset in `src/theme/theme.val.
 ## Restyle the whole site
 
 - First ask whether it is a choice in `src/theme/theme.val.ts`: `colors.brand` (buttons, brand sections, links), `colors.accent` (eyebrows, tags), `colors.neutral`, `typography.heading` / `typography.body` (fonts), `typography.scale`, `base.density` (space), `base.radius`, `base.card.style`, `atoms.button.shape` / `atoms.button.style`, `atoms.link.underline`. Then it is a content change (a patch to that module), not code.
+- One element or one section in another colour is not a theme choice: `colors.brand` recolours every button, brand section and link on the site. Buttons: a new variant (`src/components/atoms/AGENTS.md`). Cards: a class of their own (`src/components/base/AGENTS.md`).
 - `SCALE_RATIO`, `RADIUS` and `DENSITY` in `src/theme/themeCss.ts` are what a step of each means.
 - The rules for `.button`, `.icon-button`, `.text-link` and `.card` are in `src/theme/theme.css`, one block per theme style. They are plain CSS outside Tailwind's layers, so they win over a utility class on the same element.
 - Another font: the comment at the top of `src/theme/fonts.ts` says how.
