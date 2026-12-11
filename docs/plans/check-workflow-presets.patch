@@ -1,0 +1,29 @@
+diff --git a/.github/workflows/check.yml b/.github/workflows/check.yml
+index cddad45..c8e05ed 100644
+--- a/.github/workflows/check.yml
++++ b/.github/workflows/check.yml
+@@ -24,7 +24,8 @@ jobs:
+       - run: node scripts/studio-ui.mjs --check
+       - run: node scripts/codemap.mjs --check
+       - run: node scripts/derive.mjs --check
+-      - run: node --test scripts/features.test.mjs
++      - run: node scripts/presets.mjs --check
++      - run: node --test scripts/features.test.mjs scripts/presets.test.mjs
+ 
+   # A fresh `pnpm install` of every template, as a person who just created a
+   # project runs it: an empty store, no --frozen-lockfile, and every pnpm they
+@@ -104,6 +105,14 @@ jobs:
+           - mcp --drop-dependencies
+           - imageUploads --drop-dependencies
+           - --all --drop-dependencies
++          # The pre-made sites (catalog.json presets), as valbuild/home seeds
++          # them: the removals and the look, which `val validate` checks
++          # against the real schema.
++          - --preset landing
++          - --preset blog
++          - --preset docs
++          - --preset product
++          - --preset catalog
+     steps:
+       - uses: actions/checkout@v4
+       - uses: pnpm/action-setup@v4

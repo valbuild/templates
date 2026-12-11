@@ -5,7 +5,6 @@ import { Eyebrow } from "../components/typography/Eyebrow";
 import { Caption } from "../components/typography/Caption";
 import { TextLink } from "../components/typography/TextLink";
 import { Prose } from "../components/typography/Prose";
-import { Button } from "../components/atoms/Button";
 import { Tag } from "../components/atoms/Tag";
 import { Icon } from "../components/atoms/Icon";
 import { Media } from "../components/atoms/Media";
@@ -14,6 +13,7 @@ import { Section, type Surface } from "../components/base/Section";
 import { Stack } from "../components/base/Stack";
 import { Cluster } from "../components/base/Cluster";
 import { Grid } from "../components/base/Grid";
+import { SurfaceSample } from "../stories/SurfaceSample";
 import { Card, CardBody } from "../components/base/Card";
 import {
   icons,
@@ -88,27 +88,6 @@ function Swatch({
 }
 
 const SURFACES: Surface[] = ["default", "muted", "brand", "inverse"];
-
-export function SurfaceSample({ surface }: { surface: Surface }) {
-  return (
-    <div data-surface={surface} className="rounded-theme-lg p-6 sm:p-8">
-      <Stack gap="sm" align="start">
-        <Eyebrow>{surface} surface</Eyebrow>
-        <Heading level={3} size="sm">
-          Legible wherever it lands
-        </Heading>
-        <Text tone="muted">
-          Muted text, and <TextLink href="#">a link</TextLink> in running text.
-        </Text>
-        <Cluster>
-          <Button>Primary</Button>
-          <Button variant="secondary">Secondary</Button>
-          <Tag>New</Tag>
-        </Cluster>
-      </Stack>
-    </div>
-  );
-}
 
 export function SurfacesSpecimen() {
   return (

@@ -11,10 +11,14 @@ import { Stack } from "./base/Stack";
  * With Val this is a page an editor can reach by accident — a route whose
  * content entry has not been created yet, or one they have just deleted — so it
  * should look like part of the site rather than like a crash.
+ *
+ * `inMain` where the layout around it is already the page's `<main>` (the
+ * docs'): a page has one.
  */
-export function NotFound() {
+export function NotFound({ inMain = false }: { inMain?: boolean }) {
+  const Landmark = inMain ? "div" : "main";
   return (
-    <main>
+    <Landmark>
       <Section width="narrow">
         <Stack gap="md" align="start">
           <Eyebrow>404</Eyebrow>
@@ -26,6 +30,6 @@ export function NotFound() {
           <LinkButton href="/">Back to the home page</LinkButton>
         </Stack>
       </Section>
-    </main>
+    </Landmark>
   );
 }
