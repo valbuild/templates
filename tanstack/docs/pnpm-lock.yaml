@@ -45,17 +45,17 @@ importers:
         specifier: ^1.168.60
         version: 1.168.60(esbuild@0.28.2)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(rolldown@1.2.11)(vite@8.3.5(@types/node@22.20.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
       '@valbuild/core':
-        specifier: 0.158.0
-        version: 0.158.0
+        specifier: 0.159.14
+        version: 0.159.14
       '@valbuild/mcp':
-        specifier: 0.159.13
-        version: 0.159.13(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+        specifier: 0.159.14
+        version: 0.159.14(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       '@valbuild/tanstack':
-        specifier: 0.159.13
-        version: 0.159.13(@tanstack/react-router@1.170.41(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(@tanstack/react-start@1.168.60(esbuild@0.28.2)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(rolldown@1.2.11)(vite@8.3.5(@types/node@22.20.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+        specifier: 0.159.14
+        version: 0.159.14(@tanstack/react-router@1.170.41(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(@tanstack/react-start@1.168.60(esbuild@0.28.2)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(rolldown@1.2.11)(vite@8.3.5(@types/node@22.20.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       '@valbuild/ui':
-        specifier: 0.159.13
-        version: 0.159.13(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+        specifier: 0.159.14
+        version: 0.159.14(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       mcp-handler:
         specifier: ^2.1.1
         version: 2.2.0(@modelcontextprotocol/server@2.3.1)
@@ -109,8 +109,8 @@ importers:
         specifier: ^19.2.0
         version: 19.3.0(@types/react@19.3.0)
       '@valbuild/cli':
-        specifier: 0.159.13
-        version: 0.159.13(@tanstack/router-generator@1.167.40)(@tanstack/router-plugin@1.168.42(@tanstack/react-router@1.170.41(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(esbuild@0.28.2)(rolldown@1.2.11)(vite@8.3.5(@types/node@22.20.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))(@types/react@19.3.0)(@valbuild/tanstack-build@0.159.0(@tanstack/router-generator@1.167.40)(@tanstack/router-plugin@1.168.42(@tanstack/react-router@1.170.41(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(esbuild@0.28.2)(rolldown@1.2.11)(vite@8.3.5(@types/node@22.20.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))(react@19.3.0)(rolldown@1.2.11))(eslint@10.11.0(jiti@2.7.0))(prettier@3.9.8)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(rolldown@1.2.11)(typescript@6.0.3)
+        specifier: 0.159.14
+        version: 0.159.14(@tanstack/router-generator@1.167.40)(@tanstack/router-plugin@1.168.42(@tanstack/react-router@1.170.41(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(esbuild@0.28.2)(rolldown@1.2.11)(vite@8.3.5(@types/node@22.20.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))(@types/react@19.3.0)(@valbuild/tanstack-build@0.159.0(@tanstack/router-generator@1.167.40)(@tanstack/router-plugin@1.168.42(@tanstack/react-router@1.170.41(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(esbuild@0.28.2)(rolldown@1.2.11)(vite@8.3.5(@types/node@22.20.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))(react@19.3.0)(rolldown@1.2.11))(eslint@10.11.0(jiti@2.7.0))(prettier@3.9.8)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(rolldown@1.2.11)(typescript@6.0.3)
       '@valbuild/eslint-plugin':
         specifier: 0.150.13
         version: 0.150.13(eslint@10.11.0(jiti@2.7.0))(typescript@6.0.3)
@@ -1769,8 +1769,8 @@ packages:
     resolution: {integrity: sha512-BoC8PiO4Hkdo0TVJh9Ntxr5MxPDI7/oFsrygN5ADelFSeXG/qgNuucIGA+L5Z6JpPTE/uRfcTWtscjbUaufepQ==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
 
-  '@valbuild/cli@0.159.13':
-    resolution: {integrity: sha512-L3z6udtHT3OfOG9S6yK63wjbvq9oBlYCijC11Lq2DK+X7A0uwPfVxA0rABcbPKGYoUgJIc65Ba7B9vYAZY/9zQ==}
+  '@valbuild/cli@0.159.14':
+    resolution: {integrity: sha512-7XhmIJCsrJJ1ZN7WvJlFrRpYY0Zi1m7M4NmcM3AM21bWrL32PdMl3hGVZsCYW+3l7vgcza2m2zXtFfs/yVX1xg==}
     engines: {node: ^22.13.0 || >=23.5.0}
     hasBin: true
     peerDependencies:
@@ -1790,8 +1790,8 @@ packages:
       rolldown:
         optional: true
 
-  '@valbuild/core@0.158.0':
-    resolution: {integrity: sha512-hPSKmA4hjfKGK4vEuew2otFMgnxPoUDm3l0TSaZjVe3QB7Gf5WcrbvS92+4NySmfIEeZjNpzB40xx3O+0dCffg==}
+  '@valbuild/core@0.159.14':
+    resolution: {integrity: sha512-cmw+XS65iZr+VPzOAbQo0ESkBZsa9aGpZzOBgATN6uUlZRpZSk3KmWEHxpm7YXmELjUF90TDDdkh4PzxTdZQEQ==}
 
   '@valbuild/eslint-plugin@0.150.13':
     resolution: {integrity: sha512-i/hVlXREO5V0mIjB9A8q8RbLwAzlSN63zHDh326wn+35RxyKEni79CJVxdEdywT5MKfpz1rEm8TWjmyZ201IdA==}
@@ -1800,17 +1800,17 @@ packages:
       eslint: ^8.40.0 || ^9.0.0 || ^10.0.0
       typescript: 5 || 6
 
-  '@valbuild/language-server@0.159.13':
-    resolution: {integrity: sha512-5GdOOGSudiHIt00qxZZDxx64AkVuNmlehiAZbKYeSjeEVgX6mn0i7Lwv6W2YTKifUEIzLHyLtb2fbF5nuSKpMg==}
+  '@valbuild/language-server@0.159.14':
+    resolution: {integrity: sha512-SlJypJekluKEmA6fdhqkw2kMcnyxveZOpDdxHPwAeY7fEV7PN/T/B9hr6IOZXF7SRY9UbUD25JEmT7Y0CxRb2A==}
     engines: {node: ^20.19.0 || >=22}
     hasBin: true
 
-  '@valbuild/mcp@0.159.13':
-    resolution: {integrity: sha512-K0kCzUs1sFdKSgyBKI8MU0ElHZPcjfmmtXoe/5IH9nZPninzaGJ6Q2+VQ0klm9W20FR4YiIJsvfm5KKDztTqdA==}
+  '@valbuild/mcp@0.159.14':
+    resolution: {integrity: sha512-UQVADF3L/h0uY37O7c0VRJWK9ye4xzCtLX2nIzKvhRxAynexK0qJHyrHoSvwI3KdOfQBTDim10M/VdySlsG+6w==}
     engines: {node: ^20.19.0 || >=22}
 
-  '@valbuild/react@0.159.13':
-    resolution: {integrity: sha512-/3zp42+UysVXHHIqP107uJJy8sLWk6rlvTLmWf0GksT8UnHTWMdF3tGOv9h9NEhxbXOK1fGNRWip1XO2HntKaA==}
+  '@valbuild/react@0.159.14':
+    resolution: {integrity: sha512-jXXF7RR4HaY/n+fVpvIeni6NoqFX4njP7J5u1zSaT4EeYxrhIpr93SZtlGZyrmD9qOMhll8YLDSLGgad0PqyeQ==}
     peerDependencies:
       '@types/react': '*'
       react: '>=19.0.0'
@@ -1819,12 +1819,12 @@ packages:
       '@types/react':
         optional: true
 
-  '@valbuild/server@0.159.13':
-    resolution: {integrity: sha512-kqW36zjRszf6dqntZKIonlkGRyesK0qoNmPqItdQbb3UcDsVCIkM6ZUDdUaDgRSaGmwEo/vChf3pOMI6u+Fqog==}
+  '@valbuild/server@0.159.14':
+    resolution: {integrity: sha512-Ob816Wl8d4wVwy8KIiO+1d1yKRCy0eOCwjLEQPv+V1yiv9HkFttUG2rptKRwMQqZ/P2/tftXGbaUZNOsadjXvg==}
     engines: {node: ^20.19.0 || >=22}
 
-  '@valbuild/shared@0.159.13':
-    resolution: {integrity: sha512-OniATROsmb0+CiTJ1FccPTLL7XDptwM63TF3KFsC9jsk5lXDI/R3618N8d1U1mIjpdQzE8Tb01KzYBdH4rxPig==}
+  '@valbuild/shared@0.159.14':
+    resolution: {integrity: sha512-FMICl6e8LYPSnRkR4mBxhLj5OSQw9guQrtAqAetqFjEws5iXylpdTRXg6kBbJeBacuHRV3RhNUKaeYsz556WJA==}
 
   '@valbuild/tanstack-build@0.159.0':
     resolution: {integrity: sha512-f5rCIlI7jZ857a9OCQ3te/UwR47/dZw+1KkG+wqBsQuf13emvZIFOGje+VjsY6cCtdmcuNCiH32GtBz0eMoC2w==}
@@ -1844,16 +1844,16 @@ packages:
       rolldown:
         optional: true
 
-  '@valbuild/tanstack@0.159.13':
-    resolution: {integrity: sha512-Txp4yoW9ChSVMpYskrvtka+oFpzlC/NpxEDsfKGQNBYPR6uQzLlWXMf2ViRjQOhVgK0zS19nlSWGY6CGecKDgQ==}
+  '@valbuild/tanstack@0.159.14':
+    resolution: {integrity: sha512-nsJogjbkIiaG8IJNcBx3GCgK2MnQ4FljCVlQKrF1pN5s8xS05VRMfHTF5fLb+tv4bP46gQSqjrUpktQH3nbQ6Q==}
     peerDependencies:
       '@tanstack/react-router': '>=1.130.0'
       '@tanstack/react-start': '>=1.130.0'
       react: '>=19.0.0'
       react-dom: '>=19.0.0'
 
-  '@valbuild/ui@0.159.13':
-    resolution: {integrity: sha512-0f0w1sNCADsFX62k4T/oxQfriulifbFddrZtVVKpltoX+/jnHsrIcc6v/4OBu3VKwXn9dLlt++uQt3KMEGh5ew==}
+  '@valbuild/ui@0.159.14':
+    resolution: {integrity: sha512-9UrBG4mHTKFL/IDku7Ws1ddvESm5PuwVR/I8ZeSlo59KT3Kp0nhAUh7O3aNNg3dF/LPG3EoF37FjSPeZgRiLUA==}
     peerDependencies:
       '@types/express': '*'
       '@types/react': '*'
@@ -4829,13 +4829,13 @@ snapshots:
       '@typescript-eslint/types': 8.70.0
       eslint-visitor-keys: 5.0.1
 
-  '@valbuild/cli@0.159.13(@tanstack/router-generator@1.167.40)(@tanstack/router-plugin@1.168.42(@tanstack/react-router@1.170.41(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(esbuild@0.28.2)(rolldown@1.2.11)(vite@8.3.5(@types/node@22.20.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))(@types/react@19.3.0)(@valbuild/tanstack-build@0.159.0(@tanstack/router-generator@1.167.40)(@tanstack/router-plugin@1.168.42(@tanstack/react-router@1.170.41(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(esbuild@0.28.2)(rolldown@1.2.11)(vite@8.3.5(@types/node@22.20.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))(react@19.3.0)(rolldown@1.2.11))(eslint@10.11.0(jiti@2.7.0))(prettier@3.9.8)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(rolldown@1.2.11)(typescript@6.0.3)':
+  '@valbuild/cli@0.159.14(@tanstack/router-generator@1.167.40)(@tanstack/router-plugin@1.168.42(@tanstack/react-router@1.170.41(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(esbuild@0.28.2)(rolldown@1.2.11)(vite@8.3.5(@types/node@22.20.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))(@types/react@19.3.0)(@valbuild/tanstack-build@0.159.0(@tanstack/router-generator@1.167.40)(@tanstack/router-plugin@1.168.42(@tanstack/react-router@1.170.41(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(esbuild@0.28.2)(rolldown@1.2.11)(vite@8.3.5(@types/node@22.20.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))(react@19.3.0)(rolldown@1.2.11))(eslint@10.11.0(jiti@2.7.0))(prettier@3.9.8)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(rolldown@1.2.11)(typescript@6.0.3)':
     dependencies:
-      '@valbuild/core': 0.158.0
+      '@valbuild/core': 0.159.14
       '@valbuild/eslint-plugin': 0.150.13(eslint@10.11.0(jiti@2.7.0))(typescript@6.0.3)
-      '@valbuild/language-server': 0.159.13(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
-      '@valbuild/server': 0.159.13(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
-      '@valbuild/shared': 0.159.13
+      '@valbuild/language-server': 0.159.14(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      '@valbuild/server': 0.159.14(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      '@valbuild/shared': 0.159.14
       chalk: 6.0.0
       chokidar: 5.0.0
       fast-glob: 3.3.3
@@ -4858,7 +4858,7 @@ snapshots:
       - react
       - react-dom
 
-  '@valbuild/core@0.158.0':
+  '@valbuild/core@0.159.14':
     dependencies:
       ts-toolbelt: 9.6.0
 
@@ -4867,11 +4867,11 @@ snapshots:
       eslint: 10.11.0(jiti@2.7.0)
       typescript: 6.0.3
 
-  '@valbuild/language-server@0.159.13(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
+  '@valbuild/language-server@0.159.14(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
     dependencies:
-      '@valbuild/core': 0.158.0
-      '@valbuild/server': 0.159.13(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
-      '@valbuild/shared': 0.159.13
+      '@valbuild/core': 0.159.14
+      '@valbuild/server': 0.159.14(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      '@valbuild/shared': 0.159.14
       typescript: 6.0.3
       vscode-languageserver: 10.1.1
       vscode-languageserver-textdocument: 1.0.14
@@ -4881,11 +4881,11 @@ snapshots:
       - react
       - react-dom
 
-  '@valbuild/mcp@0.159.13(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
+  '@valbuild/mcp@0.159.14(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
     dependencies:
-      '@valbuild/core': 0.158.0
-      '@valbuild/server': 0.159.13(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
-      '@valbuild/shared': 0.159.13
+      '@valbuild/core': 0.159.14
+      '@valbuild/server': 0.159.14(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      '@valbuild/shared': 0.159.14
       minimatch: 10.2.6
       zod: 4.6.7
     transitivePeerDependencies:
@@ -4894,11 +4894,11 @@ snapshots:
       - react
       - react-dom
 
-  '@valbuild/react@0.159.13(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
+  '@valbuild/react@0.159.14(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
     dependencies:
-      '@valbuild/core': 0.158.0
-      '@valbuild/shared': 0.159.13
-      '@valbuild/ui': 0.159.13(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      '@valbuild/core': 0.159.14
+      '@valbuild/shared': 0.159.14
+      '@valbuild/ui': 0.159.14(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       '@vercel/stega': 1.1.0
       base64-arraybuffer: 1.0.2
       react: 19.3.0
@@ -4908,11 +4908,11 @@ snapshots:
     transitivePeerDependencies:
       - '@types/express'
 
-  '@valbuild/server@0.159.13(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
+  '@valbuild/server@0.159.14(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
     dependencies:
-      '@valbuild/core': 0.158.0
-      '@valbuild/shared': 0.159.13
-      '@valbuild/ui': 0.159.13(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      '@valbuild/core': 0.159.14
+      '@valbuild/shared': 0.159.14
+      '@valbuild/ui': 0.159.14(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       chokidar: 5.0.0
       image-size: 2.0.4
       minimatch: 10.2.6
@@ -4926,9 +4926,9 @@ snapshots:
       - react
       - react-dom
 
-  '@valbuild/shared@0.159.13':
+  '@valbuild/shared@0.159.14':
     dependencies:
-      '@valbuild/core': 0.158.0
+      '@valbuild/core': 0.159.14
       flexsearch: 0.8.212
       modern-screenshot: 4.7.0
       yaml: 2.9.1
@@ -4946,24 +4946,24 @@ snapshots:
       react: 19.3.0
       rolldown: 1.2.11
 
-  '@valbuild/tanstack@0.159.13(@tanstack/react-router@1.170.41(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(@tanstack/react-start@1.168.60(esbuild@0.28.2)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(rolldown@1.2.11)(vite@8.3.5(@types/node@22.20.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
+  '@valbuild/tanstack@0.159.14(@tanstack/react-router@1.170.41(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(@tanstack/react-start@1.168.60(esbuild@0.28.2)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(rolldown@1.2.11)(vite@8.3.5(@types/node@22.20.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
     dependencies:
       '@tanstack/react-router': 1.170.41(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       '@tanstack/react-start': 1.168.60(esbuild@0.28.2)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(rolldown@1.2.11)(vite@8.3.5(@types/node@22.20.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
-      '@valbuild/core': 0.158.0
-      '@valbuild/language-server': 0.159.13(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
-      '@valbuild/mcp': 0.159.13(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
-      '@valbuild/react': 0.159.13(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
-      '@valbuild/server': 0.159.13(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
-      '@valbuild/shared': 0.159.13
-      '@valbuild/ui': 0.159.13(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      '@valbuild/core': 0.159.14
+      '@valbuild/language-server': 0.159.14(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      '@valbuild/mcp': 0.159.14(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      '@valbuild/react': 0.159.14(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      '@valbuild/server': 0.159.14(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      '@valbuild/shared': 0.159.14
+      '@valbuild/ui': 0.159.14(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       react: 19.3.0
       react-dom: 19.3.0(react@19.3.0)
     transitivePeerDependencies:
       - '@types/express'
       - '@types/react'
 
-  '@valbuild/ui@0.159.13(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
+  '@valbuild/ui@0.159.14(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
     dependencies:
       react: 19.3.0
       react-dom: 19.3.0(react@19.3.0)
