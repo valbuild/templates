@@ -20,7 +20,7 @@
     "@fontsource-variable/plus-jakarta-sans": "^5",
     "@fontsource-variable/source-serif-4": "^5",
     "@modelcontextprotocol/server": "^2.0.0",
-    "@valbuild/core": "0.158.0",
+    "@valbuild/core": "0.159.14",
     "@valbuild/mcp": "0.159.14",
     "@valbuild/next": "0.159.14",
     "mcp-handler": "^2.1.1",

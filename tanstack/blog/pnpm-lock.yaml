@@ -45,8 +45,8 @@ importers:
         specifier: ^1.168.60
         version: 1.168.60(esbuild@0.28.2)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(rolldown@1.2.11)(vite@8.3.5(@types/node@22.20.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
       '@valbuild/core':
-        specifier: 0.158.0
-        version: 0.158.0
+        specifier: 0.159.14
+        version: 0.159.14
       '@valbuild/mcp':
         specifier: 0.159.14
         version: 0.159.14(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
@@ -1789,9 +1789,6 @@ packages:
         optional: true
       rolldown:
         optional: true
-
-  '@valbuild/core@0.158.0':
-    resolution: {integrity: sha512-hPSKmA4hjfKGK4vEuew2otFMgnxPoUDm3l0TSaZjVe3QB7Gf5WcrbvS92+4NySmfIEeZjNpzB40xx3O+0dCffg==}
 
   '@valbuild/core@0.159.14':
     resolution: {integrity: sha512-cmw+XS65iZr+VPzOAbQo0ESkBZsa9aGpZzOBgATN6uUlZRpZSk3KmWEHxpm7YXmELjUF90TDDdkh4PzxTdZQEQ==}
@@ -4860,10 +4857,6 @@ snapshots:
       - eslint
       - react
       - react-dom
-
-  '@valbuild/core@0.158.0':
-    dependencies:
-      ts-toolbelt: 9.6.0
 
   '@valbuild/core@0.159.14':
     dependencies:

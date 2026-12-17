@@ -1,6 +1,5 @@
 minimumReleaseAgeExclude:
   - "@valbuild/cli@0.159.14"
-  - "@valbuild/core@0.158.0"
   - "@valbuild/core@0.159.14"
   - "@valbuild/eslint-plugin@0.150.13"
   - "@valbuild/language-server@0.159.14"
