@@ -162,6 +162,8 @@ function loadTemplate(template, mcpPaths) {
 
 const isVal = (file) => file.endsWith(".val.ts");
 const isStory = (file) => /\.stories\.tsx?$/.test(file);
+/** A check of a route (`@valbuild/checks`): beside it, and not a route. */
+const isCheck = (file) => /\.check\.tsx?$/.test(file);
 const isTest = (file) => /\.test\.tsx?$/.test(file);
 const code = (text) => `\`${text}\``;
 const baseName = (file) => path.posix.basename(file);
@@ -185,7 +187,9 @@ function routesOf(project) {
   const routes = [];
   if (template.framework === "tanstack") {
     for (const file of files) {
-      if (!file.startsWith("src/routes/") || isVal(file)) continue;
+      if (!file.startsWith("src/routes/") || isVal(file) || isCheck(file)) {
+        continue;
+      }
       if (!/\.tsx?$/.test(file)) continue;
       const segments = tanstackSegments(file);
       const url =

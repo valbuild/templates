@@ -13,9 +13,11 @@ const config = defineConfig({
        * `products.$sku.tsx` is served by `products.$sku.val.ts` — and the route
        * generator scans every file under `src/routes`. Without this it reads
        * that as a route at `/products/$sku/val` and warns on every run.
+       * A `*.check.ts` beside a route is a check of it (`@valbuild/checks`),
+       * not a route either.
        * `tsr.config.json` needs the same pattern for the standalone CLI.
        */
-      router: { routeFileIgnorePattern: "\\.val\\.[tj]sx?$" },
+      router: { routeFileIgnorePattern: "\\.(val|check)\\.[tj]sx?$" },
     }),
     viteReact(),
   ],
