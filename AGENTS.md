@@ -29,6 +29,22 @@ The rules that are easy to break:
   AI). That edit refuses a comment, a variable or a spread inside the object,
   and the repository's copy is looked for at `settings.val.ts` or
   `src/settings.val.ts`. See README.md, "A new project's settings".
+- **`tanstack/blog` and `tanstack/docs` are derived**: `tanstack/full`
+  without some features, written by `node scripts/derive.mjs`. Never edit
+  them; change Full and run the script.
+- **Something in Full that belongs to an optional feature** (blog, docs,
+  products, styleguide, storybook, mcp, imageUploads) goes inside that
+  feature's marked region (`// val:blog:start` … `// val:blog:end`), with the
+  file listed in its `regions` in `catalog.json`, or, if it is a file of its
+  own, in its `paths`. `node scripts/catalog.mjs --check` fails anything a
+  removal would leave broken. The feature ids are a contract: the setup
+  assistant picks removals by them. See README.md, "Features".
+- **Pre-made sites are recipes in `catalog.json`** (`presets` under a
+  template, with its `themeModule`): features to remove and a look. Their ids
+  are a contract, like the feature ids. A change to Full's theme schema, or
+  to a feature a preset removes, means `node scripts/presets.mjs --check` and
+  `node scripts/removal-check.mjs tanstack/full --preset <id>` for each
+  preset. See README.md, "Pre-made sites".
 - **A change to `shared/` lands in both Full templates** (TanStack and Next.js).
   Check it in both. A shared component with state needs `"use client"` for
   Next.js; one that imports `next/*` or `@tanstack/*` breaks the other.
@@ -81,7 +97,10 @@ pnpm run typecheck && pnpm run lint && pnpm exec prettier --check . \
 
 For a Minimal template, the same without `test` and `build-storybook`.
 
-And from the root, always: `node scripts/sync.mjs --check && node scripts/catalog.mjs --check && node scripts/app-config.mjs --check && node scripts/release-age.mjs --check && node scripts/studio-ui.mjs --check && node scripts/codemap.mjs --check && node scripts/studio-links.mjs --check`.
+And from the root, always: `node scripts/sync.mjs --check && node scripts/catalog.mjs --check && node scripts/app-config.mjs --check && node scripts/release-age.mjs --check && node scripts/studio-ui.mjs --check && node scripts/codemap.mjs --check && node scripts/studio-links.mjs --check && node scripts/derive.mjs --check && node scripts/presets.mjs --check && node --test scripts/features.test.mjs scripts/presets.test.mjs`.
+After a change to Full that touches a feature, also
+`node scripts/removal-check.mjs tanstack/full <feature id>...` (about 20
+seconds once Full is installed), and `node scripts/derive.mjs`.
 After a change to a template's dependencies or its `pnpm-workspace.yaml`, also
 `node scripts/install-check.mjs` (a few minutes: it installs every template with
 pnpm 10, 11 and the latest).

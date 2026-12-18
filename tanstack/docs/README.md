@@ -3,18 +3,36 @@
 A [Val Build](https://val.build) site on [TanStack Start](https://tanstack.com/start),
 bootstrapped with `npm create @valbuild` (or `pnpm create @valbuild`).
 
-This is the **docs** template: documentation at `/docs/...`, with a sidebar
-and Previous / Next links worked out from the pages themselves, on the same
-theme, sections and components as the Full template.
-
 Content lives in `*.val.ts` files in this repository — type-checked,
 refactorable, reviewable in a pull request — and non-developers edit it in Val
-Studio at `/val`, where a new docs page is **New page** under `/docs`.
+Studio at `/val`.
 
 Everything about how it looks is content too: pick one of four presets in
 `src/theme/theme.val.ts` and override what you like — colours, fonts, button
 shape, density — in Val Studio. Every colour is built so that text stays
 readable, in light and dark mode, whatever you pick.
+
+What the site has besides its front page:
+
+- **Sections** that every page is built from, in light and dark.
+
+<!-- val:docs:start -->
+
+- **Documentation** at `/docs`, with a sidebar worked out from the pages. See
+  [src/components/docs/README.md](src/components/docs/README.md).
+
+<!-- val:docs:end -->
+<!-- val:styleguide:start -->
+
+- **A style guide** at `/styleguide`: every component in the current theme.
+
+<!-- val:styleguide:end -->
+<!-- val:storybook:start -->
+
+- **Storybook** (`pnpm storybook`): the same components one by one, with every
+  preset and light/dark in its toolbar.
+
+<!-- val:storybook:end -->
 
 ## Getting Started
 
@@ -32,9 +50,7 @@ bun install && bun dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the
-result, and [http://localhost:3000/styleguide](http://localhost:3000/styleguide)
-for every component in the current theme. `pnpm storybook` shows the same
-components one by one, with every preset and light/dark in its toolbar. Start editing at `src/routes/_site.index.val.ts` — the page updates as
+result. Start editing at `src/routes/_site.index.val.ts` — the page updates as
 you save.
 
 ## Val Studio
@@ -63,7 +79,6 @@ The overlay then appears on every page, and anything read through the hooks in
 | `src/routes/val/`           | Val Studio                                                    |
 | `src/routes/api/val.$.ts`   | The Val API endpoint                                          |
 | `src/components/`           | TABS components — see `src/components/README.md`              |
-| `src/components/docs/`      | The docs page schema, the order, the sidebar and the blocks   |
 
 Put every page of your site under the `_site` layout (or another layout you
 add). `__root.tsx` is the document shell for **every** route, Val Studio
@@ -75,11 +90,14 @@ A Val module that holds a page's content is named after the route file it sits
 beside — the `.tsx` becomes `.val.ts` — and its keys are the URLs that route
 serves:
 
-| Route file                        | Content module                       | Keys                                    |
-| --------------------------------- | ------------------------------------ | --------------------------------------- |
-| `src/routes/_site.index.tsx`      | `src/routes/_site.index.val.ts`      | `/`                                     |
-| `src/routes/_site.docs.index.tsx` | `src/routes/_site.docs.index.val.ts` | `/docs`                                 |
-| `src/routes/_site.docs.$.tsx`     | `src/routes/_site.docs.$.val.ts`     | `/docs/getting-started/installation`, … |
+- `src/routes/_site.index.tsx` → `src/routes/_site.index.val.ts`, key `/`
+
+<!-- val:docs:start -->
+
+- `src/routes/_site.docs.$.tsx` → `src/routes/_site.docs.$.val.ts`, keys
+  `/docs/getting-started/installation`, … (`$` is a splat: any depth)
+
+<!-- val:docs:end -->
 
 `.` and `/` both separate segments, `$param` is a parameter, `$` on its own is
 a splat, and `index`, `route`, `(groups)` and `_pathless` layouts add no URL
@@ -89,7 +107,7 @@ the route's pattern, and Val Studio lists these modules as a sitemap under
 
 `*.val.ts` files under `src/routes` are excluded from the route generator by
 `routeFileIgnorePattern`, set in both `vite.config.ts` and `tsr.config.json`.
-Without it the generator reads `docs.$.val.ts` as a route.
+Without it the generator reads `_site.index.val.ts` as a route.
 
 ## Reading content
 
@@ -107,39 +125,7 @@ does — `head` metadata, a redirect, a `notFound()` that must happen during the
 request. It has to go through `createServerFn`: a route `loader` runs in the
 browser too, so importing `src/val/val.server.ts` into one puts
 `@valbuild/server` (and Node's `fs`) in the client bundle.
-`src/routes/_site.docs.$.tsx` shows both halves.
-
-## The docs
-
-Every docs page is an entry in `src/routes/_site.docs.$.val.ts`, keyed by its
-URL. `$` is a splat, so URLs nest as deep as you like:
-`/docs/guides/deploy/vercel` is as good a key as `/docs/introduction`. The
-schema is in `src/components/docs/doc.val.ts`.
-
-**The sidebar is not stored anywhere.** It is worked out from two fields on
-each page (`src/components/docs/docsOrder.val.ts`):
-
-- **`group`** is the heading the page is listed under. Pages with the same
-  group are listed together; capitals and spaces at the ends do not matter.
-  Groups appear in the order of their first page.
-- **`next`** is the page to read after this one. It is the Next link at the
-  bottom of the page, and it orders the sidebar: pages are read along their
-  links, from the pages nobody links to. **Previous is not stored** — it is the
-  page whose Next is this one, so the two cannot disagree.
-
-A page with no links to or from it is listed after the linked ones, in URL
-order, so a new page is in the sidebar the moment it exists. If two pages name
-the same Next page, or the links go round in a circle, the module's validation
-names the pages in Val Studio; the site keeps working meanwhile, starting a
-circle at its lowest URL.
-
-A page is a list of **blocks**: text (headings, lists, links and images),
-code (with an optional file name and a copy button) and callouts (note, tip,
-warning). Links in the docs may leave the site, unlike the shared `Prose`,
-which only links to the site's own routes.
-
-`/docs` itself is the contents: every group and page with its description.
-`pnpm test` covers the ordering.
+`src/routes/_site.index.tsx` shows both halves.
 
 ## Architecture
 

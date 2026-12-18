@@ -6,7 +6,7 @@
       "id": "tanstack-full",
       "framework": "tanstack",
       "name": "Full",
-      "description": "A site to build on: a theme editors can change, sections, light and dark, Storybook",
+      "description": "A site to build on: a blog, docs, a theme editors can change, sections, light and dark, Storybook",
       "path": "tanstack/full",
       "icon": "catalog/icons/full.svg",
       "screenshots": [
@@ -14,7 +14,119 @@
         "catalog/screenshots/tanstack-full-dark.png"
       ],
       "features": {
+        "blog": {
+          "name": "Blog",
+          "description": "A blog: posts with authors, the newest on the front page, and an RSS feed",
+          "removes": "The /blog pages, the RSS feed, the authors, the Latest posts section, and the blog's link in the menu",
+          "requires": [],
+          "paths": [
+            "src/components/blog",
+            "src/content/authors.val.ts",
+            "src/routes/_site.blog.*",
+            "src/routes/rss[.]xml.ts",
+            "public/val/images/avatar-*.svg"
+          ],
+          "dependencies": [],
+          "scripts": [],
+          "regions": [
+            "val.modules.ts",
+            "src/components/Header.tsx",
+            "src/components/home/homeSection.val.ts",
+            "src/components/home/HomeSection.tsx",
+            "src/routes/_site.index.tsx",
+            "src/routes/_site.index.val.ts",
+            "src/media/images.val.ts",
+            "README.md",
+            "AGENTS.md"
+          ]
+        },
+        "docs": {
+          "name": "Docs",
+          "description": "Documentation pages, with a sidebar, code blocks and callouts",
+          "removes": "The /docs pages, their sidebar, the docs link in the menu and on the front page",
+          "requires": [],
+          "paths": [
+            "src/components/docs",
+            "src/routes/_site.docs.tsx",
+            "src/routes/_site.docs.*"
+          ],
+          "dependencies": [],
+          "scripts": [],
+          "regions": [
+            "val.modules.ts",
+            "src/components/Header.tsx",
+            "src/routes/_site.index.val.ts",
+            "README.md",
+            "AGENTS.md",
+            "src/components/home/sectionFeature.ts",
+            "src/components/home/sectionFeature.test.ts"
+          ]
+        },
+        "products": {
+          "name": "Example product pages",
+          "description": "Example product pages: one page design, with a page for each product",
+          "removes": "The /products pages, and their links in the menu and on the front page",
+          "requires": [],
+          "paths": [
+            "src/routes/_site.products.*"
+          ],
+          "dependencies": [],
+          "scripts": [],
+          "regions": [
+            "val.modules.ts",
+            "src/components/Header.tsx",
+            "src/routes/_site.index.val.ts",
+            "README.md",
+            "AGENTS.md",
+            "src/components/home/sectionFeature.ts",
+            "src/components/home/sectionFeature.test.ts"
+          ]
+        },
+        "styleguide": {
+          "name": "Style guide",
+          "description": "A style guide page that shows every component in the site's current look",
+          "removes": "The /styleguide page",
+          "requires": [],
+          "paths": [
+            "src/routes/_site.styleguide.tsx",
+            "src/styleguide"
+          ],
+          "dependencies": [],
+          "scripts": [],
+          "regions": [
+            "src/routes/_site.index.val.ts",
+            "README.md",
+            "AGENTS.md"
+          ]
+        },
+        "storybook": {
+          "name": "Storybook",
+          "description": "Storybook, where developers work on one component at a time",
+          "removes": "Storybook, its stories and its packages. The site itself does not change",
+          "requires": [],
+          "paths": [
+            ".storybook",
+            "src/**/*.stories.tsx"
+          ],
+          "dependencies": [
+            "storybook",
+            "@storybook/react",
+            "@storybook/react-vite"
+          ],
+          "scripts": [
+            "storybook",
+            "build-storybook"
+          ],
+          "regions": [
+            "README.md",
+            "AGENTS.md"
+          ]
+        },
         "mcp": {
+          "name": "Coding agents (MCP)",
+          "description": "Let coding agents read and edit the site's content",
+          "removes": "The content tools at /api/mcp, and the packages they need",
+          "requires": [],
           "paths": [
             "src/routes/api/mcp.ts",
             "src/routes/[.]well-known.oauth-protected-resource.ts",
@@ -34,10 +146,117 @@
           ]
         },
         "imageUploads": {
+          "name": "Image uploads for coding agents",
+          "description": "Let coding agents upload images",
+          "removes": "The image tools, and the sharp package they need",
+          "requires": [
+            "mcp"
+          ],
           "file": "src/val/mcp.images.server.ts",
           "dependencies": [
             "sharp"
           ]
+        }
+      },
+      "themeModule": "src/theme/theme.val.ts",
+      "siteModule": "src/content/site.val.ts",
+      "presets": {
+        "landing": {
+          "name": "Landing page",
+          "pitch": "One page that says what you do, with sections you can rearrange",
+          "remove": [
+            "blog",
+            "docs",
+            "products",
+            "styleguide",
+            "storybook"
+          ],
+          "theme": {
+            "preset": "bold"
+          },
+          "screenshots": [
+            "catalog/screenshots/preset-landing-light.png",
+            "catalog/screenshots/preset-landing-dark.png"
+          ],
+          "order": 1
+        },
+        "blog": {
+          "name": "Blog",
+          "pitch": "A front page and a blog, with authors and an RSS feed",
+          "remove": [
+            "docs",
+            "products",
+            "styleguide",
+            "storybook"
+          ],
+          "theme": {
+            "preset": "editorial"
+          },
+          "screenshots": [
+            "catalog/screenshots/preset-blog-light.png",
+            "catalog/screenshots/preset-blog-dark.png"
+          ],
+          "order": 2
+        },
+        "docs": {
+          "name": "Documentation",
+          "pitch": "Documentation with a sidebar, code blocks and callouts",
+          "remove": [
+            "blog",
+            "products",
+            "styleguide",
+            "storybook"
+          ],
+          "theme": {
+            "preset": "clean"
+          },
+          "screenshots": [
+            "catalog/screenshots/preset-docs-light.png",
+            "catalog/screenshots/preset-docs-dark.png"
+          ],
+          "order": 3
+        },
+        "product": {
+          "name": "Product site",
+          "pitch": "A front page, documentation and a blog for news, for a product",
+          "remove": [
+            "products",
+            "styleguide",
+            "storybook"
+          ],
+          "theme": {
+            "preset": "clean",
+            "appearance": {
+              "mode": "dark"
+            },
+            "colors": {
+              "brand": "#7c3aed",
+              "accent": "#14b8a6"
+            }
+          },
+          "screenshots": [
+            "catalog/screenshots/preset-product-light.png",
+            "catalog/screenshots/preset-product-dark.png"
+          ],
+          "order": 4
+        },
+        "catalog": {
+          "name": "Products or services",
+          "pitch": "A front page and a page for each thing you offer. No checkout",
+          "remove": [
+            "blog",
+            "docs",
+            "styleguide",
+            "storybook"
+          ],
+          "theme": {
+            "preset": "soft"
+          },
+          "screenshots": [
+            "catalog/screenshots/preset-catalog-light.png",
+            "catalog/screenshots/preset-catalog-dark.png"
+          ],
+          "order": 5
         }
       },
       "regenerate": {
@@ -59,7 +278,77 @@
         "catalog/screenshots/tanstack-blog-dark.png"
       ],
       "features": {
+        "blog": {
+          "name": "Blog",
+          "description": "A blog: posts with authors, the newest on the front page, and an RSS feed",
+          "removes": "The /blog pages, the RSS feed, the authors, the Latest posts section, and the blog's link in the menu",
+          "requires": [],
+          "paths": [
+            "src/components/blog",
+            "src/content/authors.val.ts",
+            "src/routes/_site.blog.*",
+            "src/routes/rss[.]xml.ts",
+            "public/val/images/avatar-*.svg"
+          ],
+          "dependencies": [],
+          "scripts": [],
+          "regions": [
+            "val.modules.ts",
+            "src/components/Header.tsx",
+            "src/components/home/homeSection.val.ts",
+            "src/components/home/HomeSection.tsx",
+            "src/routes/_site.index.tsx",
+            "src/routes/_site.index.val.ts",
+            "src/media/images.val.ts",
+            "README.md",
+            "AGENTS.md"
+          ]
+        },
+        "styleguide": {
+          "name": "Style guide",
+          "description": "A style guide page that shows every component in the site's current look",
+          "removes": "The /styleguide page",
+          "requires": [],
+          "paths": [
+            "src/routes/_site.styleguide.tsx",
+            "src/styleguide"
+          ],
+          "dependencies": [],
+          "scripts": [],
+          "regions": [
+            "src/routes/_site.index.val.ts",
+            "README.md",
+            "AGENTS.md"
+          ]
+        },
+        "storybook": {
+          "name": "Storybook",
+          "description": "Storybook, where developers work on one component at a time",
+          "removes": "Storybook, its stories and its packages. The site itself does not change",
+          "requires": [],
+          "paths": [
+            ".storybook",
+            "src/**/*.stories.tsx"
+          ],
+          "dependencies": [
+            "storybook",
+            "@storybook/react",
+            "@storybook/react-vite"
+          ],
+          "scripts": [
+            "storybook",
+            "build-storybook"
+          ],
+          "regions": [
+            "README.md",
+            "AGENTS.md"
+          ]
+        },
         "mcp": {
+          "name": "Coding agents (MCP)",
+          "description": "Let coding agents read and edit the site's content",
+          "removes": "The content tools at /api/mcp, and the packages they need",
+          "requires": [],
           "paths": [
             "src/routes/api/mcp.ts",
             "src/routes/[.]well-known.oauth-protected-resource.ts",
@@ -79,6 +368,12 @@
           ]
         },
         "imageUploads": {
+          "name": "Image uploads for coding agents",
+          "description": "Let coding agents upload images",
+          "removes": "The image tools, and the sharp package they need",
+          "requires": [
+            "mcp"
+          ],
           "file": "src/val/mcp.images.server.ts",
           "dependencies": [
             "sharp"
@@ -104,7 +399,73 @@
         "catalog/screenshots/tanstack-docs-dark.png"
       ],
       "features": {
+        "docs": {
+          "name": "Docs",
+          "description": "Documentation pages, with a sidebar, code blocks and callouts",
+          "removes": "The /docs pages, their sidebar, the docs link in the menu and on the front page",
+          "requires": [],
+          "paths": [
+            "src/components/docs",
+            "src/routes/_site.docs.tsx",
+            "src/routes/_site.docs.*"
+          ],
+          "dependencies": [],
+          "scripts": [],
+          "regions": [
+            "val.modules.ts",
+            "src/components/Header.tsx",
+            "src/routes/_site.index.val.ts",
+            "README.md",
+            "AGENTS.md",
+            "src/components/home/sectionFeature.ts",
+            "src/components/home/sectionFeature.test.ts"
+          ]
+        },
+        "styleguide": {
+          "name": "Style guide",
+          "description": "A style guide page that shows every component in the site's current look",
+          "removes": "The /styleguide page",
+          "requires": [],
+          "paths": [
+            "src/routes/_site.styleguide.tsx",
+            "src/styleguide"
+          ],
+          "dependencies": [],
+          "scripts": [],
+          "regions": [
+            "src/routes/_site.index.val.ts",
+            "README.md",
+            "AGENTS.md"
+          ]
+        },
+        "storybook": {
+          "name": "Storybook",
+          "description": "Storybook, where developers work on one component at a time",
+          "removes": "Storybook, its stories and its packages. The site itself does not change",
+          "requires": [],
+          "paths": [
+            ".storybook",
+            "src/**/*.stories.tsx"
+          ],
+          "dependencies": [
+            "storybook",
+            "@storybook/react",
+            "@storybook/react-vite"
+          ],
+          "scripts": [
+            "storybook",
+            "build-storybook"
+          ],
+          "regions": [
+            "README.md",
+            "AGENTS.md"
+          ]
+        },
         "mcp": {
+          "name": "Coding agents (MCP)",
+          "description": "Let coding agents read and edit the site's content",
+          "removes": "The content tools at /api/mcp, and the packages they need",
+          "requires": [],
           "paths": [
             "src/routes/api/mcp.ts",
             "src/routes/[.]well-known.oauth-protected-resource.ts",
@@ -124,6 +485,12 @@
           ]
         },
         "imageUploads": {
+          "name": "Image uploads for coding agents",
+          "description": "Let coding agents upload images",
+          "removes": "The image tools, and the sharp package they need",
+          "requires": [
+            "mcp"
+          ],
           "file": "src/val/mcp.images.server.ts",
           "dependencies": [
             "sharp"
@@ -150,6 +517,10 @@
       ],
       "features": {
         "mcp": {
+          "name": "Coding agents (MCP)",
+          "description": "Let coding agents read and edit the site's content",
+          "removes": "The content tools at /api/mcp, and the packages they need",
+          "requires": [],
           "paths": [
             "src/routes/api/mcp.ts",
             "src/routes/[.]well-known.oauth-protected-resource.ts",
@@ -169,6 +540,12 @@
           ]
         },
         "imageUploads": {
+          "name": "Image uploads for coding agents",
+          "description": "Let coding agents upload images",
+          "removes": "The image tools, and the sharp package they need",
+          "requires": [
+            "mcp"
+          ],
           "file": "src/val/mcp.images.server.ts",
           "dependencies": [
             "sharp"
@@ -195,6 +572,10 @@
       ],
       "features": {
         "mcp": {
+          "name": "Coding agents (MCP)",
+          "description": "Let coding agents read and edit the site's content",
+          "removes": "The content tools at /api/mcp, and the packages they need",
+          "requires": [],
           "paths": [
             "src/app/api/mcp",
             "src/app/.well-known/oauth-protected-resource",
@@ -214,6 +595,12 @@
           ]
         },
         "imageUploads": {
+          "name": "Image uploads for coding agents",
+          "description": "Let coding agents upload images",
+          "removes": "The image tools, and the sharp package they need",
+          "requires": [
+            "mcp"
+          ],
           "file": "src/val/mcp.images.ts",
           "dependencies": [
             "sharp"
@@ -234,6 +621,10 @@
       ],
       "features": {
         "mcp": {
+          "name": "Coding agents (MCP)",
+          "description": "Let coding agents read and edit the site's content",
+          "removes": "The content tools at /api/mcp, and the packages they need",
+          "requires": [],
           "paths": [
             "src/app/api/mcp",
             "src/app/.well-known/oauth-protected-resource",
@@ -253,6 +644,12 @@
           ]
         },
         "imageUploads": {
+          "name": "Image uploads for coding agents",
+          "description": "Let coding agents upload images",
+          "removes": "The image tools, and the sharp package they need",
+          "requires": [
+            "mcp"
+          ],
           "file": "src/val/mcp.images.ts",
           "dependencies": [
             "sharp"

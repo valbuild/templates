@@ -17,7 +17,7 @@ import prettierOptions from "../../.prettierrc.json";
  * ⚠️ Only import this module from a server route handler or from inside a
  * `createServerFn` handler. A route `loader` runs in the browser too, so
  * importing it there puts `@valbuild/server` — and Node's `fs` — in the client
- * bundle. See `src/routes/_site.docs.$.tsx` for the pattern.
+ * bundle. See `src/routes/_site.index.tsx` for the pattern.
  */
 const { valApiHandler, draftMode } = initValServer(
   valModules,

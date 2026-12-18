@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { Button } from "./Button";
 import { LinkButton } from "./LinkButton";
-import { SurfaceSample } from "../../styleguide/Styleguide";
+import { SurfaceSample } from "../../stories/SurfaceSample";
 
 const meta = {
   title: "Atoms/Button",

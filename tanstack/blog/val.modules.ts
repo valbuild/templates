@@ -10,14 +10,18 @@ export default modules(config, [
   // The project's settings: one per project, at the root of the content tree.
   { def: () => import("./settings.val") },
   { def: () => import("./src/theme/theme.val") },
+  // The site's name, which the header shows.
+  { def: () => import("./src/content/site.val") },
   // The media libraries: every image, video and file on the site.
   { def: () => import("./src/media/images.val") },
   { def: () => import("./src/media/videos.val") },
   { def: () => import("./src/media/files.val") },
   { def: () => import("./src/media/icons.val") },
   { def: () => import("./src/media/fonts.val") },
-  { def: () => import("./src/content/authors.val") },
   { def: () => import("./src/routes/_site.index.val") },
+  // val:blog:start
+  { def: () => import("./src/content/authors.val") },
   { def: () => import("./src/routes/_site.blog.index.val") },
   { def: () => import("./src/routes/_site.blog.$slug.val") },
+  // val:blog:end
 ]);

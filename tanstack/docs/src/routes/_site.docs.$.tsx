@@ -48,6 +48,9 @@ export const Route = createFileRoute("/_site/docs/$")({
     ],
   }),
   component: DocPage,
+  // Thrown by the loader for a URL with no page. Rendered inside the docs'
+  // layout, which is already the page's <main>.
+  notFoundComponent: () => <NotFound inMain />,
 });
 
 function DocPage() {
@@ -56,7 +59,7 @@ function DocPage() {
   const pathname = Route.useMatch({ select: (match) => match.pathname });
   if (!page) {
     // Returned, not thrown: see `_site.index.tsx`.
-    return <NotFound />;
+    return <NotFound inMain />;
   }
   const neighbour = (url: string | undefined) => {
     const target = url === undefined ? undefined : byUrl.get(url);

@@ -11,8 +11,14 @@ import Header from "../components/Header";
 import { fetchValDraft } from "../val/val.server";
 import { useVal } from "../val/val.hooks";
 import themeVal from "../theme/theme.val";
+import siteVal from "../content/site.val";
 import { resolveTheme } from "../theme/resolveTheme";
 import { ThemeRoot } from "../theme/ThemeRoot";
+import {
+  SetupPreviewHiding,
+  useSetupPreview,
+  withSetupPreview,
+} from "../theme/setupPreview";
 import appCss from "../styles.css?url";
 
 /*
@@ -27,7 +33,7 @@ const THEME_INIT_SCRIPT = `(function(){try{var m=window.localStorage.getItem('th
  * The draft this request renders, when an editor is previewing; `null` for
  * everyone else, after one cookie lookup.
  *
- * Through `createServerFn` for the reason `_site.blog.$slug.tsx` gives: a
+ * Through `createServerFn` for the reason `val.server.ts` gives: a
  * loader runs in the browser too, and `val.server` must not end up there.
  */
 const getValDraft = createServerFn().handler(() => fetchValDraft());
@@ -36,9 +42,8 @@ const getValDraft = createServerFn().handler(() => fetchValDraft());
  * The site's layout — everything except Val Studio.
  *
  * Pathless (`_site`), so it adds no URL segment: `_site.index.tsx` is still `/`
- * and `_site.blog.$slug.tsx` is still `/blog/$slug`. Val modules named
- * after those files follow the same rule, so `_site.blog.$slug.val.ts` holds
- * `/blog/...` keys.
+ * and `_site.about.tsx` would be `/about`. Val modules named after those files
+ * follow the same rule, so `_site.index.val.ts` holds the `/` key.
  *
  * Put every page of your site under here. Keeping it out of `__root` is what
  * keeps the header, the footer and the Val overlay off `/val`.
@@ -102,10 +107,22 @@ function ThemedSite() {
    * `val.raw`, because every value here ends up in CSS. The edit tags that
    * make text click-to-edit would be garbage inside a colour or a font URL.
    */
-  const theme = resolveTheme(val.raw(useVal(themeVal)));
+  /*
+   * Inside the setup assistant's preview frame on admin.val.build only: the
+   * person's choices over the theme, and their removed features' links
+   * hidden, before the site is built. Null everywhere else.
+   */
+  const preview = useSetupPreview();
+  const theme = resolveTheme(
+    withSetupPreview(val.raw(useVal(themeVal)), preview),
+  );
+  // The preview's name, while a person is still choosing one; the site's
+  // own, as content an editor can click, everywhere else.
+  const site = useVal(siteVal);
   return (
     <ThemeRoot theme={theme} className="flex min-h-screen flex-col">
-      <Header toggle={theme.toggle} />
+      <SetupPreviewHiding preview={preview} />
+      <Header name={preview?.name ?? site.name} toggle={theme.toggle} />
       {/*
        * Required, because `suspend` above means the hooks can suspend.
        *

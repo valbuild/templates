@@ -1,31 +1,7 @@
 {
-  "$comment": "Which parts of shared/ each template is made of. Paths are relative to both shared/ and the template, and are files or whole directories. See README.md.",
+  "$comment": "Which parts of shared/ each template is made of, and which templates are another one with features removed. Paths are relative to both shared/ and the template, and are files or whole directories. A derived template is written by scripts/derive.mjs, not synced: it gets shared/ through the template it comes from. See README.md.",
   "templates": {
     "tanstack/full": [
-      "src/theme",
-      "src/components/typography",
-      "src/components/atoms",
-      "src/components/base",
-      "src/components/sections",
-      "src/styleguide",
-      "src/stories",
-      "src/utils/cn.ts",
-      "src/utils/href.ts",
-      "public/samples"
-    ],
-    "tanstack/blog": [
-      "src/theme",
-      "src/components/typography",
-      "src/components/atoms",
-      "src/components/base",
-      "src/components/sections",
-      "src/styleguide",
-      "src/stories",
-      "src/utils/cn.ts",
-      "src/utils/href.ts",
-      "public/samples"
-    ],
-    "tanstack/docs": [
       "src/theme",
       "src/components/typography",
       "src/components/atoms",
@@ -49,5 +25,15 @@
       "src/utils/href.ts",
       "public/samples"
     ]
+  },
+  "derived": {
+    "tanstack/blog": {
+      "from": "tanstack/full",
+      "remove": ["docs", "products"]
+    },
+    "tanstack/docs": {
+      "from": "tanstack/full",
+      "remove": ["blog", "products"]
+    }
   }
 }

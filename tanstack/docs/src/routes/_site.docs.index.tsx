@@ -1,4 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { createServerFn } from "@tanstack/react-start";
+import { val } from "../../val.config";
 import { NotFound } from "../components/NotFound";
 import { Stack } from "../components/base/Stack";
 import { RouterLink } from "../framework";
@@ -6,14 +8,39 @@ import { Heading } from "../components/typography/Heading";
 import { Text } from "../components/typography/Text";
 import { useDocs } from "../components/docs/useDocs";
 import { useValRoute } from "../val/val.hooks";
+import { fetchValRoute } from "../val/val.server";
 import pageVal from "./_site.docs.index.val";
+
+/**
+ * The page's title and meta description, read on the server for `head`, as
+ * `_site.index.tsx` does: editable in the Studio like the rest of the page.
+ */
+const getMeta = createServerFn().handler(async () => {
+  const page = await fetchValRoute(pageVal, {});
+  if (!page) {
+    return null;
+  }
+  // `val.raw`: this ends up in `<title>` and `<meta>`.
+  return {
+    title: val.raw(page.meta.title),
+    description: val.raw(page.meta.description),
+  };
+});
 
 /**
  * /docs: the contents, in full — every group and every page with its
  * description, in the order the sidebar lists them.
  */
 export const Route = createFileRoute("/_site/docs/")({
-  head: () => ({ meta: [{ title: "Documentation" }] }),
+  loader: () => getMeta(),
+  head: ({ loaderData }) => ({
+    meta: [
+      { title: loaderData?.title ?? "Documentation" },
+      ...(loaderData?.description
+        ? [{ name: "description", content: loaderData.description }]
+        : []),
+    ],
+  }),
   component: DocsIndex,
 });
 
@@ -21,7 +48,7 @@ function DocsIndex() {
   const page = useValRoute(pageVal, {});
   const { order, byUrl } = useDocs();
   if (!page) {
-    return <NotFound />;
+    return <NotFound inMain />;
   }
   return (
     <div className="min-w-0 max-w-3xl">

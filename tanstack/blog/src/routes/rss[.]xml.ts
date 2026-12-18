@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { val } from "../../val.config";
 import { newestFirst } from "../components/blog/posts";
-import { fetchVal } from "../val/val.server";
+import { draftMode, fetchVal } from "../val/val.server";
 import authorsVal from "../content/authors.val";
 import blogVal from "./_site.blog.index.val";
 import postsVal from "./_site.blog.$slug.val";
@@ -11,9 +11,11 @@ import postsVal from "./_site.blog.$slug.val";
  *
  * A server route, so it reads content with `val.server` like any server code.
  * That reads what the requester would see on the site: published posts for a
- * feed reader, and an editor's drafts for an editor who has preview on —
- * which is also why the response is not marked cacheable by a shared cache,
- * where an editor's draft feed could be kept and handed to everyone. Every
+ * feed reader, and an editor's drafts for an editor who has preview on. So a
+ * draft feed is `private, no-store` — a shared cache must never keep it and
+ * hand it to everyone — and the published one `no-cache`, revalidated on
+ * every request so a publish shows at once. `Vary: Cookie`, because the
+ * preview is a cookie: a cache keyed on the URL alone would mix the two. Every
  * string is `val.raw`, because the invisible edit tags have no business in
  * XML.
  *
@@ -25,6 +27,8 @@ export const Route = createFileRoute("/rss.xml")({
     handlers: {
       GET: async ({ request }) => {
         const origin = new URL(request.url).origin;
+        // The flag the reads below go by, so the header says what they read.
+        const drafts = await draftMode.isEnabled();
         const [posts, authors, blogPages] = await Promise.all([
           fetchVal(postsVal),
           fetchVal(authorsVal),
@@ -59,7 +63,11 @@ export const Route = createFileRoute("/rss.xml")({
           "</rss>",
         ].join("\n");
         return new Response(body, {
-          headers: { "Content-Type": "application/rss+xml; charset=utf-8" },
+          headers: {
+            "Content-Type": "application/rss+xml; charset=utf-8",
+            "Cache-Control": drafts ? "private, no-store" : "no-cache",
+            Vary: "Cookie",
+          },
         });
       },
     },

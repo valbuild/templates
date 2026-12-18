@@ -6,6 +6,7 @@
     "sync": "node scripts/sync.mjs",
     "sync:check": "node scripts/sync.mjs --check",
     "catalog:check": "node scripts/catalog.mjs --check",
+    "presets:check": "node scripts/presets.mjs --check",
     "app-config:check": "node scripts/app-config.mjs --check",
     "release-age": "node scripts/release-age.mjs",
     "release-age:check": "node scripts/release-age.mjs --check",

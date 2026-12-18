@@ -10,18 +10,29 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as SiteRouteImport } from './routes/_site'
+import { Route as RssDotxmlRouteImport } from './routes/rss[.]xml'
 import { Route as ValRouteRouteImport } from './routes/val/route'
 import { Route as DotwellKnownOauthProtectedResourceRouteImport } from './routes/[.]well-known.oauth-protected-resource'
 import { Route as SiteIndexRouteImport } from './routes/_site.index'
+import { Route as SiteDocsRouteImport } from './routes/_site.docs'
 import { Route as SiteStyleguideRouteImport } from './routes/_site.styleguide'
 import { Route as ApiMcpRouteImport } from './routes/api/mcp'
 import { Route as ValIndexRouteImport } from './routes/val/index'
 import { Route as ValSplatRouteImport } from './routes/val/$'
+import { Route as SiteBlogIndexRouteImport } from './routes/_site.blog.index'
+import { Route as SiteBlogSlugRouteImport } from './routes/_site.blog.$slug'
+import { Route as SiteDocsIndexRouteImport } from './routes/_site.docs.index'
+import { Route as SiteDocsSplatRouteImport } from './routes/_site.docs.$'
 import { Route as SiteProductsSkuRouteImport } from './routes/_site.products.$sku'
 import { Route as ApiValSplatRouteImport } from './routes/api/val.$'
 
 const SiteRoute = SiteRouteImport.update({
   id: '/_site',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RssDotxmlRoute = RssDotxmlRouteImport.update({
+  id: '/rss.xml',
+  path: '/rss.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ValRouteRoute = ValRouteRouteImport.update({
@@ -38,6 +49,11 @@ const DotwellKnownOauthProtectedResourceRoute =
 const SiteIndexRoute = SiteIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => SiteRoute,
+} as any)
+const SiteDocsRoute = SiteDocsRouteImport.update({
+  id: '/docs',
+  path: '/docs',
   getParentRoute: () => SiteRoute,
 } as any)
 const SiteStyleguideRoute = SiteStyleguideRouteImport.update({
@@ -60,6 +76,26 @@ const ValSplatRoute = ValSplatRouteImport.update({
   path: '/$',
   getParentRoute: () => ValRouteRoute,
 } as any)
+const SiteBlogIndexRoute = SiteBlogIndexRouteImport.update({
+  id: '/blog/',
+  path: '/blog/',
+  getParentRoute: () => SiteRoute,
+} as any)
+const SiteBlogSlugRoute = SiteBlogSlugRouteImport.update({
+  id: '/blog/$slug',
+  path: '/blog/$slug',
+  getParentRoute: () => SiteRoute,
+} as any)
+const SiteDocsIndexRoute = SiteDocsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => SiteDocsRoute,
+} as any)
+const SiteDocsSplatRoute = SiteDocsSplatRouteImport.update({
+  id: '/$',
+  path: '/$',
+  getParentRoute: () => SiteDocsRoute,
+} as any)
 const SiteProductsSkuRoute = SiteProductsSkuRouteImport.update({
   id: '/products/$sku',
   path: '/products/$sku',
@@ -74,76 +110,111 @@ const ApiValSplatRoute = ApiValSplatRouteImport.update({
 export interface FileRoutesByFullPath {
   '/val': typeof ValRouteRouteWithChildren
   '/': typeof SiteIndexRoute
+  '/rss.xml': typeof RssDotxmlRoute
   '/.well-known/oauth-protected-resource': typeof DotwellKnownOauthProtectedResourceRoute
+  '/docs': typeof SiteDocsRouteWithChildren
   '/styleguide': typeof SiteStyleguideRoute
   '/api/mcp': typeof ApiMcpRoute
   '/val/$': typeof ValSplatRoute
   '/val/': typeof ValIndexRoute
+  '/blog/$slug': typeof SiteBlogSlugRoute
+  '/docs/$': typeof SiteDocsSplatRoute
   '/products/$sku': typeof SiteProductsSkuRoute
   '/api/val/$': typeof ApiValSplatRoute
+  '/blog/': typeof SiteBlogIndexRoute
+  '/docs/': typeof SiteDocsIndexRoute
 }
 export interface FileRoutesByTo {
+  '/rss.xml': typeof RssDotxmlRoute
   '/.well-known/oauth-protected-resource': typeof DotwellKnownOauthProtectedResourceRoute
   '/styleguide': typeof SiteStyleguideRoute
   '/api/mcp': typeof ApiMcpRoute
   '/val/$': typeof ValSplatRoute
   '/': typeof SiteIndexRoute
   '/val': typeof ValIndexRoute
+  '/blog/$slug': typeof SiteBlogSlugRoute
+  '/docs/$': typeof SiteDocsSplatRoute
   '/products/$sku': typeof SiteProductsSkuRoute
   '/api/val/$': typeof ApiValSplatRoute
+  '/blog': typeof SiteBlogIndexRoute
+  '/docs': typeof SiteDocsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/val': typeof ValRouteRouteWithChildren
   '/_site': typeof SiteRouteWithChildren
+  '/rss.xml': typeof RssDotxmlRoute
   '/.well-known/oauth-protected-resource': typeof DotwellKnownOauthProtectedResourceRoute
+  '/_site/docs': typeof SiteDocsRouteWithChildren
   '/_site/styleguide': typeof SiteStyleguideRoute
   '/api/mcp': typeof ApiMcpRoute
   '/val/$': typeof ValSplatRoute
   '/_site/': typeof SiteIndexRoute
   '/val/': typeof ValIndexRoute
+  '/_site/blog/$slug': typeof SiteBlogSlugRoute
+  '/_site/docs/$': typeof SiteDocsSplatRoute
   '/_site/products/$sku': typeof SiteProductsSkuRoute
   '/api/val/$': typeof ApiValSplatRoute
+  '/_site/blog/': typeof SiteBlogIndexRoute
+  '/_site/docs/': typeof SiteDocsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/val'
     | '/'
+    | '/rss.xml'
     | '/.well-known/oauth-protected-resource'
+    | '/docs'
     | '/styleguide'
     | '/api/mcp'
     | '/val/$'
     | '/val/'
+    | '/blog/$slug'
+    | '/docs/$'
     | '/products/$sku'
     | '/api/val/$'
+    | '/blog/'
+    | '/docs/'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/rss.xml'
     | '/.well-known/oauth-protected-resource'
     | '/styleguide'
     | '/api/mcp'
     | '/val/$'
     | '/'
     | '/val'
+    | '/blog/$slug'
+    | '/docs/$'
     | '/products/$sku'
     | '/api/val/$'
+    | '/blog'
+    | '/docs'
   id:
     | '__root__'
     | '/val'
     | '/_site'
+    | '/rss.xml'
     | '/.well-known/oauth-protected-resource'
+    | '/_site/docs'
     | '/_site/styleguide'
     | '/api/mcp'
     | '/val/$'
     | '/_site/'
     | '/val/'
+    | '/_site/blog/$slug'
+    | '/_site/docs/$'
     | '/_site/products/$sku'
     | '/api/val/$'
+    | '/_site/blog/'
+    | '/_site/docs/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   ValRouteRoute: typeof ValRouteRouteWithChildren
   SiteRoute: typeof SiteRouteWithChildren
+  RssDotxmlRoute: typeof RssDotxmlRoute
   DotwellKnownOauthProtectedResourceRoute: typeof DotwellKnownOauthProtectedResourceRoute
   ApiMcpRoute: typeof ApiMcpRoute
   ApiValSplatRoute: typeof ApiValSplatRoute
@@ -156,6 +227,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof SiteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/rss.xml': {
+      id: '/rss.xml'
+      path: '/rss.xml'
+      fullPath: '/rss.xml'
+      preLoaderRoute: typeof RssDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/val': {
@@ -177,6 +255,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof SiteIndexRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/_site/docs': {
+      id: '/_site/docs'
+      path: '/docs'
+      fullPath: '/docs'
+      preLoaderRoute: typeof SiteDocsRouteImport
       parentRoute: typeof SiteRoute
     }
     '/_site/styleguide': {
@@ -206,6 +291,34 @@ declare module '@tanstack/react-router' {
       fullPath: '/val/$'
       preLoaderRoute: typeof ValSplatRouteImport
       parentRoute: typeof ValRouteRoute
+    }
+    '/_site/blog/': {
+      id: '/_site/blog/'
+      path: '/blog'
+      fullPath: '/blog/'
+      preLoaderRoute: typeof SiteBlogIndexRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/_site/blog/$slug': {
+      id: '/_site/blog/$slug'
+      path: '/blog/$slug'
+      fullPath: '/blog/$slug'
+      preLoaderRoute: typeof SiteBlogSlugRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/_site/docs/': {
+      id: '/_site/docs/'
+      path: '/'
+      fullPath: '/docs/'
+      preLoaderRoute: typeof SiteDocsIndexRouteImport
+      parentRoute: typeof SiteDocsRoute
+    }
+    '/_site/docs/$': {
+      id: '/_site/docs/$'
+      path: '/$'
+      fullPath: '/docs/$'
+      preLoaderRoute: typeof SiteDocsSplatRouteImport
+      parentRoute: typeof SiteDocsRoute
     }
     '/_site/products/$sku': {
       id: '/_site/products/$sku'
@@ -238,16 +351,36 @@ const ValRouteRouteWithChildren = ValRouteRoute._addFileChildren(
   ValRouteRouteChildren,
 )
 
+interface SiteDocsRouteChildren {
+  SiteDocsSplatRoute: typeof SiteDocsSplatRoute
+  SiteDocsIndexRoute: typeof SiteDocsIndexRoute
+}
+
+const SiteDocsRouteChildren: SiteDocsRouteChildren = {
+  SiteDocsSplatRoute: SiteDocsSplatRoute,
+  SiteDocsIndexRoute: SiteDocsIndexRoute,
+}
+
+const SiteDocsRouteWithChildren = SiteDocsRoute._addFileChildren(
+  SiteDocsRouteChildren,
+)
+
 interface SiteRouteChildren {
+  SiteDocsRoute: typeof SiteDocsRouteWithChildren
   SiteStyleguideRoute: typeof SiteStyleguideRoute
   SiteIndexRoute: typeof SiteIndexRoute
+  SiteBlogSlugRoute: typeof SiteBlogSlugRoute
   SiteProductsSkuRoute: typeof SiteProductsSkuRoute
+  SiteBlogIndexRoute: typeof SiteBlogIndexRoute
 }
 
 const SiteRouteChildren: SiteRouteChildren = {
+  SiteDocsRoute: SiteDocsRouteWithChildren,
   SiteStyleguideRoute: SiteStyleguideRoute,
   SiteIndexRoute: SiteIndexRoute,
+  SiteBlogSlugRoute: SiteBlogSlugRoute,
   SiteProductsSkuRoute: SiteProductsSkuRoute,
+  SiteBlogIndexRoute: SiteBlogIndexRoute,
 }
 
 const SiteRouteWithChildren = SiteRoute._addFileChildren(SiteRouteChildren)
@@ -255,6 +388,7 @@ const SiteRouteWithChildren = SiteRoute._addFileChildren(SiteRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   ValRouteRoute: ValRouteRouteWithChildren,
   SiteRoute: SiteRouteWithChildren,
+  RssDotxmlRoute: RssDotxmlRoute,
   DotwellKnownOauthProtectedResourceRoute:
     DotwellKnownOauthProtectedResourceRoute,
   ApiMcpRoute: ApiMcpRoute,
