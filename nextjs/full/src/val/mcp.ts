@@ -30,23 +30,11 @@ const { valMcpAuthorize, valMcpTools, valMcpMetadata } = initValMcp(
         ...prettierOptions,
       } satisfies prettier.Options);
     },
-    /**
-     * Where to authorize, when this app is configured for it.
-     *
-     * Read from the environment rather than hardcoded, and absent by default,
-     * because the two are genuinely different deployments: local development
-     * has no authorization server to talk to and wants the endpoint to work
-     * without one, while a deployed app must not serve MCP to whoever asks.
-     * Set both and every call needs a verified access token.
-     */
-    ...(process.env.VAL_OAUTH_ISSUER && process.env.VAL_MCP_RESOURCE
-      ? {
-          oauth: {
-            issuer: process.env.VAL_OAUTH_ISSUER,
-            resource: process.env.VAL_MCP_RESOURCE,
-          },
-        }
-      : {}),
+    // No `oauth` here, on purpose: where to authorize is not this file's to
+    // decide. Deployed, the endpoint reads `VAL_OAUTH_ISSUER` and
+    // `VAL_MCP_RESOURCE`; with neither -- local development -- it works
+    // without auth, on localhost only. `VAL_MCP=off` turns it off. README.md,
+    // "Deploying it", has the details.
   },
 );
 

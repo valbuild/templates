@@ -22,6 +22,7 @@ scripts/app-config.mjs  turns on remote media in each mirror's val.config.ts
 catalog/             the icons and screenshots the catalog points at
 scripts/catalog.mjs  checks catalog.json against the templates
 scripts/codemap.mjs  writes the code map in each template's AGENTS.md
+scripts/hosted-mcp-check.mjs  checks MCP works on Val Build's hosting with no setup
 ```
 
 Planned: `blog` and `docs` on Next.js.
@@ -40,6 +41,28 @@ Every template serves Val's content tools over MCP at `/api/mcp`, which
 `npm create @valbuild` can leave out. Which files, dependencies and doc sections
 that removes is listed per template in `catalog.json` (below). Full has more
 optional features, the blog and the docs among them: see "Features".
+
+### MCP with no setup
+
+A template passes no `oauth` to `initValMcp`, and must not start to: where to
+authorize is Val's to decide, not the template's. On Val Build's hosting
+(`VAL_ENV=app`) `@valbuild/mcp` gives the endpoint Val's authorization server
+and `/api/mcp` at the address each request came to — the project's
+`valstart.dev` address, a custom domain, a proposal's address — so a site
+deployed with no variables asks for a token (401) instead of failing (500).
+Elsewhere it reads `VAL_OAUTH_ISSUER` and `VAL_MCP_RESOURCE`; locally it needs
+neither. `VAL_MCP=off` turns it off, and both routes then answer 404 with
+`Val-Mcp: off`, so Val Build can tell a choice from a missing route. The
+reasoning, and the alternative that was rejected (the platform injecting the
+two variables, which can name only one address), is in valbuild/val,
+`docs/plans/mcp.md`, D.7a.
+
+`node scripts/hosted-mcp-check.mjs tanstack/<template>` proves it for a
+TanStack template, as CI will once `docs/plans/check-workflow-hosted-mcp.patch`
+is applied (this repository's automation cannot change workflows): it makes the mirror's form of the template,
+gives it the environment of a hosted project with no variables, and checks
+both routes at three addresses, then `VAL_MCP=off`. Set `VAL_CHECKOUT` to a
+built valbuild/val checkout to try a change to Val before its release.
 
 The old starters (`valbuild/template-tanstack-starter` and
 `valbuild/template-nextjs-starter`) were brought in with their history and then

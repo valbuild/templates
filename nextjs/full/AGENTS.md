@@ -123,6 +123,6 @@ How the site looks is content: an editor picks a preset in `src/theme/theme.val.
 
 ## Content tools (MCP)
 
-Val's content tools are served over MCP at `/api/mcp` (`src/app/api/mcp/route.ts`, `src/val/mcp.ts`): open to an agent in local development, refused in production unless the project is connected to Val Build and OAuth is configured. See README.md.
+Val's content tools are served over MCP at `/api/mcp` (`src/app/api/mcp/route.ts`, `src/val/mcp.ts`): open locally; deployed, callers need a Val access token, once `VAL_OAUTH_ISSUER` and `VAL_MCP_RESOURCE` are set. `VAL_MCP=off` turns it off. See README.md.
 
 <!-- val:mcp:end -->
