@@ -193,6 +193,40 @@ tanstack/slides/
   src/styles.css
 ```
 
+## 9. Sjekket mot dagens deck (`val-software-factory-pres-2026-1`, `41bd40a`)
+
+Hver slidetype i dag, og hvor den havner i den nye modellen:
+
+| i dag                                                | i malen                                                        |
+| ---------------------------------------------------- | -------------------------------------------------------------- |
+| `cover` (kicker, title, tagline, text)               | layout `title`                                                 |
+| `list` (style, items, intro, callout)                | layout `content` med blokkene `text`, `list` og `callout`      |
+| `columns` (cards / rows, heading + items)            | layout `columns`, eller `list` med `style: "cards"`, der et kort har tittel og punkter |
+| `code` (code, points, status)                        | layout `columns`: `code` til venstre, `list` til høyre         |
+| `pricing` (amount + label, points, note)             | `stat`-blokker i `columns`, eller kort med pris                |
+
+Endringer i forslaget etter sammenligningen:
+
+- **Decket har `title` og `description`** øverst, som i dag. De brukes i
+  `<title>` og OG-taggene, og på listen over presentasjoner.
+- **Ny blokk `callout`** (`lead` og `text`), fordi `list.callout` brukes i dag.
+- **`tagline` blir med i alle layouter** som et valgfritt felt under tittelen,
+  slik som i `Frame` i dag.
+- **Grenser på listene med `.validate`**, som `between(min, max)` i dag. En
+  region får for eksempel høyst 4 blokker, og en liste høyst 9 punkter, slik
+  at innholdet alltid får plass på sliden.
+- **`notes` blir `s.string().multiline()`**, som i dag, og ikke rik tekst.
+  Notatene er enklere å skrive og å lese i presentasjonsvisningen.
+- **Fonter:** i dag lastes de fra Google Fonts i `_site.tsx`. Malen skal heller
+  ha med fontfilene selv, slik at ingen tredjepart får vite hvem som ser
+  presentasjonen, og slik at den virker uten nett.
+- **Kode:** dagens fargelegging gjelder bare skall-kommandoer. `shiki`
+  dekker de samme tilfellene gjennom `bash`.
+- **Gjenbrukes nesten som de er:** `Deck.tsx`, med hookene `useKeyboard`,
+  `useSync`, `useIdle`, `useSwipe` og `useElapsed`, `meta.ts` og CSS-en for
+  `.stage`. Det eneste som endres er at notatene ikke lenger vises på mobil i
+  stående format, og at navigasjonen tar med `$deck` og `?step`.
+
 ## Spørsmål
 
 1. **Arkitektur:** Er du enig i «layouter med regioner + felles blokker»?
