@@ -11,8 +11,9 @@ import { valMcpRoute } from "../../val/mcp.server";
  * because they are security-relevant and should not be re-implemented per app.
  *
  * Point an MCP client at `http://localhost:3000/api/mcp`. In local development
- * that is all it needs; against a deployed app in proxy mode it also needs the
- * user's own personal access token as a bearer token, which `val login` writes.
+ * that is all it needs. Deployed, the client authorizes with Val on its own:
+ * a 401 here names `/.well-known/oauth-protected-resource`, which names Val's
+ * authorization server. `VAL_MCP=off` turns the endpoint off.
  */
 export const Route = createFileRoute("/api/mcp")({
   server: {
