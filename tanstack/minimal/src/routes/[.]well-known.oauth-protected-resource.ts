@@ -13,8 +13,10 @@ import { valMcpMetadata } from "../val/mcp.server";
  * issuer, and an app serving a copy would be asserting someone else's
  * configuration and would be wrong the moment it changed.
  *
- * `404` when Val has no `oauth` config, rather than an empty document. A
- * document that named no authorization server would send clients into a
+ * `404` when Val has no OAuth settings (local development), rather than an
+ * empty document. On Val Build's hosting it always has them. With
+ * `VAL_MCP=off` this answers 404 with `Val-Mcp: off`, from `valMcpMetadata`.
+ * A document that named no authorization server would send clients into a
  * discovery loop; a 404 tells them plainly that this deployment does not do
  * OAuth.
  */

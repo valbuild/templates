@@ -101,6 +101,10 @@ And from the root, always: `node scripts/sync.mjs --check && node scripts/catalo
 After a change to Full that touches a feature, also
 `node scripts/removal-check.mjs tanstack/full <feature id>...` (about 20
 seconds once Full is installed), and `node scripts/derive.mjs`.
+After a change to a TanStack template's MCP files, or a bump of `@valbuild/*`,
+also `node scripts/hosted-mcp-check.mjs tanstack/<template>`: it fails if the
+template, deployed on Val Build with no variables, would not serve MCP. Never
+pass `oauth` to `initValMcp` in a template; see README.md, "MCP with no setup".
 After a change to a template's dependencies or its `pnpm-workspace.yaml`, also
 `node scripts/install-check.mjs` (a few minutes: it installs every template with
 pnpm 10, 11 and the latest).

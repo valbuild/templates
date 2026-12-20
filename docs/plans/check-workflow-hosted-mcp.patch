@@ -1,0 +1,44 @@
+diff --git a/.github/workflows/check.yml b/.github/workflows/check.yml
+index 736edde..554706b 100644
+--- a/.github/workflows/check.yml
++++ b/.github/workflows/check.yml
+@@ -66,6 +66,9 @@ jobs:
+       - run: pnpm test
+       - run: pnpm run build
+       - run: pnpm exec val validate
++      # Deployed on Val Build with no variables, /api/mcp asks for a token
++      # rather than failing. See scripts/hosted-mcp-check.mjs.
++      - run: node ../../scripts/hosted-mcp-check.mjs tanstack/full
+       - run: pnpm run build-storybook
+ 
+   tanstack-blog:
+@@ -90,6 +93,9 @@ jobs:
+       - run: pnpm test
+       - run: pnpm run build
+       - run: pnpm exec val validate
++      # Deployed on Val Build with no variables, /api/mcp asks for a token
++      # rather than failing. See scripts/hosted-mcp-check.mjs.
++      - run: node ../../scripts/hosted-mcp-check.mjs tanstack/blog
+       - run: pnpm run build-storybook
+ 
+   tanstack-docs:
+@@ -114,6 +120,9 @@ jobs:
+       - run: pnpm test
+       - run: pnpm run build
+       - run: pnpm exec val validate
++      # Deployed on Val Build with no variables, /api/mcp asks for a token
++      # rather than failing. See scripts/hosted-mcp-check.mjs.
++      - run: node ../../scripts/hosted-mcp-check.mjs tanstack/docs
+       - run: pnpm run build-storybook
+ 
+   tanstack-minimal:
+@@ -137,6 +146,9 @@ jobs:
+       - run: pnpm exec prettier --check .
+       - run: pnpm run build
+       - run: pnpm exec val validate
++      # Deployed on Val Build with no variables, /api/mcp asks for a token
++      # rather than failing. See scripts/hosted-mcp-check.mjs.
++      - run: node ../../scripts/hosted-mcp-check.mjs tanstack/minimal
+ 
+   nextjs-full:
+     runs-on: ubuntu-latest
