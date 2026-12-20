@@ -121,25 +121,34 @@ tools read and write the running process's own working tree, and serving that
 publicly is an unauthenticated write endpoint for anyone who can reach the port.
 
 To use MCP against a deployed app, connect the project to
-[Val Build](https://app.val.build) (proxy mode) and set `VAL_OAUTH_ISSUER` and
-`VAL_MCP_RESOURCE`:
+[Val Build](https://app.val.build) (proxy mode) and set:
 
 ```
 VAL_OAUTH_ISSUER=https://admin.val.build
-VAL_MCP_RESOURCE=https://your-app.com/api/mcp
+VAL_MCP_RESOURCE=https://your-site.com/api/mcp
 ```
 
-Every call then has to present an access token that Val's authorization server
-issued, which this app verifies itself — signature, issuer, audience and expiry
-— so the caller's identity is checked rather than claimed, and their edits show
-up in the review screen as theirs. Clients discover where to authorize from
-`/.well-known/oauth-protected-resource`.
+Without them a deployed endpoint answers 500 and says which are missing,
+rather than serving MCP to whoever asks.
 
-Without that config a deployed app in proxy mode falls back to accepting a
-personal access token as a bearer token. **Treat a PAT like a password**: it
-grants everything its owner can touch, across every project of every
-organization they belong to. Prefer the OAuth setup above, and revoke a token on
-any suspicion.
+Every call to a deployed endpoint has to present an access token that Val's
+authorization server issued, which this app verifies itself — signature,
+issuer, audience, expiry and project — so the caller's identity is checked
+rather than claimed, and their edits show up in the review screen as theirs.
+Clients discover where to authorize from `/.well-known/oauth-protected-resource`,
+so connecting one needs only the address:
+
+```bash
+claude mcp add --transport http val https://your-site.com/api/mcp
+```
+
+### Turning it off
+
+Set `VAL_MCP=off`. `/api/mcp` and `/.well-known/oauth-protected-resource` then
+answer 404 with the header `Val-Mcp: off`, so Val Build can tell that MCP was
+turned off on purpose rather than broken. Remove the variable to turn it back
+on. To take it out of the code instead, delete the files `npm create @valbuild`
+removes when you decline MCP: the two routes and `src/val/mcp*`.
 
 <!-- val:mcp:end -->
 

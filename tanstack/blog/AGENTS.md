@@ -153,6 +153,6 @@ Notes to read before changing these:
 
 ## Content tools (MCP)
 
-Val's content tools are served over MCP at `/api/mcp` (`src/routes/api/mcp.ts`, `src/val/mcp.server.ts`): open to an agent in local development, refused in production unless the project is connected to Val Build and OAuth is configured. See README.md.
+Val's content tools are served over MCP at `/api/mcp` (`src/routes/api/mcp.ts`, `src/val/mcp.server.ts`): open locally; deployed, callers need a Val access token, with no setup on Val Build's hosting. `VAL_MCP=off` turns it off. See README.md.
 
 <!-- val:mcp:end -->

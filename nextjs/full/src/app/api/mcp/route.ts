@@ -11,8 +11,9 @@ import { valMcpAuthorize, valMcpTools } from "../../../val/mcp";
  * route, and how a `ValToolResult` becomes a `CallToolResult`.
  *
  * Point an MCP client at `http://localhost:3000/api/mcp`. In local dev that is
- * all it needs; against a deployed app in proxy mode it also needs the user's
- * own personal access token as a bearer token, which `val login` writes.
+ * all it needs. Deployed, the client authorizes with Val on its own: a 401
+ * here names `/.well-known/oauth-protected-resource`, which names Val's
+ * authorization server. `VAL_MCP=off` turns the endpoint off.
  */
 
 const handler = createMcpHandler(
