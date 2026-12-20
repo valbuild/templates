@@ -75,6 +75,16 @@ const DEFAULT: Record<SurfaceToken, TokenValue> = {
   raised: ld("n-50", "n-900"),
 };
 
+/** Every token, in the order the CSS declares them. */
+export const SURFACE_TOKENS = Object.keys(DEFAULT) as SurfaceToken[];
+
+export const SURFACE_NAMES: Surface[] = [
+  "default",
+  "muted",
+  "brand",
+  "inverse",
+];
+
 export const SURFACES: Record<Surface, Record<SurfaceToken, TokenValue>> = {
   default: DEFAULT,
   muted: {
@@ -140,7 +150,52 @@ export const TEXT_PAIRS: [SurfaceToken, SurfaceToken][] = [
   ["link", "raised"],
 ];
 
-function css(value: TokenValue): string {
+/** A colour pair for one token: `null` in a mode keeps the table's value. */
+export type TokenOverride = { light: string | null; dark: string | null };
+export type SurfaceOverrides = Partial<
+  Record<Surface, Partial<Record<SurfaceToken, TokenOverride>>>
+>;
+
+/**
+ * The overrides that apply on `surface`. The muted surface is the default one
+ * with a greyer background, so a token muted takes over unchanged from the
+ * default surface takes the default surface's override too: setting the
+ * link colour once sets it on both. Its own override still wins.
+ */
+export function overridesOn(
+  overrides: SurfaceOverrides,
+  surface: Surface,
+): Partial<Record<SurfaceToken, TokenOverride>> {
+  const own = overrides[surface] ?? {};
+  if (surface !== "muted") return own;
+  const inherited: Partial<Record<SurfaceToken, TokenOverride>> = {};
+  for (const [token, value] of Object.entries(overrides.default ?? {})) {
+    if (
+      SURFACES.muted[token as SurfaceToken] === DEFAULT[token as SurfaceToken]
+    ) {
+      inherited[token as SurfaceToken] = value;
+    }
+  }
+  return { ...inherited, ...own };
+}
+
+/** The value in one mode, as CSS. */
+function modeCss(value: TokenValue, mode: "light" | "dark"): string {
+  switch (value.kind) {
+    case "ref":
+      return `var(--${value.ref})`;
+    case "lightDark":
+      return `var(--${mode === "light" ? value.light : value.dark})`;
+    case "mix":
+      return `color-mix(in oklab,var(--${value.a}) ${value.aPercent}%,var(--${value.b}))`;
+  }
+}
+
+function css(value: TokenValue, override?: TokenOverride): string {
+  if (override && (override.light !== null || override.dark !== null)) {
+    // A hex colour: checked by `resolveTheme` before it gets here.
+    return `light-dark(${override.light ?? modeCss(value, "light")},${override.dark ?? modeCss(value, "dark")})`;
+  }
   switch (value.kind) {
     case "ref":
       return `var(--${value.ref})`;
@@ -151,18 +206,26 @@ function css(value: TokenValue): string {
   }
 }
 
-function declarations(tokens: Record<SurfaceToken, TokenValue>): string {
+function declarations(
+  tokens: Record<SurfaceToken, TokenValue>,
+  overrides: Partial<Record<SurfaceToken, TokenOverride>>,
+): string {
   return Object.entries(tokens)
-    .map(([name, value]) => `--${name}:${css(value)}`)
+    .map(
+      ([name, value]) =>
+        `--${name}:${css(value, overrides[name as SurfaceToken])}`,
+    )
     .join(";");
 }
 
 /** The surfaces as CSS. `:root` is the default surface. */
-export function surfaceCss(): string {
+export function surfaceCss(overrides: SurfaceOverrides = {}): string {
+  const on = (surface: Surface) =>
+    declarations(SURFACES[surface], overridesOn(overrides, surface));
   return [
-    `:root,[data-surface="default"]{${declarations(SURFACES.default)}}`,
-    `[data-surface="muted"]{${declarations(SURFACES.muted)}}`,
-    `[data-surface="inverse"]{${declarations(SURFACES.inverse)}}`,
-    `[data-surface="brand"]{${declarations(SURFACES.brand)}}`,
+    `:root,[data-surface="default"]{${on("default")}}`,
+    `[data-surface="muted"]{${on("muted")}}`,
+    `[data-surface="inverse"]{${on("inverse")}}`,
+    `[data-surface="brand"]{${on("brand")}}`,
   ].join("\n");
 }

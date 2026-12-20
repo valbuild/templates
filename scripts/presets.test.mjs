@@ -313,3 +313,49 @@ test("the catalog's presets are readable, and Full's theme has nothing unread", 
   assert.ok(themeOptions(text));
   assert.ok(presetsOf(full).length >= 4);
 });
+
+test("a record is read as its item, with any key", () => {
+  const text = `import { s, c } from "../../val.config";
+const pair = s.object({ light: s.color({ format: "hex" }).nullable() });
+export const themeSchema = s.object({
+  preset: s.enum("clean"),
+  advanced: s
+    .object({
+      tokens: s
+        .record(pair)
+        .nullable()
+        .validate((v) => (v ? false : "x, y")),
+      steps: s.record(s.string(), s.color({ format: "hex" })).nullable(),
+    })
+    .nullable(),
+});
+export default c.define("/src/theme/theme.val.ts", themeSchema, {
+  preset: "clean",
+  advanced: null,
+});
+`;
+  const { options } = themeOptions(text);
+  const advanced = options.fields.advanced;
+  assert.equal(advanced.nullable, true);
+  assert.equal(advanced.fields.tokens.kind, "record");
+  assert.equal(advanced.fields.tokens.nullable, true);
+  assert.equal(advanced.fields.tokens.items.fields.light.kind, "color");
+  assert.equal(advanced.fields.steps.items.kind, "color");
+  assert.deepEqual(
+    themeProblems(
+      { advanced: { tokens: { link: { light: "#0b5cff" } }, steps: null } },
+      options,
+    ),
+    [],
+  );
+  assert.deepEqual(
+    themeProblems(
+      { advanced: { tokens: { link: { light: "blue" } }, steps: ["#000000"] } },
+      options,
+    ),
+    [
+      "theme.advanced.tokens.link.light is a colour written #rrggbb",
+      "theme.advanced.steps is an object of keys and values",
+    ],
+  );
+});

@@ -3,13 +3,18 @@ import { cn } from "../../utils/cn";
 export type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
 export type HeadingSize = "display" | "xl" | "lg" | "md" | "sm" | "xs";
 
+/*
+ * A step of the type scale and a line height each, unless the theme's
+ * `advanced.heading.sizes` sets an exact one (`--heading-<size>-size`).
+ */
 const SIZE: Record<HeadingSize, string> = {
-  display: "text-(length:--step-6) leading-[1.02]",
-  xl: "text-(length:--step-5) leading-[1.05]",
-  lg: "text-(length:--step-4) leading-[1.1]",
-  md: "text-(length:--step-3) leading-[1.15]",
-  sm: "text-(length:--step-2) leading-[1.25]",
-  xs: "text-(length:--step-1) leading-[1.3]",
+  display:
+    "text-[length:var(--heading-display-size,var(--step-6))] leading-[var(--heading-display-leading,1.02)]",
+  xl: "text-[length:var(--heading-xl-size,var(--step-5))] leading-[var(--heading-xl-leading,1.05)]",
+  lg: "text-[length:var(--heading-lg-size,var(--step-4))] leading-[var(--heading-lg-leading,1.1)]",
+  md: "text-[length:var(--heading-md-size,var(--step-3))] leading-[var(--heading-md-leading,1.15)]",
+  sm: "text-[length:var(--heading-sm-size,var(--step-2))] leading-[var(--heading-sm-leading,1.25)]",
+  xs: "text-[length:var(--heading-xs-size,var(--step-1))] leading-[var(--heading-xs-leading,1.3)]",
 };
 
 const DEFAULT_SIZE: Record<HeadingLevel, HeadingSize> = {

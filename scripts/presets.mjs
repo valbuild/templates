@@ -489,6 +489,29 @@ function schemaOf(file, expression) {
       }
       return { kind: "object", fields, nullable };
     }
+    case "record": {
+      // `s.record(item)` or `s.record(key, item)`: the item is the last
+      // argument. Which keys it takes is the key schema's, or a `.validate`
+      // this cannot read, so any key is let through here; `val validate`
+      // in removal-check.mjs holds the keys.
+      const args = [];
+      let at = argsAt;
+      for (;;) {
+        const end = expressionEnd(expression, at);
+        if (end === -1) break;
+        args.push(expression.slice(at, end).trim());
+        if (expression[end] !== ",") break;
+        at = end + 1;
+      }
+      const item = args.filter(Boolean).at(-1);
+      return {
+        kind: "record",
+        items: item
+          ? schemaOf(file, item)
+          : { kind: "unknown", nullable: false },
+        nullable,
+      };
+    }
     case "array": {
       const end = expressionEnd(expression, argsAt, ")");
       return {
@@ -566,6 +589,7 @@ function unknownFields(schema, path) {
     );
   }
   if (schema.kind === "array") return unknownFields(schema.items, `${path}[]`);
+  if (schema.kind === "record") return unknownFields(schema.items, `${path}{}`);
   return [];
 }
 
@@ -586,6 +610,12 @@ function valueProblems(value, schema, path, whole) {
             valueProblems(item, schema.items, `${path}[${i}]`, true),
           )
         : [`${path} is a list`];
+    case "record":
+      return isObject(value)
+        ? Object.entries(value).flatMap(([key, item]) =>
+            valueProblems(item, schema.items, `${path}.${key}`, true),
+          )
+        : [`${path} is an object of keys and values`];
     case "enum":
       return schema.values.includes(value)
         ? []

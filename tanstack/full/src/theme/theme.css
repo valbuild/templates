@@ -36,6 +36,24 @@
   --color-raised: var(--raised);
   --font-heading: var(--theme-font-heading);
   --font-body: var(--theme-font-body);
+  /*
+   * Roles that `advanced.fonts` can give a font of their own. Unset, they are
+   * what they always were: the body font, and Tailwind's monospace stack.
+   */
+  --font-eyebrow: var(--theme-font-eyebrow, var(--theme-font-body));
+  --font-button: var(--theme-font-button, var(--theme-font-body));
+  --font-nav: var(--theme-font-nav, var(--theme-font-body));
+  --font-mono: var(
+    --theme-font-mono,
+    ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Monaco,
+    Consolas,
+    "Liberation Mono",
+    "Courier New",
+    monospace
+  );
   --radius-theme: var(--radius);
   --radius-theme-lg: var(--radius-lg);
   --spacing-section: var(--space-section);
@@ -75,7 +93,7 @@ html {
   color: var(--fg);
   font-family: var(--theme-font-body);
   font-size: 100%;
-  line-height: 1.6;
+  line-height: var(--body-leading, 1.6);
 }
 
 [data-surface] {

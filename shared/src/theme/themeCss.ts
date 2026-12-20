@@ -11,6 +11,7 @@ import { surfaceCss } from "./surfaces";
 import type {
   Density,
   FontChoice,
+  FontRole,
   HeadingWeight,
   Radius,
   Scale,
@@ -86,16 +87,20 @@ function fluid(min: number, max: number): string {
  * below. Large steps shrink on small screens — by 40% of what they have over
  * body size — so a dramatic display heading still fits a phone.
  */
-function typeScale(scale: Scale): Record<string, string> {
-  const ratio = SCALE_RATIO[scale];
+function typeScale(ratio: number, base = 1): Record<string, string> {
   const steps: Record<string, string> = {};
   for (let step = -1; step <= 6; step++) {
-    const max = Math.pow(ratio, step);
-    const min = step >= 2 ? 1 + (max - 1) * 0.6 : max;
+    const max = Math.pow(ratio, step) * base;
+    const min = step >= 2 ? shrunk(max) : max;
     const name = step < 0 ? `--step-minus-${-step}` : `--step-${step}`;
     steps[name] = fluid(min, max);
   }
   return steps;
+}
+
+/** A large size on a phone: 40% less of what it has over body size. */
+function shrunk(max: number): number {
+  return max > 1 ? 1 + (max - 1) * 0.6 : max;
 }
 
 /** A string safe inside a CSS `"..."` that sits inside a `<style>` element. */
@@ -121,10 +126,104 @@ function fontFaces(choice: FontChoice, family: string): string[] {
   );
 }
 
-function rampVars(name: string, ramp: Ramp): Record<string, string> {
+function rampVars(
+  name: string,
+  ramp: Ramp,
+  pins: Partial<Ramp> = {},
+): Record<string, string> {
   const vars: Record<string, string> = {};
   for (const step of RAMP_STEPS) {
-    vars[`--${name}-${step}`] = ramp[step];
+    vars[`--${name}-${step}`] = pins[step] ?? ramp[step];
+  }
+  return vars;
+}
+
+/** The family name a custom font of a role is declared under. */
+const FAMILY: Record<FontRole | "heading" | "body", string> = {
+  heading: "Theme Heading",
+  body: "Theme Body",
+  mono: "Theme Mono",
+  eyebrow: "Theme Eyebrow",
+  button: "Theme Button",
+  nav: "Theme Nav",
+};
+
+const em = (n: number) => `${Number(n.toFixed(4))}em`;
+
+/**
+ * The variables `advanced` sets on top of the preset and the dials. Only what
+ * is overridden is written: anything else keeps its value, and a variable
+ * that is new with `advanced` (`--theme-font-mono`, `--heading-lg-size`…)
+ * falls back in `theme.css` or in the component to what it was before.
+ */
+function overrideVariables(theme: Theme): Record<string, string> {
+  const o = theme.overrides;
+  const vars: Record<string, string> = {};
+  const set = (name: string, value: string | null) => {
+    if (value !== null) vars[name] = value;
+  };
+  if (o.type.ratio !== null || o.type.base !== null) {
+    Object.assign(
+      vars,
+      typeScale(
+        o.type.ratio ?? SCALE_RATIO[theme.typography.scale],
+        o.type.base ?? 1,
+      ),
+    );
+  }
+  set("--body-leading", o.type.bodyLeading?.toString() ?? null);
+
+  set("--heading-weight", o.heading.weight?.toString() ?? null);
+  set(
+    "--heading-tracking",
+    o.heading.tracking === null ? null : em(o.heading.tracking),
+  );
+  for (const [size, value] of Object.entries(o.heading.sizes)) {
+    if (value.size !== null) {
+      vars[`--heading-${size}-size`] = fluid(shrunk(value.size), value.size);
+    }
+    set(`--heading-${size}-leading`, value.leading?.toString() ?? null);
+  }
+  for (const part of ["eyebrow", "button"] as const) {
+    set(`--${part}-weight`, o[part].weight?.toString() ?? null);
+    set(
+      `--${part}-tracking`,
+      o[part].tracking === null ? null : em(o[part].tracking),
+    );
+  }
+
+  set("--radius", o.shape.radius === null ? null : rem(o.shape.radius));
+  set(
+    "--radius-lg",
+    o.shape.radiusLarge === null ? null : rem(o.shape.radiusLarge),
+  );
+  if (o.shape.buttonRadius !== null) {
+    vars["--button-radius"] = rem(o.shape.buttonRadius);
+  } else if (
+    o.shape.radius !== null &&
+    theme.atoms.button.shape === "rounded"
+  ) {
+    // A rounded button follows the radius, as it does the dial's.
+    vars["--button-radius"] = rem(Math.max(o.shape.radius, 0.375));
+  }
+
+  const density = DENSITY[theme.base.density];
+  const { sectionMin, sectionMax, gapMin, gapMax } = o.space;
+  if (sectionMin !== null || sectionMax !== null) {
+    vars["--space-section"] = fluid(
+      sectionMin ?? density.section[0],
+      sectionMax ?? density.section[1],
+    );
+  }
+  if (gapMin !== null || gapMax !== null) {
+    vars["--space-gap"] = fluid(
+      gapMin ?? density.gap[0],
+      gapMax ?? density.gap[1],
+    );
+  }
+
+  for (const [role, choice] of Object.entries(o.fonts)) {
+    vars[`--theme-font-${role}`] = fontStack(choice, FAMILY[role as FontRole]);
   }
   return vars;
 }
@@ -133,6 +232,7 @@ function rampVars(name: string, ramp: Ramp): Record<string, string> {
 export function themeVariables(theme: Theme): Record<string, string> {
   const neutral = neutralRamp(theme.colors.neutral);
   const { brand, accent } = theme.colors;
+  const pins = theme.overrides.ramps;
   const radius = RADIUS[theme.base.radius];
   const density = DENSITY[theme.base.density];
   const { typography, atoms } = theme;
@@ -142,14 +242,14 @@ export function themeVariables(theme: Theme): Record<string, string> {
     "--brand": brand,
     "--on-brand": onBrand,
     "--brand-shade": awayFrom(onBrand),
-    ...rampVars("brand", colorRamp(brand)),
+    ...rampVars("brand", colorRamp(brand), pins.brand),
     "--accent": accent,
     "--on-accent": onColor(accent, neutral[950]),
-    ...rampVars("accent", colorRamp(accent)),
-    ...rampVars("n", neutral),
+    ...rampVars("accent", colorRamp(accent), pins.accent),
+    ...rampVars("n", neutral, pins.neutral),
 
-    "--theme-font-heading": fontStack(typography.heading, "Theme Heading"),
-    "--theme-font-body": fontStack(typography.body, "Theme Body"),
+    "--theme-font-heading": fontStack(typography.heading, FAMILY.heading),
+    "--theme-font-body": fontStack(typography.body, FAMILY.body),
     "--heading-weight": String(HEADING_WEIGHT[typography.headingWeight]),
     "--heading-case":
       typography.headingCase === "uppercase" ? "uppercase" : "none",
@@ -163,7 +263,7 @@ export function themeVariables(theme: Theme): Record<string, string> {
       typography.eyebrowCase === "uppercase" ? "uppercase" : "none",
     "--eyebrow-tracking":
       typography.eyebrowCase === "uppercase" ? "0.12em" : "0",
-    ...typeScale(typography.scale),
+    ...typeScale(SCALE_RATIO[typography.scale]),
 
     "--button-radius":
       atoms.button.shape === "pill"
@@ -181,6 +281,7 @@ export function themeVariables(theme: Theme): Record<string, string> {
     "--space-gap": fluid(...density.gap),
     "--shadow-raised":
       "0 1px 2px light-dark(rgb(0 0 0/0.06),rgb(0 0 0/0.4)),0 8px 24px light-dark(rgb(0 0 0/0.08),rgb(0 0 0/0.5))",
+    ...overrideVariables(theme),
   };
 }
 
@@ -197,9 +298,12 @@ export function themeCss(theme: Theme): string {
     .join(";");
   return [
     `:root{color-scheme:${COLOR_SCHEME[theme.mode]};${declarations}}`,
-    surfaceCss(),
-    ...fontFaces(theme.typography.heading, "Theme Heading"),
-    ...fontFaces(theme.typography.body, "Theme Body"),
+    surfaceCss(theme.overrides.surfaces),
+    ...fontFaces(theme.typography.heading, FAMILY.heading),
+    ...fontFaces(theme.typography.body, FAMILY.body),
+    ...Object.entries(theme.overrides.fonts).flatMap(([role, choice]) =>
+      fontFaces(choice, FAMILY[role as FontRole]),
+    ),
   ].join("\n");
 }
 
