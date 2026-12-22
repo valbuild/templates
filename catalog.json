@@ -37,7 +37,9 @@
             "src/routes/_site.index.val.ts",
             "src/media/images.val.ts",
             "README.md",
-            "AGENTS.md"
+            "AGENTS.md",
+            "src/content/header.val.ts",
+            "src/content/footer.val.ts"
           ]
         },
         "docs": {
@@ -59,7 +61,9 @@
             "README.md",
             "AGENTS.md",
             "src/components/home/sectionFeature.ts",
-            "src/components/home/sectionFeature.test.ts"
+            "src/components/home/sectionFeature.test.ts",
+            "src/content/header.val.ts",
+            "src/content/footer.val.ts"
           ]
         },
         "products": {
@@ -79,7 +83,8 @@
             "README.md",
             "AGENTS.md",
             "src/components/home/sectionFeature.ts",
-            "src/components/home/sectionFeature.test.ts"
+            "src/components/home/sectionFeature.test.ts",
+            "src/content/header.val.ts"
           ]
         },
         "styleguide": {
@@ -301,7 +306,9 @@
             "src/routes/_site.index.val.ts",
             "src/media/images.val.ts",
             "README.md",
-            "AGENTS.md"
+            "AGENTS.md",
+            "src/content/header.val.ts",
+            "src/content/footer.val.ts"
           ]
         },
         "styleguide": {
@@ -418,7 +425,9 @@
             "README.md",
             "AGENTS.md",
             "src/components/home/sectionFeature.ts",
-            "src/components/home/sectionFeature.test.ts"
+            "src/components/home/sectionFeature.test.ts",
+            "src/content/header.val.ts",
+            "src/content/footer.val.ts"
           ]
         },
         "styleguide": {

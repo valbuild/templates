@@ -12,6 +12,8 @@ export default modules(config, [
   { def: () => import("./src/theme/theme.val") },
   // The site's name, which the header shows.
   { def: () => import("./src/content/site.val") },
+  { def: () => import("./src/content/header.val") },
+  { def: () => import("./src/content/footer.val") },
   // The media libraries: every image, video and file on the site.
   { def: () => import("./src/media/images.val") },
   { def: () => import("./src/media/videos.val") },

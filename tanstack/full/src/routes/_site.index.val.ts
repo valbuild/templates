@@ -4,13 +4,21 @@ import {
   homeSectionPreview,
 } from "../components/home/homeSection.val";
 import { metaPreview, metaSchema } from "../shared/meta.val";
+import headerVal from "../content/header.val";
+import footerVal from "../content/footer.val";
 
 const mainPageSchema = s.object({
+  header: s
+    .view(headerVal)
+    .describe("Shared by every page: changing it here changes it everywhere."),
   meta: metaSchema,
   // Every section type, and the front page's own (`homeSection.val.ts`).
   // The preview lives on the SECTION, the value being previewed - not on the
   // array around it, which would preview the whole list as one value.
   sections: s.array(homeSection.preview(homeSectionPreview)),
+  footer: s
+    .view(footerVal)
+    .describe("Shared by every page: changing it here changes it everywhere."),
 });
 
 /*
@@ -32,6 +40,7 @@ export default c.define(
   ),
   {
     "/": {
+      header: { view: "/src/content/header.val.ts" },
       meta: {
         title: "Home",
         description:
@@ -282,6 +291,7 @@ export default c.define(
         },
         // val:products:end
       ],
+      footer: { view: "/src/content/footer.val.ts" },
     },
   },
 );
