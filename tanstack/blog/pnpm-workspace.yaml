@@ -7,7 +7,7 @@ minimumReleaseAgeExclude:
   - "@valbuild/react@0.165.1"
   - "@valbuild/server@0.165.1"
   - "@valbuild/shared@0.165.0"
-  - "@valbuild/tanstack-build@0.162.0"
+  - "@valbuild/tanstack-build@0.164.0"
   - "@valbuild/tanstack@0.165.1"
   - "@valbuild/ui@0.165.1"
 
