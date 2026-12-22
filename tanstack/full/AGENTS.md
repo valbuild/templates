@@ -116,7 +116,7 @@ A section's fields are also props where `src/components/sections/Sections.storie
 ### Add a page
 
 1. `src/routes/_site.<name>.tsx`: copy `src/routes/_site.index.tsx`; the route id becomes `createFileRoute("/_site/<name>")` and the import `./_site.<name>.val`.
-2. `src/routes/_site.<name>.val.ts`: copy `src/routes/_site.index.val.ts`; `c.define`'s first argument becomes `"/src/routes/_site.<name>.val.ts"` and the one key `"/<name>"`.
+2. `src/routes/_site.<name>.val.ts`: copy `src/routes/_site.index.val.ts`; `c.define`'s first argument becomes `"/src/routes/_site.<name>.val.ts"` and the one key `"/<name>"`. Keep its `header` and `footer` view fields (`src/components/layout/AGENTS.md`).
 3. `val.modules.ts`: add `{ def: () => import("./src/routes/_site.<name>.val") },`.
 4. `src/content/header.val.ts`: an entry in `menu`, if it belongs in the navigation.
 

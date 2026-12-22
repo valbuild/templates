@@ -70,7 +70,7 @@ In Val Studio, a change to a `.val.ts` schema, a route or a dependency shows aft
 ### Add a page
 
 1. `src/app/(main)/<name>/page.tsx`: copy `src/app/(main)/page.tsx`.
-2. `src/app/(main)/<name>/page.val.ts`: copy `src/app/(main)/page.val.ts`; `c.define`'s first argument becomes `"/src/app/(main)/<name>/page.val.ts"`, the one key `"/<name>"`, and each relative import one `../` deeper.
+2. `src/app/(main)/<name>/page.val.ts`: copy `src/app/(main)/page.val.ts`; `c.define`'s first argument becomes `"/src/app/(main)/<name>/page.val.ts"`, the one key `"/<name>"`, and each relative import one `../` deeper. Keep its `header` and `footer` view fields (`src/components/layout/AGENTS.md`).
 3. `val.modules.ts`: add `{ def: () => import("./src/app/(main)/<name>/page.val") },`.
 4. `src/content/header.val.ts`: an entry in `menu`, if it belongs in the navigation.
 
