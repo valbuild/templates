@@ -51,10 +51,14 @@ export function docsOrder(nav: DocsNavGroup[], urls: string[]): DocsOrder {
   const listed = new Set<string>();
   const groups: DocsGroup[] = [];
   for (const { label, pages } of nav) {
-    // A page that no longer exists, or that an earlier group already lists,
-    // is left out.
-    const own = pages.filter((url) => exists.has(url) && !listed.has(url));
-    own.forEach((url) => listed.add(url));
+    // A page that no longer exists, or that is already listed, in this group
+    // or an earlier one, is left out.
+    const own: string[] = [];
+    for (const url of pages) {
+      if (!exists.has(url) || listed.has(url)) continue;
+      listed.add(url);
+      own.push(url);
+    }
     if (own.length > 0) groups.push({ label, urls: own });
   }
   const unlisted = urls.filter((url) => !listed.has(url)).sort(byUrl);

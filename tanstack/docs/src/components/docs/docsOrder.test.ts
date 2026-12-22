@@ -62,6 +62,14 @@ test("a page listed twice is listed where it first appears", () => {
   assert.match(docsNavProblems(nav)[0], /\/docs\/a is listed twice/);
 });
 
+test("a page listed twice in one group is listed once", () => {
+  const nav = [{ label: "Start", pages: ["/docs/a", "/docs/a", "/docs/b"] }];
+  const order = docsOrder(nav, ["/docs/a", "/docs/b"]);
+  assert.deepEqual(order.sequence, ["/docs/a", "/docs/b"]);
+  assert.equal(order.previous.get("/docs/a"), undefined);
+  assert.equal(docsNavProblems(nav).length, 1);
+});
+
 test("a page that no longer exists is left out, and its group if empty", () => {
   const order = docsOrder(
     [
