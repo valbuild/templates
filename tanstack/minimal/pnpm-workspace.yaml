@@ -1,14 +1,15 @@
 minimumReleaseAgeExclude:
-  - "@valbuild/cli@0.165.1"
+  - "@valbuild/cli@0.165.2"
   - "@valbuild/core@0.165.0"
   - "@valbuild/eslint-plugin@0.150.13"
-  - "@valbuild/language-server@0.165.1"
-  - "@valbuild/mcp@0.165.1"
-  - "@valbuild/react@0.165.1"
-  - "@valbuild/server@0.165.1"
+  - "@valbuild/eslint-plugin@0.165.2"
+  - "@valbuild/language-server@0.165.2"
+  - "@valbuild/mcp@0.165.2"
+  - "@valbuild/react@0.165.2"
+  - "@valbuild/server@0.165.2"
   - "@valbuild/shared@0.165.0"
   - "@valbuild/tanstack-build@0.164.0"
-  - "@valbuild/tanstack@0.165.1"
+  - "@valbuild/tanstack@0.165.2"
   - "@valbuild/ui@0.165.1"
 
 allowBuilds:
