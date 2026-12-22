@@ -7,6 +7,14 @@ import { heroSection } from "../sections/heroSection.val";
 import { imageTextSection } from "../sections/imageTextSection.val";
 import { mediaCarouselSection } from "../sections/mediaCarouselSection.val";
 import { titleTextSection } from "../sections/titleTextSection.val";
+import { logoStripSection } from "../sections/logoStripSection.val";
+import { statsSection } from "../sections/statsSection.val";
+import { stepsSection } from "../sections/stepsSection.val";
+import { testimonialsSection } from "../sections/testimonialsSection.val";
+import { teamSection } from "../sections/teamSection.val";
+import { pricingSection } from "../sections/pricingSection.val";
+import { contactSection } from "../sections/contactSection.val";
+import { callToActionSection } from "../sections/callToActionSection.val";
 // val:blog:start
 import { latestPostsSection } from "../blog/latestPostsSection.val";
 // val:blog:end
@@ -20,14 +28,22 @@ import { latestPostsSection } from "../blog/latestPostsSection.val";
 export const homeSection = s.discriminatedUnion(
   "type",
   heroSection,
+  logoStripSection,
   // val:blog:start
   latestPostsSection,
   // val:blog:end
   titleTextSection,
   imageTextSection,
+  statsSection,
   cardGridSection,
+  stepsSection,
+  testimonialsSection,
   mediaCarouselSection,
+  teamSection,
+  pricingSection,
   accordionSection,
+  contactSection,
+  callToActionSection,
 );
 
 export type HomeSectionSchema = t.inferSchema<typeof homeSection>;

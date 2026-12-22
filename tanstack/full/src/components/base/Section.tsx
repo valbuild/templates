@@ -15,16 +15,25 @@ export type { Surface };
 export function Section({
   surface = "default",
   width = "default",
+  compact = false,
   className,
   children,
 }: {
   surface?: Surface;
   width?: ContainerWidth;
+  /** Half the vertical rhythm: a slim band between sections. */
+  compact?: boolean;
   className?: string;
   children: React.ReactNode;
 }) {
   return (
-    <section data-surface={surface} className={cn("py-section", className)}>
+    <section
+      data-surface={surface}
+      className={cn(
+        compact ? "py-[calc(var(--space-section)*0.5)]" : "py-section",
+        className,
+      )}
+    >
       <Container width={width}>{children}</Container>
     </section>
   );

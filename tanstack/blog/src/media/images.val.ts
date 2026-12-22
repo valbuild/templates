@@ -81,5 +81,23 @@ export default c.define(
       // The default focal point of every use of this image.
       hotspot: { x: 0.78, y: 0.3 },
     },
+    "/public/val/images/person-1.svg": {
+      width: 256,
+      height: 256,
+      mimeType: "image/svg+xml",
+      alt: "Portrait of a sample person",
+    },
+    "/public/val/images/person-2.svg": {
+      width: 256,
+      height: 256,
+      mimeType: "image/svg+xml",
+      alt: "Portrait of a sample person",
+    },
+    "/public/val/images/person-3.svg": {
+      width: 256,
+      height: 256,
+      mimeType: "image/svg+xml",
+      alt: "Portrait of a sample person",
+    },
   },
 );

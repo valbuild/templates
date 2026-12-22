@@ -36,12 +36,7 @@ Val Studio's own, leave alone: `src/app/(val)/`, `src/app/ValModulesClient.tsx`.
 
 **Section types** — `anySection` in `src/components/sections/anySection.val.ts`, rendered by `src/components/sections/AnySection.tsx`. Each `type`, its schema → its component, in `src/components/sections/`:
 
-- `hero` — `heroSection.val.ts` → `HeroSection.tsx`
-- `title-text` — `titleTextSection.val.ts` → `TitleTextSection.tsx`
-- `image-text` — `imageTextSection.val.ts` → `ImageTextSection.tsx`
-- `card-grid` — `cardGridSection.val.ts` → `CardGridSection.tsx`
-- `media-carousel` — `mediaCarouselSection.val.ts` → `MediaCarouselSection.tsx`
-- `accordion` — `accordionSection.val.ts` → `AccordionSection.tsx`
+- `hero`, `logo-strip`, `title-text`, `image-text`, `stats`, `card-grid`, `steps`, `testimonials`, `media-carousel`, `team`, `pricing`, `accordion`, `contact`, `call-to-action`: each `<kind>` is `<name>Section.val.ts` → `<Name>Section.tsx`
 
 **Styles**:
 
