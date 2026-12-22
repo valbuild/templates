@@ -73,8 +73,8 @@ const CODE_EXTENSIONS = [".ts", ".tsx"];
 
 /** What a file is for, where its name does not say. Keyed by path. */
 const NOTES = {
-  "src/components/Header.tsx": "the site's name and navigation",
-  "src/components/Footer.tsx": "the footer's text",
+  "src/components/Header.tsx": "`SiteHeader` with `src/content/header.val.ts`",
+  "src/components/Footer.tsx": "`SiteFooter` with `src/content/footer.val.ts`",
 };
 
 /** The field a library's entries are picked with. */
@@ -397,7 +397,12 @@ function generate(project) {
         )
         .map((from) => {
           const names = from.names.filter(
-            (name) => !/Preview$/.test(name) && /^[a-z]/.test(name),
+            // `headerView`/`footerView` are on every page: said once, under
+            // the layout.
+            (name) =>
+              !/Preview$/.test(name) &&
+              !/View$/.test(name) &&
+              /^[a-z]/.test(name),
           );
           return names.length === 0
             ? null
@@ -490,7 +495,8 @@ function generate(project) {
     const readsContent = importsOf(file).some((entry) => isVal(entry.target));
     lines.push(
       `- ${code(file)}${note(file)}` +
-        (/\/(Header|Footer)\.tsx$/.test(file)
+        // Unless its note already names the content it reads.
+        (/\/(Header|Footer)\.tsx$/.test(file) && !/\.val\.ts`/.test(NOTES[file])
           ? readsContent
             ? " (reads a content module)"
             : ""
@@ -502,7 +508,13 @@ function generate(project) {
   /* Sections ---------------------------------------------------------- */
   const described = new Set();
   const named = unions
-    .filter((union) => union.members.some((member) => !member.inline))
+    // Links and the header's menu are unions too, but not of sections.
+    .filter(
+      (union) =>
+        union.members.some((member) => !member.inline) &&
+        !primitive(union.file) &&
+        !union.file.startsWith("src/components/layout/"),
+    )
     .sort(
       (a, b) =>
         a.members.length - b.members.length ||

@@ -30,7 +30,6 @@
           "scripts": [],
           "regions": [
             "val.modules.ts",
-            "src/components/Header.tsx",
             "src/components/home/homeSection.val.ts",
             "src/components/home/HomeSection.tsx",
             "src/routes/_site.index.tsx",
@@ -56,7 +55,6 @@
           "scripts": [],
           "regions": [
             "val.modules.ts",
-            "src/components/Header.tsx",
             "src/routes/_site.index.val.ts",
             "README.md",
             "AGENTS.md",
@@ -78,13 +76,13 @@
           "scripts": [],
           "regions": [
             "val.modules.ts",
-            "src/components/Header.tsx",
             "src/routes/_site.index.val.ts",
             "README.md",
             "AGENTS.md",
             "src/components/home/sectionFeature.ts",
             "src/components/home/sectionFeature.test.ts",
-            "src/content/header.val.ts"
+            "src/content/header.val.ts",
+            "src/content/footer.val.ts"
           ]
         },
         "styleguide": {
@@ -299,7 +297,6 @@
           "scripts": [],
           "regions": [
             "val.modules.ts",
-            "src/components/Header.tsx",
             "src/components/home/homeSection.val.ts",
             "src/components/home/HomeSection.tsx",
             "src/routes/_site.index.tsx",
@@ -420,7 +417,6 @@
           "scripts": [],
           "regions": [
             "val.modules.ts",
-            "src/components/Header.tsx",
             "src/routes/_site.index.val.ts",
             "README.md",
             "AGENTS.md",

@@ -14,7 +14,7 @@ This project as it was created from its template. Where a file has since moved, 
 
 <!-- val:docs:start -->
 
-- `/docs/$` — `_site.docs.$.tsx` · reads `_site.docs.$.val.ts` (`docPageSchema` from `src/components/docs/doc.val.ts`) · renders `src/components/docs/DocBlocks.tsx`, `src/components/docs/DocsPager.tsx`
+- `/docs/$` — `_site.docs.$.tsx` · reads `_site.docs.$.val.ts` (`docPageFields` from `src/components/docs/doc.val.ts`) · renders `src/components/docs/DocBlocks.tsx`, `src/components/docs/DocsPager.tsx`
 - `/docs` — `_site.docs.index.tsx` · reads `_site.docs.index.val.ts` (`docsNavProblems` from `src/components/docs/docsOrder.val.ts`)
 
 <!-- val:docs:end -->
@@ -38,8 +38,8 @@ Val Studio's own, leave alone: `src/routes/__root.tsx`, `src/routes/api/val.$.ts
 <!-- val:docs:end -->
 
 - `src/routes/_site.tsx` — around every page: renders `Footer`, `Header`
-- `src/components/Footer.tsx` — the footer's text
-- `src/components/Header.tsx` — the site's name and navigation
+- `src/components/Footer.tsx` — `SiteFooter` with `src/content/footer.val.ts`
+- `src/components/Header.tsx` — `SiteHeader` with `src/content/header.val.ts`
 
 **Section types** — `anySection` in `src/components/sections/anySection.val.ts`, rendered by `src/components/sections/AnySection.tsx`. Each `type`, its schema → its component, in `src/components/sections/`:
 
@@ -101,13 +101,13 @@ A section's fields are also props where `src/components/sections/Sections.storie
 1. `src/routes/_site.<name>.tsx`: copy `src/routes/_site.index.tsx`; the route id becomes `createFileRoute("/_site/<name>")` and the import `./_site.<name>.val`.
 2. `src/routes/_site.<name>.val.ts`: copy `src/routes/_site.index.val.ts`; `c.define`'s first argument becomes `"/src/routes/_site.<name>.val.ts"` and the one key `"/<name>"`.
 3. `val.modules.ts`: add `{ def: () => import("./src/routes/_site.<name>.val") },`.
-4. `src/components/Header.tsx`: a `<Link to="/<name>">` in the `<nav>`, if it belongs in the navigation.
+4. `src/content/header.val.ts`: an entry in `menu`, if it belongs in the navigation.
 
 A new route needs a build, which rewrites `src/routeTree.gen.ts` (locally, `npm run dev`).
 
 ### Change the header or footer
 
-Content: `src/content/site.val.ts` (name), `header.val.ts`, `footer.val.ts` beside it. Code: `src/components/Header.tsx`, `Footer.tsx`.
+Content first (the Layout above). The code is in `src/components/layout/`: read its `AGENTS.md`.
 
 ### Restyle, and anything inside a component
 

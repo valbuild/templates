@@ -28,3 +28,10 @@ export function RouterLink({
 }: { href: string } & Omit<React.ComponentProps<"a">, "href">) {
   return <Link href={href} {...props} />;
 }
+
+/**
+ * The path of the page being shown, such as `/products/product-1`. For client
+ * components; it lives in a `"use client"` file of its own, because
+ * `usePathname` must not be imported where Server Components import this.
+ */
+export { useCurrentPath } from "./currentPath";

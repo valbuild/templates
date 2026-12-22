@@ -11,6 +11,10 @@ export default modules(config, [
   // The project's settings: one per project, at the root of the content tree.
   { def: () => import("./settings.val") },
   { def: () => import("./src/theme/theme.val") },
+  // The site's name, and the header and footer of every page.
+  { def: () => import("./src/content/site.val") },
+  { def: () => import("./src/content/header.val") },
+  { def: () => import("./src/content/footer.val") },
   // The media libraries: every image, video and file on the site.
   { def: () => import("./src/media/images.val") },
   { def: () => import("./src/media/videos.val") },

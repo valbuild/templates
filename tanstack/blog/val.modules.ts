@@ -10,7 +10,7 @@ export default modules(config, [
   // The project's settings: one per project, at the root of the content tree.
   { def: () => import("./settings.val") },
   { def: () => import("./src/theme/theme.val") },
-  // The site's name, which the header shows.
+  // The site's name, and the header and footer of every page.
   { def: () => import("./src/content/site.val") },
   { def: () => import("./src/content/header.val") },
   { def: () => import("./src/content/footer.val") },

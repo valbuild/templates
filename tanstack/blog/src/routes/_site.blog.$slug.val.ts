@@ -1,5 +1,6 @@
 import { s, c, tanstackRouter } from "../../val.config";
-import { postPreview, postSchema } from "../components/blog/post.val";
+import { footerView, headerView } from "../components/layout/views.val";
+import { postPreview, postFields } from "../components/blog/post.val";
 
 /*
  * The posts, one entry per URL: the content of `_site.blog.$slug.tsx`.
@@ -9,9 +10,16 @@ import { postPreview, postSchema } from "../components/blog/post.val";
  */
 export default c.define(
   "/src/routes/_site.blog.$slug.val.ts",
-  s.router(tanstackRouter, postSchema.preview(postPreview)),
+  s.router(
+    tanstackRouter,
+    s
+      .object({ header: headerView, ...postFields, footer: footerView })
+      .preview(postPreview),
+  ),
   {
     "/blog/hello-world": {
+      header: { view: "/src/content/header.val.ts" },
+      footer: { view: "/src/content/footer.val.ts" },
       title: "Hello, world",
       description:
         "The first post on a new blog: what is here, where it lives, and how to change it.",
@@ -92,6 +100,8 @@ export default c.define(
       ],
     },
     "/blog/writing-in-val": {
+      header: { view: "/src/content/header.val.ts" },
+      footer: { view: "/src/content/footer.val.ts" },
       title: "Writing in Val Studio",
       description:
         "How a post is written, previewed and published, without leaving the page it will appear on.",

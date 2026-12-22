@@ -1,21 +1,27 @@
-import { Container } from "./base/Container";
-import { Text } from "./typography/Text";
+import footerVal from "@/content/footer.val";
+import headerVal from "@/content/header.val";
+import siteVal from "@/content/site.val";
+import type { Mode } from "@/theme/types";
+import { fetchVal } from "@/val/val.rsc";
+import { SiteFooter } from "./layout/SiteFooter";
 
-export default function Footer() {
-  const year = new Date().getFullYear();
+/**
+ * The footer of every page: `SiteFooter` with this site's content
+ * (`src/content/footer.val.ts`, the header's logo and the site's name).
+ */
+export default async function Footer({ mode }: { mode: Mode }) {
+  const [footer, header, site] = await Promise.all([
+    fetchVal(footerVal),
+    fetchVal(headerVal),
+    fetchVal(siteVal),
+  ]);
   return (
-    <footer
-      data-surface="muted"
-      className="mt-auto border-t border-border py-10"
-    >
-      <Container className="flex flex-col justify-between gap-2 sm:flex-row">
-        <Text size="sm" tone="muted">
-          &copy; {year} Your name here. All rights reserved.
-        </Text>
-        <Text size="sm" tone="muted">
-          Built with Val + Next.js
-        </Text>
-      </Container>
-    </footer>
+    <SiteFooter
+      name={site.name}
+      footer={footer}
+      logo={header.logo}
+      mode={mode}
+      builtWith="Built with Val + Next.js"
+    />
   );
 }

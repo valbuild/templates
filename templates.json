@@ -7,6 +7,7 @@
       "src/components/atoms",
       "src/components/base",
       "src/components/sections",
+      "src/components/layout",
       "src/styleguide",
       "src/stories",
       "src/utils/cn.ts",
@@ -19,6 +20,7 @@
       "src/components/atoms",
       "src/components/base",
       "src/components/sections",
+      "src/components/layout",
       "src/styleguide",
       "src/stories",
       "src/utils/cn.ts",
@@ -29,11 +31,17 @@
   "derived": {
     "tanstack/blog": {
       "from": "tanstack/full",
-      "remove": ["docs", "products"]
+      "remove": [
+        "docs",
+        "products"
+      ]
     },
     "tanstack/docs": {
       "from": "tanstack/full",
-      "remove": ["blog", "products"]
+      "remove": [
+        "blog",
+        "products"
+      ]
     }
   }
 }

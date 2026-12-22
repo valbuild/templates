@@ -1,21 +1,23 @@
-import { Container } from "./base/Container";
-import { Text } from "./typography/Text";
+import footerVal from "../content/footer.val";
+import headerVal from "../content/header.val";
+import { useVal } from "../val/val.hooks";
+import type { Mode } from "../theme/types";
+import { SiteFooter } from "./layout/SiteFooter";
 
-export default function Footer() {
-  const year = new Date().getFullYear();
+/**
+ * The footer of every page: `SiteFooter` with this site's content
+ * (`src/content/footer.val.ts`, and the header's logo).
+ */
+export default function Footer({ name, mode }: { name: string; mode: Mode }) {
+  const footer = useVal(footerVal);
+  const { logo } = useVal(headerVal);
   return (
-    <footer
-      data-surface="muted"
-      className="mt-auto border-t border-border py-10"
-    >
-      <Container className="flex flex-col justify-between gap-2 sm:flex-row">
-        <Text size="sm" tone="muted">
-          &copy; {year} Your name here. All rights reserved.
-        </Text>
-        <Text size="sm" tone="muted">
-          Built with Val + TanStack Start
-        </Text>
-      </Container>
-    </footer>
+    <SiteFooter
+      name={name}
+      footer={footer}
+      logo={logo}
+      mode={mode}
+      builtWith="Built with Val + TanStack Start"
+    />
   );
 }

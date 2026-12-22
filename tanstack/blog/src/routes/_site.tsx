@@ -122,7 +122,11 @@ function ThemedSite() {
   return (
     <ThemeRoot theme={theme} className="flex min-h-screen flex-col">
       <SetupPreviewHiding preview={preview} />
-      <Header name={preview?.name ?? site.name} toggle={theme.toggle} />
+      <Header
+        name={preview?.name ?? site.name}
+        mode={theme.mode}
+        toggle={theme.toggle}
+      />
       {/*
        * Required, because `suspend` above means the hooks can suspend.
        *
@@ -134,7 +138,7 @@ function ThemedSite() {
       <Suspense fallback={<main className="flex-1" />}>
         <Outlet />
       </Suspense>
-      <Footer />
+      <Footer name={preview?.name ?? site.name} mode={theme.mode} />
       <TanStackDevtools
         config={{ position: "bottom-left" }}
         plugins={[

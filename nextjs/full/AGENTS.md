@@ -31,8 +31,8 @@ Val Studio's own, leave alone: `src/app/(val)/`, `src/app/ValModulesClient.tsx`.
 **Layout**:
 
 - `src/app/(main)/layout.tsx` — around every page: renders `Header`, `Footer`
-- `src/components/Footer.tsx` — the footer's text
-- `src/components/Header.tsx` — the site's name and navigation
+- `src/components/Footer.tsx` — `SiteFooter` with `src/content/footer.val.ts`
+- `src/components/Header.tsx` — `SiteHeader` with `src/content/header.val.ts`
 
 **Section types** — `anySection` in `src/components/sections/anySection.val.ts`, rendered by `src/components/sections/AnySection.tsx`. Each `type`, its schema → its component, in `src/components/sections/`:
 
@@ -48,7 +48,7 @@ Val Studio's own, leave alone: `src/app/(val)/`, `src/app/ValModulesClient.tsx`.
 - `src/app/globals.css` — the site's stylesheet; imports tailwindcss and `src/theme/theme.css`
 - Tailwind tokens: colours (`bg-*`, `text-*`, `border-*`) `bg` `fg` `fg-muted` `border` `subtle` `link` `action` `on-action` `tint` `on-tint` `highlight` `highlight-tint` `on-highlight-tint` `raised`; `font-heading` `font-body`; `rounded-theme` `rounded-theme-lg`; spacing `section` `gap`
 
-**Content modules** (a file with `c.define`) not listed above: `settings.val.ts`, `src/theme/theme.val.ts`. Schemas only, not modules: `src/shared/meta.val.ts`.
+**Content modules** (a file with `c.define`) not listed above: `settings.val.ts`, `src/theme/theme.val.ts`, `src/content/site.val.ts`, `src/content/header.val.ts`, `src/content/footer.val.ts`. Schemas only, not modules: `src/shared/meta.val.ts`.
 
 **Media libraries** in `src/media/`, and the field that picks from each: `images.val.ts` `s.image(imagesVal)`; `videos.val.ts` `s.video(videosVal)`; `files.val.ts` `s.file(filesVal)`; `icons.val.ts` `s.image(iconsVal)`; `fonts.val.ts` `s.font(fontsVal)`.
 
@@ -77,13 +77,13 @@ In Val Studio, a change to a `.val.ts` schema, a route or a dependency shows aft
 1. `src/app/(main)/<name>/page.tsx`: copy `src/app/(main)/page.tsx`.
 2. `src/app/(main)/<name>/page.val.ts`: copy `src/app/(main)/page.val.ts`; `c.define`'s first argument becomes `"/src/app/(main)/<name>/page.val.ts"`, the one key `"/<name>"`, and each relative import one `../` deeper.
 3. `val.modules.ts`: add `{ def: () => import("./src/app/(main)/<name>/page.val") },`.
-4. `src/components/Header.tsx`: a `<Link href="/<name>">` in the `<nav>`, if it belongs in the navigation.
+4. `src/content/header.val.ts`: an entry in `menu`, if it belongs in the navigation.
 
 A new route needs a build. For many pages of one kind, copy `src/app/(main)/products/[sku]/page.tsx` and its `page.val.ts`: one route, a page per key, and editors add pages in the Studio.
 
 ### Change the header or footer
 
-`src/components/Header.tsx` (the first link is the site's name, then the `<nav>`) and `src/components/Footer.tsx`. To let editors change their text, move it into a content module (`src/content/<name>.val.ts`, registered in `val.modules.ts`) and read it with `fetchVal` in `src/app/(main)/layout.tsx`, passed down as props.
+Content first (the Layout above). The code is in `src/components/layout/`: read its `AGENTS.md`.
 
 ### Restyle, and anything inside a component
 
