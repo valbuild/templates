@@ -1,5 +1,5 @@
 import type { BundledFont, FontFallback } from "./fonts";
-import type { NeutralTone, RampStep } from "./ramp";
+import type { NeutralTone } from "./ramp";
 import type { Surface, SurfaceToken } from "./surfaces";
 
 /*
@@ -59,26 +59,28 @@ export type Theme = {
     density: Density;
     card: { style: CardStyle };
   };
-  /** Exact values over everything above: `advanced` in `theme.val.ts`. */
+  /**
+   * Exact values over everything above. Empty for a preset; a custom theme
+   * (`preset: "custom"` in `theme.val.ts`) is the Clean preset with every
+   * value here set.
+   */
   overrides: Overrides;
 };
 
 /** Fonts for the roles that otherwise use the body font (or, for mono, the system's). */
 export type FontRole = "mono" | "eyebrow" | "button" | "nav";
 export type HeadingSize = "display" | "xl" | "lg" | "md" | "sm" | "xs";
-export type RampName = "brand" | "accent" | "neutral";
 
 /** A colour for light and for dark mode; `null` keeps what the theme works out. */
 export type ColorPair = { light: string | null; dark: string | null };
 
 /**
- * `advanced` resolved: every value checked, and nothing set means nothing
- * changes. A number is in the unit the schema says (rem, em, a ratio, a
+ * Exact values over a preset: every value checked, and nothing set means
+ * nothing changes. A number is in the unit the schema says (rem, em, a ratio, a
  * weight); `null` keeps what the preset and the dials make.
  */
 export type Overrides = {
   surfaces: Record<Surface, Partial<Record<SurfaceToken, ColorPair>>>;
-  ramps: Record<RampName, Partial<Record<RampStep, string>>>;
   fonts: Partial<Record<FontRole, FontChoice>>;
   type: {
     ratio: number | null;

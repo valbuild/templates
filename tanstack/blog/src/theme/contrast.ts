@@ -13,11 +13,11 @@ import type { Theme } from "./types";
 /*
  * The contrast of every pair of colours that carries text, worked out the way
  * the browser will: the same variables `themeCss` writes, the same table of
- * surfaces, and the overrides of `advanced` on top.
+ * surfaces, and a custom theme's exact colours on top.
  *
- * `theme.test.ts` uses it to hold the promise of the preset and the dials
- * (any brand colour reads, on every surface, in both modes), and the schema
- * in `theme.val.ts` to say which pair an override has made hard to read.
+ * `theme.test.ts` uses it to hold the promise of the presets and their
+ * choices (any brand colour reads, on every surface, in both modes), and
+ * `themeCheck.ts` to say which pair of a custom theme is hard to read.
  */
 
 export type Mode = "light" | "dark";
@@ -34,10 +34,8 @@ export type ContrastFailure = {
 
 /** Every colour variable the theme sets, by name without the `--`, as hex. */
 export function colorVariables(theme: Theme): Record<string, string> {
-  const pins = theme.overrides.ramps;
-  const n: Ramp = { ...neutralRamp(theme.colors.neutral), ...pins.neutral };
-  // As `themeCss`: the text on brand is worked out from the unpinned 950.
-  const darkest = neutralRamp(theme.colors.neutral)[950];
+  const n = neutralRamp(theme.colors.neutral);
+  const darkest = n[950];
   const onBrand = onColor(theme.colors.brand, darkest);
   const vars: Record<string, string> = {
     brand: theme.colors.brand,
@@ -48,8 +46,8 @@ export function colorVariables(theme: Theme): Record<string, string> {
   };
   const ramps: [string, Ramp][] = [
     ["n", n],
-    ["brand", { ...colorRamp(theme.colors.brand), ...pins.brand }],
-    ["accent", { ...colorRamp(theme.colors.accent), ...pins.accent }],
+    ["brand", colorRamp(theme.colors.brand)],
+    ["accent", colorRamp(theme.colors.accent)],
   ];
   for (const [name, ramp] of ramps) {
     for (const [step, hex] of Object.entries(ramp)) {
@@ -127,26 +125,4 @@ export function contrastFailures(theme: Theme): ContrastFailure[] {
 /** One failure as a sentence: "light, brand surface: on-action on action…". */
 export function describeFailure(f: ContrastFailure): string {
   return `${f.mode}, ${f.surface} surface: ${f.text} on ${f.background} is ${f.textColor} on ${f.backgroundColor}, ${f.ratio.toFixed(2)}:1 (AA needs ${AA_TEXT}:1)`;
-}
-
-/**
- * The pairs that `advanced` made hard to read: failing with the overrides,
- * and not without them. Empty when nothing is overridden, and when the
- * theme says `contrast: "allow-low"`.
- */
-export function overrideContrastFailures(theme: Theme): ContrastFailure[] {
-  if (theme.overrides.contrast === "allow-low") return [];
-  const key = (f: ContrastFailure) =>
-    `${f.mode} ${f.surface} ${f.text} ${f.background}`;
-  const without = new Set(
-    contrastFailures({
-      ...theme,
-      overrides: {
-        ...theme.overrides,
-        surfaces: { default: {}, muted: {}, brand: {}, inverse: {} },
-        ramps: { brand: {}, accent: {}, neutral: {} },
-      },
-    }).map(key),
-  );
-  return contrastFailures(theme).filter((f) => !without.has(key(f)));
 }

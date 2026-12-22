@@ -2,16 +2,14 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
 import { oklchToHex } from "./color";
-import {
-  contrastFailures,
-  describeFailure,
-  overrideContrastFailures,
-} from "./contrast";
-import { advancedProblems } from "./advanced";
+import { contrastFailures, describeFailure, tokenColor } from "./contrast";
+import { customFromPreset, HEADING_STEP, type CustomInput } from "./custom";
+import { customProblems } from "./themeCheck";
+import { SURFACE_NAMES, SURFACE_TOKENS } from "./surfaces";
 import { PRESET_NAMES } from "./presets";
-import { presetTheme, resolveTheme, type ThemeInput } from "./resolveTheme";
+import { presetTheme, resolveTheme, type PresetInput } from "./resolveTheme";
 import { themeAttributes, themeCss, themeVariables } from "./themeCss";
-import type { Theme } from "./types";
+import type { PresetName, Theme } from "./types";
 
 /*
  * The promise the theme makes: whatever brand and accent colour an editor
@@ -19,8 +17,8 @@ import type { Theme } from "./types";
  * dark. The surfaces and the pairs that carry text both come from
  * `surfaces.ts`, the same table the CSS is written from (`contrast.ts`).
  *
- * `advanced` can break that promise on purpose; the tests below it check that
- * the theme then says which pair broke.
+ * A custom theme writes every colour out, so it can break that promise; the
+ * tests below check that the theme then says which pair broke.
  */
 
 function failures(theme: Theme): string[] {
@@ -127,8 +125,8 @@ test("content cannot break out of the <style> element", () => {
   assert.equal(theme.colors.brand, "#2563eb");
 });
 
-/** The theme module's content as it ships: every choice empty. */
-function emptyInput(preset: ThemeInput["preset"] = "clean"): ThemeInput {
+/** The theme module's content as it ships: a preset, every choice empty. */
+function emptyInput(preset: PresetName = "clean"): PresetInput {
   return {
     preset,
     appearance: { mode: null, toggle: null },
@@ -149,9 +147,9 @@ function emptyInput(preset: ThemeInput["preset"] = "clean"): ThemeInput {
   };
 }
 
-test("every preset writes exactly the CSS it did before advanced", () => {
-  // Written from the code as it was before `advanced` existed. A change to a
-  // preset's look that is meant: `UPDATE_PINNED=1 pnpm test` rewrites it.
+test("every preset writes exactly the CSS it did before custom themes", () => {
+  // Written from the code as it was before a theme could be custom. A
+  // change to a preset's look that is meant: `UPDATE_PINNED=1 pnpm test`.
   const file = new URL("./presets.pinned.json", import.meta.url);
   if (process.env["UPDATE_PINNED"]) {
     const next = Object.fromEntries(
@@ -170,51 +168,104 @@ test("every preset writes exactly the CSS it did before advanced", () => {
     { css: string; attributes: Record<string, string> }
   >;
   for (const name of PRESET_NAMES) {
-    for (const input of [
-      emptyInput(name),
-      { ...emptyInput(name), advanced: null },
-      // Every part present and empty, as the Studio writes it.
-      {
-        ...emptyInput(name),
-        advanced: {
-          surfaces: { default: {}, muted: null, brand: {}, inverse: null },
-          ramps: { brand: {}, accent: null, neutral: null },
-          fonts: { mono: null, eyebrow: null, button: null, nav: null },
-          type: { ratio: null, base: null, bodyLeading: null },
-          heading: { weight: null, tracking: null, sizes: null },
-          eyebrow: null,
-          button: { weight: null, tracking: null },
-          shape: null,
-          space: null,
-          contrast: null,
-        },
-      },
-    ]) {
-      const theme = resolveTheme(input);
-      assert.equal(themeCss(theme), pinned[name]!.css, name);
-      assert.deepEqual(themeAttributes(theme), pinned[name]!.attributes, name);
-    }
+    const theme = resolveTheme(emptyInput(name));
+    assert.equal(themeCss(theme), pinned[name]!.css, name);
+    assert.deepEqual(themeAttributes(theme), pinned[name]!.attributes, name);
     assert.equal(themeCss(presetTheme(name)), pinned[name]!.css, name);
   }
 });
 
-test("advanced sets exact values over the preset and the dials", () => {
-  const theme = resolveTheme({
-    ...emptyInput("clean"),
-    base: { radius: "soft", density: null, card: { style: null } },
-    advanced: {
-      surfaces: { default: { link: { light: "#0b5cff", dark: null } } },
-      ramps: { brand: { "600": "#1d4ed8" } },
-      fonts: { mono: { type: "bundled", font: "archivo" } },
-      type: { ratio: 1.5 },
-      heading: { weight: 650, sizes: { display: { size: 5, leading: 1 } } },
-      eyebrow: { tracking: 0.2 },
-      shape: { radiusLarge: 2 },
-      space: { sectionMax: 10 },
-    },
-  });
+test("presets.custom.json is every preset written out as a custom theme", () => {
+  // What an agent copies to start a custom theme from a preset's look.
+  // After a change to a preset: `UPDATE_PINNED=1 pnpm test` rewrites it.
+  const file = new URL("./presets.custom.json", import.meta.url);
+  const next = Object.fromEntries(
+    PRESET_NAMES.map((name) => [name, customFromPreset(name)]),
+  );
+  if (process.env["UPDATE_PINNED"]) {
+    writeFileSync(file, JSON.stringify(next, null, 2) + "\n");
+  }
+  assert.deepEqual(JSON.parse(readFileSync(file, "utf8")), next);
+});
+
+test("a preset written out as a custom theme looks the same", () => {
+  for (const name of PRESET_NAMES) {
+    const preset = presetTheme(name);
+    const custom = resolveTheme(customFromPreset(name));
+    for (const surface of SURFACE_NAMES) {
+      for (const token of SURFACE_TOKENS) {
+        for (const mode of ["light", "dark"] as const) {
+          assert.equal(
+            tokenColor(custom, surface, token, mode),
+            tokenColor(preset, surface, token, mode),
+            `${name} ${mode} ${surface} ${token}`,
+          );
+        }
+      }
+    }
+    const a = themeVariables(preset);
+    const b = themeVariables(custom);
+    // Numbers as the browser reads them: "0", "0em" and "0rem" are one value.
+    const value = (v: string | undefined) =>
+      v?.replace(/(^|[^\d.])0(?:em|rem)\b/g, "$10").replace("999px", "100rem");
+    for (const step of ["minus-1", "0", "1", "2", "3", "4", "5", "6"]) {
+      assert.equal(
+        b[`--step-${step}`],
+        a[`--step-${step}`],
+        `${name} step ${step}`,
+      );
+    }
+    // Written out to four decimals, so a size can differ in the last one.
+    const near = (x: string | undefined, y: string | undefined) => {
+      const numbers = (v = "") => (v.match(/-?\d*\.?\d+/g) ?? []).map(Number);
+      const shape = (v = "") => v.replace(/-?\d*\.?\d+/g, "#");
+      return (
+        shape(x) === shape(y) &&
+        numbers(x).every((n, i) => Math.abs(n - numbers(y)[i]!) < 0.001)
+      );
+    };
+    for (const [size, step] of Object.entries(HEADING_STEP)) {
+      const got = b[`--heading-${size}-size`];
+      const want = a[`--step-${step}`];
+      assert.ok(near(got, want), `${name} ${size}: ${got} is not ${want}`);
+    }
+    for (const v of [
+      "--theme-font-heading",
+      "--theme-font-body",
+      "--heading-weight",
+      "--heading-case",
+      "--heading-tracking",
+      "--eyebrow-case",
+      "--eyebrow-tracking",
+      "--button-radius",
+      "--button-case",
+      "--button-tracking",
+      "--radius",
+      "--radius-lg",
+      "--space-section",
+      "--space-gap",
+    ]) {
+      assert.equal(value(b[v]), value(a[v]), `${name} ${v}`);
+    }
+    assert.deepEqual(themeAttributes(custom), themeAttributes(preset), name);
+    assert.deepEqual(contrastFailures(custom), [], name);
+  }
+});
+
+test("a custom theme sets exactly what it says", () => {
+  const input = customFromPreset("clean");
+  input.surfaces.default.link = { light: "#0b5cff", dark: "#9ec1ff" };
+  input.typography.mono = { type: "bundled", font: "archivo" };
+  input.typography.ratio = 1.5;
+  input.typography.headingWeight = 650;
+  input.typography.headingSizes.display = { size: 5, leading: 1 };
+  input.typography.eyebrowTracking = 0.2;
+  input.base.radiusLarge = 2;
+  input.base.sectionMax = 10;
+  input.appearance.mode = "dark";
+  const theme = resolveTheme(input);
   const vars = themeVariables(theme);
-  assert.equal(vars["--brand-600"], "#1d4ed8");
+  assert.equal(theme.mode, "dark");
   assert.equal(vars["--heading-weight"], "650");
   assert.equal(vars["--heading-display-leading"], "1");
   assert.equal(
@@ -223,80 +274,60 @@ test("advanced sets exact values over the preset and the dials", () => {
   );
   assert.equal(vars["--step-1"], "1.5rem");
   assert.equal(vars["--eyebrow-tracking"], "0.2em");
-  assert.equal(
-    vars["--radius"],
-    "1rem",
-    "the dial still sets what is not overridden",
-  );
   assert.equal(vars["--radius-lg"], "2rem");
   assert.match(vars["--space-section"]!, /, 10rem\)$/);
   assert.match(vars["--theme-font-mono"]!, /^"Archivo Variable"/);
   const css = themeCss(theme);
-  assert.ok(css.includes("--link:light-dark(#0b5cff,var(--brand-300))"));
-  // Muted takes default's link, as it takes default's link from the table.
+  assert.ok(css.includes("--link:light-dark(#0b5cff,#9ec1ff)"));
   assert.ok(
-    css.includes('[data-surface="muted"]{') &&
-      css
-        .split('[data-surface="muted"]')[1]!
-        .includes("--link:light-dark(#0b5cff,"),
-  );
-  assert.ok(
-    !css
-      .split('[data-surface="inverse"]')[1]!
-      .split("\n")[0]!
-      .includes("#0b5cff"),
+    !css.includes("--theme-font-nav"),
+    "an empty role keeps the body font",
   );
 });
 
-test("an invalid draft of advanced changes nothing", () => {
-  const theme = resolveTheme({
-    ...emptyInput("bold"),
-    advanced: {
-      surfaces: {
-        default: {
-          link: { light: "red;}</style>", dark: null },
-          nope: { light: "#000000" },
-        },
-      },
-      ramps: { brand: { "650": "#000000", "600": "blue" } },
-      fonts: { nav: { type: "bundled", font: "comic-sans" as never } },
-      type: { ratio: 9, base: Number.NaN },
-      heading: { weight: 1200 },
-    },
-  });
-  assert.equal(themeCss(theme), themeCss(presetTheme("bold")));
-});
-
-test("an override that breaks contrast is named; allow-low keeps it", () => {
-  const input: ThemeInput = {
-    ...emptyInput("clean"),
-    advanced: {
-      surfaces: { brand: { "on-action": { light: "#ffffff", dark: null } } },
-    },
+test("an invalid draft of a custom theme falls back, value by value", () => {
+  const input = customFromPreset("bold");
+  const draft = JSON.parse(JSON.stringify(input)) as CustomInput;
+  (draft.surfaces.default.link as { light: unknown }).light = "red;}</style>";
+  (draft.typography as { ratio: unknown }).ratio = 9;
+  (draft.typography as { headingWeight: unknown }).headingWeight = Number.NaN;
+  (draft.typography as { nav: unknown }).nav = {
+    type: "bundled",
+    font: "comic-sans",
   };
-  const failing = overrideContrastFailures(resolveTheme(input));
+  delete (draft as { base?: unknown }).base;
+  const css = themeCss(resolveTheme(draft));
+  assert.equal(css.includes("<"), false);
+  const clean = themeVariables(resolveTheme(customFromPreset("clean")));
+  const vars = themeVariables(resolveTheme(draft));
+  assert.equal(vars["--step-1"], clean["--step-1"]);
+  assert.equal(vars["--heading-weight"], clean["--heading-weight"]);
+  assert.equal(vars["--radius"], clean["--radius"]);
+  assert.equal(vars["--theme-font-nav"], undefined);
+  const cleanLink = customFromPreset("clean").surfaces.default.link.light;
+  assert.ok(
+    css.includes(
+      `--link:light-dark(${cleanLink},${input.surfaces.default.link.dark})`,
+    ),
+  );
+});
+
+test("a custom theme's hard-to-read pairs are named; allow-low keeps them", () => {
+  const input = customFromPreset("clean");
+  input.surfaces.brand["on-action"] = {
+    light: input.surfaces.brand.action.light,
+    dark: input.surfaces.brand["on-action"].dark,
+  };
+  const failing = contrastFailures(resolveTheme(input));
   assert.deepEqual(
     failing.map((f) => `${f.mode} ${f.surface} ${f.text} ${f.background}`),
     ["light brand on-action action"],
   );
-  const message = advancedProblems(input);
+  const message = customProblems(input);
   assert.ok(
     message && message.includes("light, brand surface: on-action on action"),
   );
-  assert.equal(
-    advancedProblems({
-      ...input,
-      advanced: { ...input.advanced, contrast: "allow-low" },
-    }),
-    false,
-  );
-  assert.equal(advancedProblems(emptyInput()), false);
-  // A pinned shade is checked everywhere it is used.
-  const pinned = overrideContrastFailures(
-    resolveTheme({
-      ...emptyInput("clean"),
-      advanced: { ramps: { neutral: { "600": "#dddddd" } } },
-    }),
-  );
-  assert.ok(pinned.some((f) => f.mode === "light" && f.text === "fg-muted"));
+  assert.equal(customProblems({ ...input, contrast: "allow-low" }), false);
+  assert.equal(customProblems(emptyInput()), false);
+  assert.equal(customProblems(customFromPreset("editorial")), false);
 });

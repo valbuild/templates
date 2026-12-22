@@ -314,48 +314,46 @@ test("the catalog's presets are readable, and Full's theme has nothing unread", 
   assert.ok(presetsOf(full).length >= 4);
 });
 
-test("a record is read as its item, with any key", () => {
+test("a theme that is a union of branches, with shared fields spread in", () => {
   const text = `import { s, c } from "../../val.config";
-const pair = s.object({ light: s.color({ format: "hex" }).nullable() });
-export const themeSchema = s.object({
-  preset: s.enum("clean"),
-  advanced: s
-    .object({
-      tokens: s
-        .record(pair)
-        .nullable()
-        .validate((v) => (v ? false : "x, y")),
-      steps: s.record(s.string(), s.color({ format: "hex" })).nullable(),
-    })
-    .nullable(),
+const look = {
+  colors: s.object({ brand: s.color({ format: "hex" }).nullable() }),
+};
+const custom = s.object({
+  preset: s.literal("custom"),
+  surfaces: s.object({ bg: s.color({ format: "hex" }) }),
 });
+export const themeSchema = s
+  .discriminatedUnion(
+    "preset",
+    s.object({ preset: s.literal("clean"), ...look }).describe("Quiet."),
+    s.object({ preset: s.literal("bold"), ...look }),
+    custom.describe("Every value."),
+  )
+  .validate(() => false);
 export default c.define("/src/theme/theme.val.ts", themeSchema, {
   preset: "clean",
-  advanced: null,
+  colors: { brand: null },
 });
 `;
-  const { options } = themeOptions(text);
-  const advanced = options.fields.advanced;
-  assert.equal(advanced.nullable, true);
-  assert.equal(advanced.fields.tokens.kind, "record");
-  assert.equal(advanced.fields.tokens.nullable, true);
-  assert.equal(advanced.fields.tokens.items.fields.light.kind, "color");
-  assert.equal(advanced.fields.steps.items.kind, "color");
+  const { options, source } = themeOptions(text);
+  assert.equal(options.kind, "union");
+  assert.equal(options.key, "preset");
+  assert.deepEqual(Object.keys(options.variants), ["clean", "bold", "custom"]);
+  assert.equal(options.variants.bold.fields.colors.fields.brand.kind, "color");
+  assert.equal(options.variants.custom.fields.surfaces.fields.bg.kind, "color");
+  assert.equal(source.preset, "clean");
+  // A recipe merges into the module, so it may be partial.
+  assert.deepEqual(themeProblems({ preset: "bold" }, options), []);
   assert.deepEqual(
-    themeProblems(
-      { advanced: { tokens: { link: { light: "#0b5cff" } }, steps: null } },
-      options,
-    ),
+    themeProblems({ colors: { brand: "#7c3aed" } }, options),
     [],
   );
+  assert.deepEqual(themeProblems({ preset: "soft" }, options), [
+    "theme.preset is one of clean, bold, custom",
+  ]);
   assert.deepEqual(
-    themeProblems(
-      { advanced: { tokens: { link: { light: "blue" } }, steps: ["#000000"] } },
-      options,
-    ),
-    [
-      "theme.advanced.tokens.link.light is a colour written #rrggbb",
-      "theme.advanced.steps is an object of keys and values",
-    ],
+    themeProblems({ preset: "bold", surfaces: { bg: "#000000" } }, options),
+    ["theme has no field surfaces"],
   );
 });

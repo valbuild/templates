@@ -5,7 +5,8 @@ export type HeadingSize = "display" | "xl" | "lg" | "md" | "sm" | "xs";
 
 /*
  * A step of the type scale and a line height each, unless the theme's
- * `advanced.heading.sizes` sets an exact one (`--heading-<size>-size`).
+ * custom theme sets an exact one (`typography.headingSizes`, written out as
+ * `--heading-<size>-size`).
  */
 const SIZE: Record<HeadingSize, string> = {
   display:

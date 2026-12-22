@@ -37,7 +37,7 @@
   --font-heading: var(--theme-font-heading);
   --font-body: var(--theme-font-body);
   /*
-   * Roles that `advanced.fonts` can give a font of their own. Unset, they are
+   * Roles a custom theme can give a font of their own. Unset, they are
    * what they always were: the body font, and Tailwind's monospace stack.
    */
   --font-eyebrow: var(--theme-font-eyebrow, var(--theme-font-body));

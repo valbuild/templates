@@ -37,19 +37,19 @@ import type {
  * inside a brand section.
  */
 
-const SCALE_RATIO: Record<Scale, number> = {
+export const SCALE_RATIO: Record<Scale, number> = {
   compact: 1.2,
   default: 1.25,
   dramatic: 1.333,
 };
 
-const HEADING_WEIGHT: Record<HeadingWeight, number> = {
+export const HEADING_WEIGHT: Record<HeadingWeight, number> = {
   regular: 400,
   semibold: 600,
   black: 900,
 };
 
-const RADIUS: Record<Radius, { base: number; large: number }> = {
+export const RADIUS: Record<Radius, { base: number; large: number }> = {
   square: { base: 0, large: 0 },
   tight: { base: 0.25, large: 0.375 },
   default: { base: 0.5, large: 0.75 },
@@ -57,7 +57,7 @@ const RADIUS: Record<Radius, { base: number; large: number }> = {
 };
 
 /** Vertical padding of a section, on a phone and on a wide screen. */
-const DENSITY: Record<
+export const DENSITY: Record<
   Density,
   { section: [number, number]; gap: [number, number] }
 > = {
@@ -65,6 +65,31 @@ const DENSITY: Record<
   default: { section: [3.5, 6], gap: [1.25, 2] },
   airy: { section: [4.5, 8], gap: [1.5, 2.75] },
 };
+
+/** Letter spacing of headings, in em: tighter for heavy type, wider in capitals. */
+export function headingTracking(t: Theme["typography"]): number {
+  return t.headingCase === "uppercase"
+    ? 0.01
+    : t.headingWeight === "black"
+      ? -0.03
+      : -0.015;
+}
+
+/** Letter spacing of eyebrows and buttons, in em: wide in capitals. */
+export const EYEBROW_TRACKING = { uppercase: 0.12, normal: 0 } as const;
+export const BUTTON_TRACKING = { uppercase: 0.04, normal: 0 } as const;
+
+/** A button's corner radius in rem, from its shape and the theme's radius. */
+export function buttonRadius(
+  shape: Theme["atoms"]["button"]["shape"],
+  radius: Radius,
+): number {
+  return shape === "pill"
+    ? 100
+    : shape === "square"
+      ? 0
+      : Math.max(RADIUS[radius].base, 0.375);
+}
 
 const rem = (n: number) => `${Number(n.toFixed(4))}rem`;
 
@@ -98,6 +123,9 @@ function typeScale(ratio: number, base = 1): Record<string, string> {
   return steps;
 }
 
+/** An exact heading size above this, in rem, is smaller on a phone. */
+export const HEADING_SHRINKS_ABOVE = 1.4;
+
 /** A large size on a phone: 40% less of what it has over body size. */
 function shrunk(max: number): number {
   return max > 1 ? 1 + (max - 1) * 0.6 : max;
@@ -126,14 +154,10 @@ function fontFaces(choice: FontChoice, family: string): string[] {
   );
 }
 
-function rampVars(
-  name: string,
-  ramp: Ramp,
-  pins: Partial<Ramp> = {},
-): Record<string, string> {
+function rampVars(name: string, ramp: Ramp): Record<string, string> {
   const vars: Record<string, string> = {};
   for (const step of RAMP_STEPS) {
-    vars[`--${name}-${step}`] = pins[step] ?? ramp[step];
+    vars[`--${name}-${step}`] = ramp[step];
   }
   return vars;
 }
@@ -151,9 +175,9 @@ const FAMILY: Record<FontRole | "heading" | "body", string> = {
 const em = (n: number) => `${Number(n.toFixed(4))}em`;
 
 /**
- * The variables `advanced` sets on top of the preset and the dials. Only what
+ * The variables a custom theme sets over the Clean preset. Only what
  * is overridden is written: anything else keeps its value, and a variable
- * that is new with `advanced` (`--theme-font-mono`, `--heading-lg-size`…)
+ * that only a custom theme sets (`--theme-font-mono`, `--heading-lg-size`…)
  * falls back in `theme.css` or in the component to what it was before.
  */
 function overrideVariables(theme: Theme): Record<string, string> {
@@ -180,7 +204,12 @@ function overrideVariables(theme: Theme): Record<string, string> {
   );
   for (const [size, value] of Object.entries(o.heading.sizes)) {
     if (value.size !== null) {
-      vars[`--heading-${size}-size`] = fluid(shrunk(value.size), value.size);
+      // As a preset's: from step 2 up (1.44rem at the least), a heading is
+      // smaller on a phone; up to step 1 (1.333rem at the most), it is not.
+      vars[`--heading-${size}-size`] = fluid(
+        value.size > HEADING_SHRINKS_ABOVE ? shrunk(value.size) : value.size,
+        value.size,
+      );
     }
     set(`--heading-${size}-leading`, value.leading?.toString() ?? null);
   }
@@ -232,7 +261,6 @@ function overrideVariables(theme: Theme): Record<string, string> {
 export function themeVariables(theme: Theme): Record<string, string> {
   const neutral = neutralRamp(theme.colors.neutral);
   const { brand, accent } = theme.colors;
-  const pins = theme.overrides.ramps;
   const radius = RADIUS[theme.base.radius];
   const density = DENSITY[theme.base.density];
   const { typography, atoms } = theme;
@@ -242,11 +270,11 @@ export function themeVariables(theme: Theme): Record<string, string> {
     "--brand": brand,
     "--on-brand": onBrand,
     "--brand-shade": awayFrom(onBrand),
-    ...rampVars("brand", colorRamp(brand), pins.brand),
+    ...rampVars("brand", colorRamp(brand)),
     "--accent": accent,
     "--on-accent": onColor(accent, neutral[950]),
-    ...rampVars("accent", colorRamp(accent), pins.accent),
-    ...rampVars("n", neutral, pins.neutral),
+    ...rampVars("accent", colorRamp(accent)),
+    ...rampVars("n", neutral),
 
     "--theme-font-heading": fontStack(typography.heading, FAMILY.heading),
     "--theme-font-body": fontStack(typography.body, FAMILY.body),

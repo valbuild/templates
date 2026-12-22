@@ -139,7 +139,7 @@ For many pages of one kind, copy `src/routes/_site.products.$sku.tsx` and its `.
 
 ### Restyle, and anything inside a component
 
-Mostly content: `src/theme/theme.val.ts` (`colors.brand`, `base.density`…, and exact values in `advanced`). For code, first read the `AGENTS.md` beside each layer: `src/theme` (tokens, colours, fonts), `src/components/atoms` (buttons, links), `base` (spacing, widths, cards), `typography`, `sections`. The Studio's assistant gets the one for the folder it works in.
+Mostly content: `src/theme/theme.val.ts` (`colors.brand`, `base.density`…; every value exact: `custom`). For code, first read the `AGENTS.md` beside each layer: `src/theme` (tokens, colours, fonts), `src/components/atoms` (buttons, links), `base` (spacing, widths, cards), `typography`, `sections`. The Studio's assistant gets the one for the folder it works in.
 
 ### Add an image, video or file field
 
