@@ -8,16 +8,19 @@ import { GAP, type Space } from "./Stack";
 export function Cluster({
   gap = "sm",
   justify = "start",
+  as: Tag = "div",
   className,
   children,
 }: {
   gap?: Space;
   justify?: "start" | "center" | "end" | "between";
+  /** The element it is: a list's `ul` or `ol` when its children are `li`. */
+  as?: "div" | "ul" | "ol";
   className?: string;
   children: React.ReactNode;
 }) {
   return (
-    <div
+    <Tag
       className={cn(
         "flex flex-wrap items-center",
         GAP[gap],
@@ -31,6 +34,6 @@ export function Cluster({
       )}
     >
       {children}
-    </div>
+    </Tag>
   );
 }
