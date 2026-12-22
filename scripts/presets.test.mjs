@@ -337,23 +337,57 @@ export default c.define("/src/theme/theme.val.ts", themeSchema, {
 });
 `;
   const { options, source } = themeOptions(text);
-  assert.equal(options.kind, "union");
-  assert.equal(options.key, "preset");
-  assert.deepEqual(Object.keys(options.variants), ["clean", "bold", "custom"]);
-  assert.equal(options.variants.bold.fields.colors.fields.brand.kind, "color");
-  assert.equal(options.variants.custom.fields.surfaces.fields.bg.kind, "color");
+  // What a recipe can write: the preset branches as the one object they
+  // share, as valbuild/home reads it. `custom` is not a recipe's to write.
+  assert.deepEqual(options, {
+    kind: "object",
+    fields: {
+      preset: { kind: "enum", values: ["clean", "bold"], nullable: false },
+      colors: {
+        kind: "object",
+        fields: { brand: { kind: "color", nullable: true } },
+        nullable: false,
+      },
+    },
+    nullable: false,
+  });
   assert.equal(source.preset, "clean");
-  // A recipe merges into the module, so it may be partial.
   assert.deepEqual(themeProblems({ preset: "bold" }, options), []);
   assert.deepEqual(
     themeProblems({ colors: { brand: "#7c3aed" } }, options),
     [],
   );
-  assert.deepEqual(themeProblems({ preset: "soft" }, options), [
-    "theme.preset is one of clean, bold, custom",
+  assert.deepEqual(themeProblems({ preset: "custom" }, options), [
+    'theme.preset is "custom"; it is one of clean, bold',
   ]);
+});
+
+test("Full's theme reads as it did before it was a union", () => {
+  // valbuild/home records these options and checks every look against
+  // them (`themeProblems`, `ThemePatch`): the union must not change them.
+  const text = fs.readFileSync(
+    path.join(ROOT, "tanstack/full/src/theme/theme.val.ts"),
+    "utf8",
+  );
+  const { options } = themeOptions(text);
+  assert.equal(options.kind, "object");
+  assert.deepEqual(Object.keys(options.fields), [
+    "preset",
+    "appearance",
+    "colors",
+    "typography",
+    "atoms",
+    "base",
+  ]);
+  assert.deepEqual(options.fields.preset.values, [
+    "clean",
+    "editorial",
+    "bold",
+    "soft",
+  ]);
+  assert.equal(options.fields.typography.fields.heading.kind, "union");
   assert.deepEqual(
-    themeProblems({ preset: "bold", surfaces: { bg: "#000000" } }, options),
-    ["theme has no field surfaces"],
+    Object.keys(options.fields.typography.fields.heading.variants),
+    ["bundled", "custom"],
   );
 });

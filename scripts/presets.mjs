@@ -131,16 +131,49 @@ export function themeOptions(text) {
     if (resolved === null) return null;
     schemaText = resolved;
   }
-  const options = schemaOf(text, schemaText);
+  const options = recipeOptions(schemaOf(text, schemaText));
   const parsed = parseLiteral(text, define.open);
-  if (
-    (options.kind !== "object" && options.kind !== "union") ||
-    parsed === null ||
-    !isObject(parsed.value)
-  ) {
+  if (options.kind !== "object" || parsed === null || !isObject(parsed.value)) {
     return null;
   }
   return { modulePath: define.modulePath, options, source: parsed.value };
+}
+
+/**
+ * The options a recipe can write, for a theme whose schema is a union of
+ * branches (`s.discriminatedUnion("preset", ...)` in the Full template): the
+ * branches that hold the same fields fold into the one object they share,
+ * its key an enum of their names, which is what a recipe, valbuild/home's
+ * `ThemePatch` and its `themeProblems` read. A branch with fields of its own
+ * (`custom`, every value written out) is left out: a recipe merges a few
+ * values into the module, and never writes a whole theme.
+ */
+function recipeOptions(options) {
+  if (options.kind !== "union" || !options.key) return options;
+  const fieldsOf = (variant) => {
+    const { [options.key]: _tag, ...rest } = variant.fields ?? {};
+    return rest;
+  };
+  const groups = new Map();
+  for (const [name, variant] of Object.entries(options.variants)) {
+    if (variant.kind !== "object") continue;
+    const shape = JSON.stringify(fieldsOf(variant));
+    groups.set(shape, [...(groups.get(shape) ?? []), [name, variant]]);
+  }
+  const shared = [...groups.values()].sort((a, b) => b.length - a.length)[0];
+  if (!shared || shared.length < 2) return options;
+  return {
+    kind: "object",
+    fields: {
+      [options.key]: {
+        kind: "enum",
+        values: shared.map(([name]) => name),
+        nullable: options.nullable,
+      },
+      ...fieldsOf(shared[0][1]),
+    },
+    nullable: options.nullable,
+  };
 }
 
 /**
@@ -148,23 +181,6 @@ export function themeOptions(text) {
  * `options`, as sentences. Empty when it is fine.
  */
 export function themeProblems(theme, options, where = "theme") {
-  if (options.kind === "union" && isObject(theme)) {
-    // A theme whose schema is a union of branches (`preset` in the Full
-    // template's): a recipe's values merge into the module's, so they are
-    // checked, partly, against the branch they name, or, naming none,
-    // against the first branch they fit.
-    const named = options.variants[theme[options.key]];
-    if (theme[options.key] !== undefined && !named) {
-      return [
-        `${where}.${options.key} is one of ${Object.keys(options.variants).join(", ")}`,
-      ];
-    }
-    const candidates = named ? [named] : Object.values(options.variants);
-    const tried = candidates.map((variant) =>
-      valueProblems(theme, variant, where, false),
-    );
-    return tried.find((problems) => problems.length === 0) ?? tried[0] ?? [];
-  }
   return valueProblems(theme, options, where, false);
 }
 
