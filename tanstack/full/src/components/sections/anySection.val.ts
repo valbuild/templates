@@ -5,6 +5,14 @@ import { imageTextSection } from "./imageTextSection.val";
 import { mediaCarouselSection } from "./mediaCarouselSection.val";
 import { accordionSection } from "./accordionSection.val";
 import { titleTextSection } from "./titleTextSection.val";
+import { logoStripSection } from "./logoStripSection.val";
+import { statsSection } from "./statsSection.val";
+import { stepsSection } from "./stepsSection.val";
+import { testimonialsSection } from "./testimonialsSection.val";
+import { teamSection } from "./teamSection.val";
+import { pricingSection } from "./pricingSection.val";
+import { contactSection } from "./contactSection.val";
+import { callToActionSection } from "./callToActionSection.val";
 import { proseToString } from "../typography/prose.val";
 import type { ImageSource, SelectorOfSchema } from "@valbuild/core";
 
@@ -15,11 +23,19 @@ import type { ImageSource, SelectorOfSchema } from "@valbuild/core";
 export const anySection = s.discriminatedUnion(
   "type",
   heroSection,
+  logoStripSection,
   titleTextSection,
   imageTextSection,
+  statsSection,
   cardGridSection,
+  stepsSection,
+  testimonialsSection,
   mediaCarouselSection,
+  teamSection,
+  pricingSection,
   accordionSection,
+  contactSection,
+  callToActionSection,
 );
 export type AnySectionSchema = t.inferSchema<typeof anySection>;
 
@@ -74,6 +90,57 @@ export const sectionListPreview = ({
     return {
       title: val.title,
       subtitle: `${val.items.length} items`,
+      image: null,
+    };
+  } else if (val.type === "logo-strip") {
+    return {
+      title: val.title ?? "Logo strip",
+      subtitle: val.logos.map((logo) => logo.name).join(", "),
+      image: val.logos[0]?.logo ?? null,
+    };
+  } else if (val.type === "stats") {
+    return {
+      title: val.title ?? "Stats",
+      subtitle: val.stats.map((stat) => stat.value).join(" · "),
+      image: null,
+    };
+  } else if (val.type === "steps") {
+    return {
+      title: val.title,
+      subtitle: `${val.steps.length} steps`,
+      image: null,
+    };
+  } else if (val.type === "testimonials") {
+    return {
+      title: val.title,
+      subtitle:
+        val.testimonials.length === 1
+          ? (val.testimonials[0]?.quote ?? null)
+          : `${val.testimonials.length} testimonials`,
+      image: val.testimonials.find((item) => item.photo)?.photo ?? null,
+    };
+  } else if (val.type === "team") {
+    return {
+      title: val.title,
+      subtitle: `${val.people.length} people`,
+      image: val.people.find((person) => person.photo)?.photo ?? null,
+    };
+  } else if (val.type === "pricing") {
+    return {
+      title: val.title,
+      subtitle: val.plans.map((plan) => plan.name).join(" · "),
+      image: null,
+    };
+  } else if (val.type === "contact") {
+    return {
+      title: val.title,
+      subtitle: val.email ?? val.phone ?? val.address?.split("\n")[0] ?? null,
+      image: val.image,
+    };
+  } else if (val.type === "call-to-action") {
+    return {
+      title: val.title,
+      subtitle: val.text,
       image: null,
     };
   } else {

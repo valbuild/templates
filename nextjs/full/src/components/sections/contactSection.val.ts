@@ -1,6 +1,6 @@
 import { s, type t } from "../../../val.config";
 import imagesVal from "../../media/images.val";
-import { externalHrefSchema } from "../atoms/link.val";
+import { optionalHrefSchema } from "./optionalHref.val";
 import { surfaceSchema } from "../base/surface.val";
 import { countBetween } from "./count.val";
 import { sectionHeaderFields } from "./sectionHeader.val";
@@ -19,11 +19,9 @@ export const contactSection = s
       .maxLength(200)
       .nullable()
       .describe("As it should read on an envelope, one line per line."),
-    mapLink: externalHrefSchema
-      .nullable()
-      .describe(
-        "The address on a map, shown as “Open in maps”. Empty: no link.",
-      ),
+    mapLink: optionalHrefSchema.describe(
+      "The address on a map, shown as “Open in maps”. Empty: no link.",
+    ),
     email: s
       .string()
       .maxLength(120)

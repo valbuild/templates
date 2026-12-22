@@ -28,11 +28,14 @@ export function Avatar({
   name,
   photo,
   size = "md",
+  priority = false,
   className,
 }: {
   name: string;
   photo: Image | null;
   size?: AvatarSize;
+  /** In view when the page opens: load it first rather than lazily. */
+  priority?: boolean;
   className?: string;
 }) {
   const classes = cn("shrink-0 rounded-full", SIZE[size], className);
@@ -40,6 +43,7 @@ export function Avatar({
     <ValImage
       src={photo}
       alt=""
+      loading={priority ? "eager" : "lazy"}
       className={cn(classes, "bg-subtle object-cover")}
     />
   ) : (

@@ -42,12 +42,7 @@ Val Studio's own, leave alone: `src/routes/__root.tsx`, `src/routes/api/val.$.ts
 
 **Section types** — `anySection` in `src/components/sections/anySection.val.ts`, rendered by `src/components/sections/AnySection.tsx`. Each `type`, its schema → its component, in `src/components/sections/`:
 
-- `hero` — `heroSection.val.ts` → `HeroSection.tsx`
-- `title-text` — `titleTextSection.val.ts` → `TitleTextSection.tsx`
-- `image-text` — `imageTextSection.val.ts` → `ImageTextSection.tsx`
-- `card-grid` — `cardGridSection.val.ts` → `CardGridSection.tsx`
-- `media-carousel` — `mediaCarouselSection.val.ts` → `MediaCarouselSection.tsx`
-- `accordion` — `accordionSection.val.ts` → `AccordionSection.tsx`
+- `hero`, `logo-strip`, `title-text`, `image-text`, `stats`, `card-grid`, `steps`, `testimonials`, `media-carousel`, `team`, `pricing`, `accordion`, `contact`, `call-to-action`: each `<kind>` is `<name>Section.val.ts` → `<Name>Section.tsx`
 
 **Section types** — `homeSection` in `src/components/home/homeSection.val.ts`, rendered by `src/components/home/HomeSection.tsx`. Each `type`, its schema → its component, in `src/components/home/`:
 
@@ -57,7 +52,7 @@ Val Studio's own, leave alone: `src/routes/__root.tsx`, `src/routes/api/val.$.ts
 
 <!-- val:blog:end -->
 
-- and, listed above: `hero`, `title-text`, `image-text`, `card-grid`, `media-carousel`, `accordion`
+- and every type of `anySection`, above
 
 **Styles**:
 

@@ -15,9 +15,11 @@ type Testimonial = TestimonialsSectionSchema["testimonials"][number];
 function Quote({
   testimonial,
   large = false,
+  priority = false,
 }: {
   testimonial: Testimonial;
   large?: boolean;
+  priority?: boolean;
 }) {
   const { quote, name, role, company, photo } = testimonial;
   const about = [role, company].filter(Boolean).join(", ");
@@ -41,7 +43,12 @@ function Quote({
       <figcaption
         className={cn("flex items-center gap-3", large && "flex-col")}
       >
-        <Avatar name={name} photo={photo} size={large ? "md" : "sm"} />
+        <Avatar
+          name={name}
+          photo={photo}
+          size={large ? "md" : "sm"}
+          priority={priority}
+        />
         <div>
           <Text size="sm" className="font-semibold">
             {name}
@@ -64,7 +71,14 @@ export function TestimonialsSection({
   layout,
   testimonials,
   surface,
-}: TestimonialsSectionSchema) {
+  priority,
+}: TestimonialsSectionSchema & {
+  /**
+   * In view when the page opens -- the page's first section -- so its images
+   * load first instead of lazily. See `Media`.
+   */
+  priority?: boolean;
+}) {
   const [first] = testimonials;
   return (
     <Section surface={surface}>
@@ -76,13 +90,17 @@ export function TestimonialsSection({
           align={testimonials.length === 1 ? "center" : "start"}
         />
         {testimonials.length === 1 && first ? (
-          <Quote testimonial={first} large />
+          <Quote testimonial={first} large priority={priority} />
         ) : layout === "carousel" ? (
           <Carousel label={title}>
             {testimonials.map((testimonial, index) => (
               <Card key={index} className="h-full">
                 <CardBody>
-                  <Quote testimonial={testimonial} />
+                  <Quote
+                    testimonial={testimonial}
+                    // Only the first slides are in view; the rest are scrolled to.
+                    priority={priority && index < 2}
+                  />
                 </CardBody>
               </Card>
             ))}
@@ -96,7 +114,7 @@ export function TestimonialsSection({
             {testimonials.map((testimonial, index) => (
               <Card key={index}>
                 <CardBody>
-                  <Quote testimonial={testimonial} />
+                  <Quote testimonial={testimonial} priority={priority} />
                 </CardBody>
               </Card>
             ))}

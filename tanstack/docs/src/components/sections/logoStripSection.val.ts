@@ -1,6 +1,6 @@
 import { s, type t } from "../../../val.config";
 import { iconSchema } from "../atoms/icon.val";
-import { externalHrefSchema } from "../atoms/link.val";
+import { optionalHrefSchema } from "./optionalHref.val";
 import { surfaceSchema } from "../base/surface.val";
 import { countBetween } from "./count.val";
 import { optionalTitleHeaderFields } from "./sectionHeader.val";
@@ -24,9 +24,9 @@ export const logoStripSection = s.object({
               "The company or product. Read aloud in place of the logo.",
             ),
           logo: iconSchema,
-          href: externalHrefSchema
-            .nullable()
-            .describe("Where the logo leads. Empty: no link."),
+          href: optionalHrefSchema.describe(
+            "Where the logo leads. Empty: no link.",
+          ),
         })
         .preview(({ val }) => ({ title: val.name, image: val.logo })),
     )

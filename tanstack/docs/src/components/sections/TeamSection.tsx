@@ -17,7 +17,14 @@ export function TeamSection({
   columns,
   people,
   surface,
-}: TeamSectionSchema) {
+  priority,
+}: TeamSectionSchema & {
+  /**
+   * In view when the page opens -- the page's first section -- so its images
+   * load first instead of lazily. See `Media`.
+   */
+  priority?: boolean;
+}) {
   return (
     <Section surface={surface}>
       <Stack gap="lg">
@@ -26,7 +33,12 @@ export function TeamSection({
           <Grid columns={columns === "4" ? 4 : 3} gap="lg">
             {people.map((person, index) => (
               <li key={index} className="flex flex-col gap-4">
-                <Avatar name={person.name} photo={person.photo} size="lg" />
+                <Avatar
+                  name={person.name}
+                  photo={person.photo}
+                  size="lg"
+                  priority={priority}
+                />
                 <div className="flex flex-col gap-1">
                   <Heading level={3} size="xs">
                     {person.name}

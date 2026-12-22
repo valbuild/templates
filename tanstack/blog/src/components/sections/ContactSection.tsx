@@ -36,7 +36,14 @@ export function ContactSection({
   hours,
   image,
   surface,
-}: ContactSectionSchema) {
+  priority,
+}: ContactSectionSchema & {
+  /**
+   * In view when the page opens -- the page's first section -- so its images
+   * load first instead of lazily. See `Media`.
+   */
+  priority?: boolean;
+}) {
   const details = (
     <div
       className={cn(
@@ -93,7 +100,11 @@ export function ContactSection({
         {image ? (
           <div className="grid items-start gap-gap lg:grid-cols-2">
             {details}
-            <Media media={{ type: "image", image }} aspect="landscape" />
+            <Media
+              media={{ type: "image", image }}
+              aspect="landscape"
+              priority={priority}
+            />
           </div>
         ) : (
           details
