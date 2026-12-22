@@ -63,8 +63,8 @@ function DocsIndex() {
         )}
       </Stack>
       <Stack gap="lg">
-        {order.groups.map((group) => (
-          <section key={group.label}>
+        {order.groups.map((group, i) => (
+          <section key={i}>
             <Heading level={2} size="sm" className="mb-3">
               {group.label}
             </Heading>

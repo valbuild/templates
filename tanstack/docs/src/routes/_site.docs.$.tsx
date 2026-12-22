@@ -68,7 +68,9 @@ function DocPage() {
   return (
     <article className="min-w-0 max-w-3xl">
       <Stack gap="sm" className="mb-8">
-        <Eyebrow>{page.group}</Eyebrow>
+        {order.groupOf.has(pathname) && (
+          <Eyebrow>{order.groupOf.get(pathname)}</Eyebrow>
+        )}
         <Heading level={1} size="xl">
           {page.title}
         </Heading>
