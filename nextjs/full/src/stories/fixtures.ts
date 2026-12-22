@@ -112,3 +112,32 @@ export const sampleProse: ProseSchema = [
     ],
   },
 ];
+
+/** Made-up companies, as they would come from the icon library. */
+function sampleLogo(file: string, width: number, name: string) {
+  return {
+    path: `/public/val/icons/${file}`,
+    url: text(`./samples/${file}`),
+    width,
+    height: 40,
+    alt: name,
+    mimeType: "image/svg+xml",
+  };
+}
+export const logos = [
+  {
+    name: text("Northwind"),
+    logo: sampleLogo("logo-northwind.svg", 180, "Northwind"),
+  },
+  { name: text("Fjord"), logo: sampleLogo("logo-fjord.svg", 120, "Fjord") },
+  { name: text("Lumen"), logo: sampleLogo("logo-lumen.svg", 140, "Lumen") },
+  { name: text("Kvarts"), logo: sampleLogo("logo-kvarts.svg", 150, "Kvarts") },
+  {
+    name: text("Solberg"),
+    logo: sampleLogo("logo-solberg.svg", 160, "Solberg"),
+  },
+];
+
+export const avatars = [1, 2, 3].map((n) =>
+  sampleImage(`avatar-sample-${n}.svg`, 256, 256, ""),
+);

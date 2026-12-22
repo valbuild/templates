@@ -18,3 +18,18 @@ export const sectionHeaderFields = {
     .nullable()
     .describe("One or two sentences under the title."),
 };
+
+/**
+ * The same three lines for a section that often stands without a heading, as
+ * a band between others (a logo strip, a row of numbers): the title may be
+ * left empty. The component then names the section for screen readers some
+ * other way.
+ */
+export const optionalTitleHeaderFields = {
+  ...sectionHeaderFields,
+  title: s
+    .string()
+    .maxLength(120)
+    .nullable()
+    .describe("Empty: no heading, the section is a band between others."),
+};
