@@ -29,40 +29,38 @@ export function TeamSection({
     <Section surface={surface}>
       <Stack gap="lg">
         <SectionHeader eyebrow={eyebrow} title={title} intro={intro} />
-        <ul>
-          <Grid columns={columns === "4" ? 4 : 3} gap="lg">
-            {people.map((person, index) => (
-              <li key={index} className="flex flex-col gap-4">
-                <Avatar
-                  name={person.name}
-                  photo={person.photo}
-                  size="lg"
-                  priority={priority}
-                />
-                <div className="flex flex-col gap-1">
-                  <Heading level={3} size="xs">
-                    {person.name}
-                  </Heading>
-                  {person.role && (
-                    <Text size="sm" tone="muted">
-                      {person.role}
-                    </Text>
-                  )}
-                </div>
-                {person.bio && <Text size="sm">{person.bio}</Text>}
-                {person.links.length > 0 && (
-                  <Cluster gap="sm" className="text-(length:--step-minus-1)">
-                    {person.links.map((link, linkIndex) => (
-                      <TextLink key={linkIndex} href={hrefOf(link)}>
-                        {link.label}
-                      </TextLink>
-                    ))}
-                  </Cluster>
+        <Grid as="ul" columns={columns === "4" ? 4 : 3} gap="lg">
+          {people.map((person, index) => (
+            <li key={index} className="flex flex-col gap-4">
+              <Avatar
+                name={person.name}
+                photo={person.photo}
+                size="lg"
+                priority={priority}
+              />
+              <div className="flex flex-col gap-1">
+                <Heading level={3} size="xs">
+                  {person.name}
+                </Heading>
+                {person.role && (
+                  <Text size="sm" tone="muted">
+                    {person.role}
+                  </Text>
                 )}
-              </li>
-            ))}
-          </Grid>
-        </ul>
+              </div>
+              {person.bio && <Text size="sm">{person.bio}</Text>}
+              {person.links.length > 0 && (
+                <Cluster gap="sm" className="text-(length:--step-minus-1)">
+                  {person.links.map((link, linkIndex) => (
+                    <TextLink key={linkIndex} href={hrefOf(link)}>
+                      {link.label}
+                    </TextLink>
+                  ))}
+                </Cluster>
+              )}
+            </li>
+          ))}
+        </Grid>
       </Stack>
     </Section>
   );

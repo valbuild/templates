@@ -17,17 +17,21 @@ const COLUMNS: Record<GridColumns, string> = {
 export function Grid({
   columns = 3,
   gap = "md",
+  as: Tag = "div",
   className,
   children,
 }: {
   columns?: GridColumns;
   gap?: Space;
+  /** The element it is: a list's `ul` or `ol` when its children are `li`. */
+  as?: "div" | "ul" | "ol";
+
   className?: string;
   children: React.ReactNode;
 }) {
   return (
-    <div className={cn("grid", COLUMNS[columns], GAP[gap], className)}>
+    <Tag className={cn("grid", COLUMNS[columns], GAP[gap], className)}>
       {children}
-    </div>
+    </Tag>
   );
 }
