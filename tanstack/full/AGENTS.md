@@ -20,8 +20,8 @@ This project as it was created from its template. Where a file has since moved, 
 <!-- val:blog:end -->
 <!-- val:docs:start -->
 
-- `/docs/$` — `_site.docs.$.tsx` · reads `_site.docs.$.val.ts` (`docPageSchema` from `src/components/docs/doc.val.ts`; `docsLinkProblems` from `src/components/docs/docsOrder.val.ts`) · renders `src/components/docs/DocBlocks.tsx`, `src/components/docs/DocsPager.tsx`
-- `/docs` — `_site.docs.index.tsx` · reads `_site.docs.index.val.ts`
+- `/docs/$` — `_site.docs.$.tsx` · reads `_site.docs.$.val.ts` (`docPageSchema` from `src/components/docs/doc.val.ts`) · renders `src/components/docs/DocBlocks.tsx`, `src/components/docs/DocsPager.tsx`
+- `/docs` — `_site.docs.index.tsx` · reads `_site.docs.index.val.ts` (`docsNavProblems` from `src/components/docs/docsOrder.val.ts`)
 
 <!-- val:docs:end -->
 

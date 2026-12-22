@@ -1,36 +1,21 @@
 import { s, c, tanstackRouter } from "../../val.config";
 import { docPagePreview, docPageSchema } from "../components/docs/doc.val";
-import { docsLinkProblems } from "../components/docs/docsOrder.val";
 
 /*
  * Every docs page, one entry per URL: the content of `_site.docs.$.tsx`.
  *
  * `$` is a splat, so a key can be as deep as the docs need —
  * `/docs/guides/deploy/vercel` is as good a key as `/docs/introduction`. The
- * sidebar is not stored anywhere: it is worked out from each page's `group` and
- * `next` (see `docsOrder.val.ts`), and this module's validation says when those
- * links do not make one clear order.
+ * sidebar and the reading order are not here: they are the `nav` of /docs
+ * (`_site.docs.index.val.ts`).
  */
 export default c.define(
   "/src/routes/_site.docs.$.val.ts",
-  s
-    .router(tanstackRouter, docPageSchema.preview(docPagePreview))
-    .validate((pages) => {
-      const problems = docsLinkProblems(
-        Object.entries(pages).map(([url, page]) => ({
-          url,
-          group: page.group,
-          next: page.next,
-        })),
-      );
-      return problems.length === 0 ? false : problems.join(" ");
-    }),
+  s.router(tanstackRouter, docPageSchema.preview(docPagePreview)),
   {
     "/docs/introduction": {
       title: "Introduction",
       description: "What these docs are, and how they are put together.",
-      group: "Getting started",
-      next: "/docs/getting-started/installation",
       blocks: [
         {
           type: "text",
@@ -38,7 +23,7 @@ export default c.define(
             {
               tag: "p",
               children: [
-                "These docs are content in the repository, edited in Val Studio. Every page is an entry in one module, and the sidebar on the left is worked out from the pages themselves.",
+                "These docs are content in the repository, edited in Val Studio. Every page is an entry in one module, and the sidebar on the left is a list on the Documentation page.",
               ],
             },
             { tag: "h2", children: ["How the sidebar is made"] },
@@ -51,9 +36,9 @@ export default c.define(
                     {
                       tag: "p",
                       children: [
-                        "A page's ",
-                        { tag: "span", styles: ["bold"], children: ["group"] },
-                        " is the heading it is listed under.",
+                        "The Documentation page's ",
+                        { tag: "span", styles: ["bold"], children: ["Nav"] },
+                        " is a list of groups, each a heading and its pages. Drag them in Val Studio to reorder the sidebar.",
                       ],
                     },
                   ],
@@ -64,9 +49,7 @@ export default c.define(
                     {
                       tag: "p",
                       children: [
-                        "A page's ",
-                        { tag: "span", styles: ["bold"], children: ["next"] },
-                        " is the page after it, at the bottom of the page and in the sidebar.",
+                        "Previous and Next at the bottom of a page are the pages either side of it in that list, from the top of the first group to the end of the last.",
                       ],
                     },
                   ],
@@ -93,8 +76,6 @@ export default c.define(
     "/docs/getting-started/installation": {
       title: "Installation",
       description: "Get the site running on your own machine.",
-      group: "Getting started",
-      next: "/docs/getting-started/first-page",
       blocks: [
         {
           type: "text",
@@ -127,9 +108,7 @@ export default c.define(
     },
     "/docs/getting-started/first-page": {
       title: "Your first page",
-      description: "Add a page, put it in a group, and place it in the order.",
-      group: "Getting started",
-      next: "/docs/writing/blocks",
+      description: "Add a page and put it in the sidebar.",
       blocks: [
         {
           type: "text",
@@ -154,7 +133,7 @@ export default c.define(
                     {
                       tag: "p",
                       children: [
-                        "Give it a group. A new group name makes a new heading in the sidebar.",
+                        "Open the Documentation page and add the new page to a group of its Nav, or add a group: a new group is a new heading in the sidebar.",
                       ],
                     },
                   ],
@@ -165,7 +144,7 @@ export default c.define(
                     {
                       tag: "p",
                       children: [
-                        "To place it after another page, set that page's Next to the new one, and the new page's Next to whatever came after.",
+                        "Drag it to where it should be read. Previous and Next follow.",
                       ],
                     },
                   ],
@@ -182,7 +161,7 @@ export default c.define(
             {
               tag: "p",
               children: [
-                "A page with no links to or from it is listed after the linked pages, in URL order, so it is never lost.",
+                "A page the Nav does not list is not lost: it is in the sidebar after the listed pages, under More, until it is given a place.",
               ],
             },
           ],
@@ -192,8 +171,6 @@ export default c.define(
     "/docs/writing/blocks": {
       title: "Text, code and callouts",
       description: "The three kinds of block a page is made of.",
-      group: "Writing docs",
-      next: null,
       blocks: [
         {
           type: "text",
@@ -209,17 +186,17 @@ export default c.define(
         {
           type: "code",
           filename: "src/routes/_site.docs.$.val.ts",
-          code: '"/docs/my-page": {\n  title: "My page",\n  group: "Guides",\n  next: null,\n  blocks: [],\n},',
+          code: '"/docs/my-page": {\n  title: "My page",\n  description: null,\n  blocks: [],\n},',
         },
         {
           type: "callout",
           tone: "warning",
-          title: "Links make the order",
+          title: "List a page once",
           text: [
             {
               tag: "p",
               children: [
-                "If two pages name the same Next page, or the links go round in a circle, the Studio says so. The site keeps working, but the order is not what anyone meant.",
+                "If the Nav lists a page twice, the Studio says so. The site keeps working and shows the page where it is first listed.",
               ],
             },
           ],
