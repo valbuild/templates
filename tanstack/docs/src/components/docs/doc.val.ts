@@ -72,20 +72,6 @@ export const docPageSchema = s.object({
     .multiline()
     .nullable()
     .describe("One sentence under the title, and what search engines show."),
-  group: s
-    .string()
-    .minLength(1)
-    .maxLength(60)
-    .describe(
-      "The heading this page is listed under in the sidebar. Pages with the same group are listed together; capitals and spaces at the ends do not matter.",
-    ),
-  next: s
-    .route()
-    .include(/^\/docs\//)
-    .nullable()
-    .describe(
-      "The page to read after this one. It is the Next link at the bottom of this page, and it orders the sidebar. Previous is worked out from it.",
-    ),
   blocks: s.array(
     docBlock.preview(({ val }) => {
       if (val.type === "code") {
@@ -109,5 +95,5 @@ export const docPagePreview = ({
   val: SelectorOfSchema<typeof docPageSchema>;
 }) => ({
   title: val.title,
-  subtitle: val.group,
+  subtitle: val.description,
 });

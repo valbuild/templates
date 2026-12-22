@@ -22,8 +22,9 @@ export function DocsSidebar({
 }) {
   return (
     <nav aria-label="Docs" className={cn("flex flex-col gap-6", className)}>
-      {groups.map((group) => (
-        <div key={group.label} className="flex flex-col gap-2">
+      {/* Keyed by place: a label carries an edit tag, and two groups may share one. */}
+      {groups.map((group, i) => (
+        <div key={i} className="flex flex-col gap-2">
           <Eyebrow>{group.label}</Eyebrow>
           <ul className="flex flex-col gap-1">
             {group.urls.map((url) => {

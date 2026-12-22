@@ -17,25 +17,24 @@ type Story = StoryObj<typeof meta>;
 const page = (title: string): DocPageSchema => ({
   title: text(title),
   description: null,
-  group: text("Getting started"),
-  next: null,
   blocks: [],
 });
 
-const order = docsOrder([
-  {
-    url: "/docs/introduction",
-    group: "Getting started",
-    next: "/docs/install",
-  },
-  {
-    url: "/docs/install",
-    group: "Getting started",
-    next: "/docs/guides/deploy",
-  },
-  { url: "/docs/guides/deploy", group: "Guides", next: null },
-  { url: "/docs/guides/themes", group: "Guides", next: null },
-]);
+const order = docsOrder(
+  [
+    {
+      label: "Getting started",
+      pages: ["/docs/introduction", "/docs/install"],
+    },
+    { label: "Guides", pages: ["/docs/guides/deploy", "/docs/guides/themes"] },
+  ],
+  [
+    "/docs/introduction",
+    "/docs/install",
+    "/docs/guides/deploy",
+    "/docs/guides/themes",
+  ],
+);
 const byUrl = new Map<string, DocPageSchema>([
   ["/docs/introduction", page("Introduction")],
   ["/docs/install", page("Installation")],

@@ -526,6 +526,11 @@ function generate(project) {
       "",
     );
     const again = [];
+    // A type named by the convention — `<kind>` in `<name>Section.val.ts`,
+    // exporting `<name>Section`, drawn by `<Name>Section.tsx` beside it — is
+    // listed with the others like it on one line: a line each says nothing
+    // the convention does not, and the code map has a size to keep to.
+    const conventional = [];
     for (const member of union.members) {
       if (member.inline) {
         lines.push(`- ${code(member.literal)} — written in the union itself`);
@@ -537,6 +542,18 @@ function generate(project) {
       }
       described.add(member.schemaFile);
       const stem = baseName(member.schemaFile).replace(".val.ts", "");
+      const name = `${member.literal.replace(/-(\w)/g, (_, ch) => ch.toUpperCase())}Section`;
+      if (
+        stem === name &&
+        member.schema === stem &&
+        within(dir, member.schemaFile) === code(`${stem}.val.ts`) &&
+        member.components.length === 1 &&
+        within(dir, member.components[0]) ===
+          code(`${stem[0].toUpperCase()}${stem.slice(1)}.tsx`)
+      ) {
+        conventional.push(member.literal);
+        continue;
+      }
       lines.push(
         `- ${code(member.literal)} — ${within(dir, member.schemaFile)}` +
           (member.schema === stem ? "" : ` (${code(member.schema)})`) +
@@ -547,8 +564,27 @@ function generate(project) {
           }`,
       );
     }
+    if (conventional.length > 0) {
+      lines.splice(
+        lines.length - (union.members.length - conventional.length - again.length),
+        0,
+        `- ${conventional.map(code).join(", ")}: each ${code("<kind>")} is ${code("<name>Section.val.ts")} → ${code("<Name>Section.tsx")}`,
+      );
+    }
     if (again.length > 0) {
-      lines.push(`- and, listed above: ${again.map(code).join(", ")}`);
+      // The whole of a union listed above, as the front page's list holds
+      // every shared section: named, not repeated.
+      const whole = named.find(
+        (other) =>
+          other !== union &&
+          other.members.length === again.length &&
+          other.members.every((member) => again.includes(member.literal)),
+      );
+      lines.push(
+        whole
+          ? `- and every type of ${code(whole.name)}, above`
+          : `- and, listed above: ${again.map(code).join(", ")}`,
+      );
     }
     lines.push("");
   }
