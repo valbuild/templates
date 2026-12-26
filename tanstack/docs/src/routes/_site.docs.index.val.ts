@@ -36,14 +36,14 @@ export default c.define(
                 subtitle: `${val.pages.length} pages`,
               })),
           )
+          .validate((nav) => {
+            const problems = docsNavProblems(nav);
+            return problems.length === 0 ? false : problems.join(" ");
+          })
           .describe(
             "The sidebar, top to bottom: drag groups and pages to reorder. Previous and Next follow this order. A page not listed here comes last, under “More”.",
           ),
         footer: footerView,
-      })
-      .validate(({ nav }) => {
-        const problems = docsNavProblems(nav);
-        return problems.length === 0 ? false : problems.join(" ");
       })
       .preview(({ val }) => metaPreview(val.meta)),
   ),
