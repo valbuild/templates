@@ -314,6 +314,9 @@ function unionsOf(project) {
   const unions = [];
   for (const file of files) {
     if (!isVal(file) || !file.startsWith("src/")) continue;
+    // The theme is a union too (a preset or custom), but of looks, not of
+    // sections or blocks: `src/theme/AGENTS.md` says what it holds.
+    if (file.startsWith("src/theme/")) continue;
     const source = withoutComments(read(file));
     const pattern = /export const (\w+) = s\s*\.discriminatedUnion\(/g;
     for (const match of source.matchAll(pattern)) {

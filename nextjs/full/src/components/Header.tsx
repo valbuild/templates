@@ -12,7 +12,7 @@ export default function Header({ toggle }: { toggle: boolean }) {
         >
           Your site
         </Link>
-        <nav className="flex flex-wrap items-center gap-x-5 gap-y-1 font-body text-(length:--step-minus-1) font-semibold">
+        <nav className="flex flex-wrap items-center gap-x-5 gap-y-1 font-nav text-(length:--step-minus-1) font-semibold">
           <Link href="/" className="text-fg-muted no-underline hover:text-fg">
             Home
           </Link>

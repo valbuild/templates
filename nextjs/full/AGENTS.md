@@ -41,7 +41,7 @@ Val Studio's own, leave alone: `src/app/(val)/`, `src/app/ValModulesClient.tsx`.
 **Styles**:
 
 - `src/app/globals.css` — the site's stylesheet; imports tailwindcss and `src/theme/theme.css`
-- Tailwind tokens: colours (`bg-*`, `text-*`, `border-*`) `bg` `fg` `fg-muted` `border` `subtle` `link` `action` `on-action` `tint` `on-tint` `highlight` `highlight-tint` `on-highlight-tint` `raised`; `font-heading` `font-body`; `rounded-theme` `rounded-theme-lg`; spacing `section` `gap`
+- Tailwind tokens: colours (`bg-*`, `text-*`, `border-*`) `bg` `fg` `fg-muted` `border` `subtle` `link` `action` `on-action` `tint` `on-tint` `highlight` `highlight-tint` `on-highlight-tint` `raised`; `font-heading` `font-body` `font-eyebrow` `font-button` `font-nav` `font-mono`; `rounded-theme` `rounded-theme-lg`; spacing `section` `gap`
 
 **Content modules** (a file with `c.define`) not listed above: `settings.val.ts`, `src/theme/theme.val.ts`. Schemas only, not modules: `src/shared/meta.val.ts`.
 

@@ -208,12 +208,18 @@ function merge(
   return out;
 }
 
-/** `theme.val.ts`'s value with the preview's choices over it. */
+/**
+ * `theme.val.ts`'s value with the preview's choices over it.
+ *
+ * The choices are a preset's: a custom theme (`preset: "custom"`) has none
+ * of those fields, so it is shown as it is. Setup previews a new site, and a
+ * new site starts on a preset.
+ */
 export function withSetupPreview(
   theme: ThemeInput,
   preview: SetupPreview | null,
 ): ThemeInput {
-  if (!preview) return theme;
+  if (!preview || theme.preset === "custom") return theme;
   return merge(
     theme as unknown as Record<string, unknown>,
     preview.theme,

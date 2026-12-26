@@ -14,7 +14,7 @@ export function Eyebrow({
   return (
     <p
       className={cn(
-        "font-body text-(length:--step-minus-1) font-semibold text-highlight [letter-spacing:var(--eyebrow-tracking)] [text-transform:var(--eyebrow-case)]",
+        "font-eyebrow text-(length:--step-minus-1) [font-weight:var(--eyebrow-weight,600)] text-highlight [letter-spacing:var(--eyebrow-tracking)] [text-transform:var(--eyebrow-case)]",
         className,
       )}
     >

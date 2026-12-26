@@ -6,14 +6,15 @@ import {
   siteNameOf,
   withSetupPreview,
 } from "./setupPreview";
-import type { ThemeInput } from "./resolveTheme";
+import { customFromPreset } from "./custom";
+import type { PresetInput, ThemeInput } from "./resolveTheme";
 
 /*
  * The setup assistant's preview bridge: what admin.val.build may change in a
  * pre-made site's page while a person picks, and nothing more.
  */
 
-const theme: ThemeInput = {
+const theme: PresetInput = {
   preset: "clean",
   appearance: { mode: null, toggle: null },
   colors: { brand: null, accent: null, neutral: null },
@@ -75,7 +76,10 @@ test("null is a value: back to what the preset says", () => {
     theme: { colors: { brand: null } },
     hide: [],
   });
-  assert.equal(withSetupPreview(set, preview).colors.brand, null);
+  assert.equal(
+    (withSetupPreview(set, preview) as PresetInput).colors.brand,
+    null,
+  );
 });
 
 test("anything else in a message is dropped, not applied", () => {
@@ -132,4 +136,15 @@ test("a removed feature's links and marked sections are hidden", () => {
     'a[href="/blog"],\na[href^="/blog/"],\na[href="/rss.xml"],\n[data-val-feature~="blog"],\n[data-val-feature~="mcp"] { display: none !important; }',
   );
   assert.equal(hiddenFeaturesCss([]), "");
+});
+
+test("a custom theme is shown as it is: the choices are a preset's", () => {
+  const custom: ThemeInput = customFromPreset("bold");
+  const preview = parsePreviewMessage({
+    type: "val-setup-preview",
+    version: 1,
+    theme: { preset: "soft", colors: { brand: "#112233" } },
+    hide: [],
+  });
+  assert.equal(withSetupPreview(custom, preview), custom);
 });

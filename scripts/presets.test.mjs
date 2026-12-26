@@ -313,3 +313,81 @@ test("the catalog's presets are readable, and Full's theme has nothing unread", 
   assert.ok(themeOptions(text));
   assert.ok(presetsOf(full).length >= 4);
 });
+
+test("a theme that is a union of branches, with shared fields spread in", () => {
+  const text = `import { s, c } from "../../val.config";
+const look = {
+  colors: s.object({ brand: s.color({ format: "hex" }).nullable() }),
+};
+const custom = s.object({
+  preset: s.literal("custom"),
+  surfaces: s.object({ bg: s.color({ format: "hex" }) }),
+});
+export const themeSchema = s
+  .discriminatedUnion(
+    "preset",
+    s.object({ preset: s.literal("clean"), ...look }).describe("Quiet."),
+    s.object({ preset: s.literal("bold"), ...look }),
+    custom.describe("Every value."),
+  )
+  .validate(() => false);
+export default c.define("/src/theme/theme.val.ts", themeSchema, {
+  preset: "clean",
+  colors: { brand: null },
+});
+`;
+  const { options, source } = themeOptions(text);
+  // What a recipe can write: the preset branches as the one object they
+  // share, as valbuild/home reads it. `custom` is not a recipe's to write.
+  assert.deepEqual(options, {
+    kind: "object",
+    fields: {
+      preset: { kind: "enum", values: ["clean", "bold"], nullable: false },
+      colors: {
+        kind: "object",
+        fields: { brand: { kind: "color", nullable: true } },
+        nullable: false,
+      },
+    },
+    nullable: false,
+  });
+  assert.equal(source.preset, "clean");
+  assert.deepEqual(themeProblems({ preset: "bold" }, options), []);
+  assert.deepEqual(
+    themeProblems({ colors: { brand: "#7c3aed" } }, options),
+    [],
+  );
+  assert.deepEqual(themeProblems({ preset: "custom" }, options), [
+    'theme.preset is "custom"; it is one of clean, bold',
+  ]);
+});
+
+test("Full's theme reads as it did before it was a union", () => {
+  // valbuild/home records these options and checks every look against
+  // them (`themeProblems`, `ThemePatch`): the union must not change them.
+  const text = fs.readFileSync(
+    path.join(ROOT, "tanstack/full/src/theme/theme.val.ts"),
+    "utf8",
+  );
+  const { options } = themeOptions(text);
+  assert.equal(options.kind, "object");
+  assert.deepEqual(Object.keys(options.fields), [
+    "preset",
+    "appearance",
+    "colors",
+    "typography",
+    "atoms",
+    "base",
+  ]);
+  assert.deepEqual(options.fields.preset.values, [
+    "clean",
+    "editorial",
+    "bold",
+    "soft",
+  ]);
+  assert.equal(options.fields.typography.fields.heading.kind, "union");
+  assert.deepEqual(
+    Object.keys(options.fields.typography.fields.heading.variants),
+    ["bundled", "custom"],
+  );
+});

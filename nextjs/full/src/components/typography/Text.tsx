@@ -5,7 +5,7 @@ export type TextTone = "default" | "muted";
 
 const SIZE: Record<TextSize, string> = {
   lg: "text-(length:--step-1) leading-[1.55]",
-  md: "text-(length:--step-0) leading-[1.65]",
+  md: "text-(length:--step-0) leading-[var(--body-leading,1.65)]",
   sm: "text-(length:--step-minus-1) leading-[1.6]",
 };
 

@@ -10,7 +10,7 @@ export type ButtonSize = "md" | "lg";
  */
 export function buttonClassName(size: ButtonSize = "md", className?: string) {
   return cn(
-    "button inline-flex items-center justify-center gap-2 font-body font-semibold no-underline transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link disabled:opacity-50",
+    "button inline-flex items-center justify-center gap-2 font-button [font-weight:var(--button-weight,600)] no-underline transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link disabled:opacity-50",
     size === "lg"
       ? "px-6 py-3 text-(length:--step-1)"
       : "px-5 py-2.5 text-(length:--step-0)",

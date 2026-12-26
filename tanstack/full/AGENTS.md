@@ -80,7 +80,7 @@ Val Studio's own, leave alone: `src/routes/__root.tsx`, `src/routes/api/val.$.ts
 **Styles**:
 
 - `src/styles.css` — the site's stylesheet; imports tailwindcss and `src/theme/theme.css`
-- Tailwind tokens: colours (`bg-*`, `text-*`, `border-*`) `bg` `fg` `fg-muted` `border` `subtle` `link` `action` `on-action` `tint` `on-tint` `highlight` `highlight-tint` `on-highlight-tint` `raised`; `font-heading` `font-body`; `rounded-theme` `rounded-theme-lg`; spacing `section` `gap`
+- Tailwind tokens: colours (`bg-*`, `text-*`, `border-*`) `bg` `fg` `fg-muted` `border` `subtle` `link` `action` `on-action` `tint` `on-tint` `highlight` `highlight-tint` `on-highlight-tint` `raised`; `font-heading` `font-body` `font-eyebrow` `font-button` `font-nav` `font-mono`; `rounded-theme` `rounded-theme-lg`; spacing `section` `gap`
 
 **Content modules** (a file with `c.define`) not listed above: `settings.val.ts`, `src/theme/theme.val.ts`, `src/content/site.val.ts`. Schemas only, not modules: `src/shared/meta.val.ts`.
 
@@ -134,7 +134,7 @@ For many pages of one kind, copy `src/routes/_site.products.$sku.tsx` and its `.
 
 ### Restyle, and anything inside a component
 
-Mostly content: `src/theme/theme.val.ts` (`colors.brand`, `typography.heading`, `base.density`, `atoms.button.style`…). For code, read the instructions beside each layer first: `src/theme/AGENTS.md` (tokens, colours, fonts), and `AGENTS.md` in `src/components/atoms` (buttons, links), `base` (spacing, widths, cards), `typography` and `sections`. The Studio's assistant gets the one for the folder it works in.
+Mostly content: `src/theme/theme.val.ts` (`colors.brand`, `base.density`…; every value exact: `custom`). For code, first read the `AGENTS.md` beside each layer: `src/theme` (tokens, colours, fonts), `src/components/atoms` (buttons, links), `base` (spacing, widths, cards), `typography`, `sections`. The Studio's assistant gets the one for the folder it works in.
 
 ### Add an image, video or file field
 
