@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 
 /*
  * Everything the components need from the framework, in one place.
@@ -27,4 +27,9 @@ export function RouterLink({
   ...props
 }: { href: string } & Omit<React.ComponentProps<"a">, "href">) {
   return <Link to={href} {...props} />;
+}
+
+/** The path of the page being shown, such as `/blog/a-post`. */
+export function useCurrentPath(): string {
+  return useRouterState({ select: (state) => state.location.pathname });
 }

@@ -56,9 +56,9 @@ export default async function SiteLayout({
           {/* Hands the Studio your schemas. Needed here AND on /val. */}
           <ValModulesClient />
           <ThemeRoot theme={theme} className="flex min-h-screen flex-col">
-            <Header toggle={theme.toggle} />
+            <Header mode={theme.mode} toggle={theme.toggle} />
             <div className="flex-1">{children}</div>
-            <Footer />
+            <Footer mode={theme.mode} />
           </ThemeRoot>
         </ValProvider>
       </body>

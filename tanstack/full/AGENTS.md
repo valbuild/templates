@@ -14,13 +14,13 @@ This project as it was created from its template. Where a file has since moved, 
 
 <!-- val:blog:start -->
 
-- `/blog/$slug` — `_site.blog.$slug.tsx` · reads `src/content/authors.val.ts`, `_site.blog.$slug.val.ts` (`postSchema` from `src/components/blog/post.val.ts`) · renders `src/components/blog/Byline.tsx`, `src/components/blog/PostBody.tsx`
+- `/blog/$slug` — `_site.blog.$slug.tsx` · reads `src/content/authors.val.ts`, `_site.blog.$slug.val.ts` (`postFields` from `src/components/blog/post.val.ts`) · renders `src/components/blog/Byline.tsx`, `src/components/blog/PostBody.tsx`
 - `/blog` — `_site.blog.index.tsx` · reads `_site.blog.index.val.ts`, `_site.blog.$slug.val.ts` · renders `src/components/blog/PostCard.tsx`
 
 <!-- val:blog:end -->
 <!-- val:docs:start -->
 
-- `/docs/$` — `_site.docs.$.tsx` · reads `_site.docs.$.val.ts` (`docPageSchema` from `src/components/docs/doc.val.ts`) · renders `src/components/docs/DocBlocks.tsx`, `src/components/docs/DocsPager.tsx`
+- `/docs/$` — `_site.docs.$.tsx` · reads `_site.docs.$.val.ts` (`docPageFields` from `src/components/docs/doc.val.ts`) · renders `src/components/docs/DocBlocks.tsx`, `src/components/docs/DocsPager.tsx`
 - `/docs` — `_site.docs.index.tsx` · reads `_site.docs.index.val.ts` (`docsNavProblems` from `src/components/docs/docsOrder.val.ts`)
 
 <!-- val:docs:end -->
@@ -54,8 +54,8 @@ Val Studio's own, leave alone: `src/routes/__root.tsx`, `src/routes/api/val.$.ts
 <!-- val:docs:end -->
 
 - `src/routes/_site.tsx` — around every page: renders `Footer`, `Header`
-- `src/components/Footer.tsx` — the footer's text
-- `src/components/Header.tsx` — the site's name and navigation
+- `src/components/Footer.tsx` — `SiteFooter` with `src/content/footer.val.ts`
+- `src/components/Header.tsx` — `SiteHeader` with `src/content/header.val.ts`
 
 **Section types** — `anySection` in `src/components/sections/anySection.val.ts`, rendered by `src/components/sections/AnySection.tsx`. Each `type`, its schema → its component, in `src/components/sections/`:
 
@@ -82,7 +82,7 @@ Val Studio's own, leave alone: `src/routes/__root.tsx`, `src/routes/api/val.$.ts
 - `src/styles.css` — the site's stylesheet; imports tailwindcss and `src/theme/theme.css`
 - Tailwind tokens: colours (`bg-*`, `text-*`, `border-*`) `bg` `fg` `fg-muted` `border` `subtle` `link` `action` `on-action` `tint` `on-tint` `highlight` `highlight-tint` `on-highlight-tint` `raised`; `font-heading` `font-body`; `rounded-theme` `rounded-theme-lg`; spacing `section` `gap`
 
-**Content modules** (a file with `c.define`) not listed above: `settings.val.ts`, `src/theme/theme.val.ts`, `src/content/site.val.ts`. Schemas only, not modules: `src/shared/meta.val.ts`.
+**Content modules** (a file with `c.define`) not listed above: `settings.val.ts`, `src/theme/theme.val.ts`, `src/content/site.val.ts`, `src/content/header.val.ts`, `src/content/footer.val.ts`. Schemas only, not modules: `src/shared/meta.val.ts`.
 
 **Media libraries** in `src/media/`, and the field that picks from each: `images.val.ts` `s.image(imagesVal)`; `videos.val.ts` `s.video(videosVal)`; `files.val.ts` `s.file(filesVal)`; `icons.val.ts` `s.image(iconsVal)`; `fonts.val.ts` `s.font(fontsVal)`.
 
@@ -116,9 +116,9 @@ A section's fields are also props where `src/components/sections/Sections.storie
 ### Add a page
 
 1. `src/routes/_site.<name>.tsx`: copy `src/routes/_site.index.tsx`; the route id becomes `createFileRoute("/_site/<name>")` and the import `./_site.<name>.val`.
-2. `src/routes/_site.<name>.val.ts`: copy `src/routes/_site.index.val.ts`; `c.define`'s first argument becomes `"/src/routes/_site.<name>.val.ts"` and the one key `"/<name>"`.
+2. `src/routes/_site.<name>.val.ts`: copy `src/routes/_site.index.val.ts`; `c.define`'s first argument becomes `"/src/routes/_site.<name>.val.ts"` and the one key `"/<name>"`. Keep its `header` and `footer` view fields (`src/components/layout/AGENTS.md`).
 3. `val.modules.ts`: add `{ def: () => import("./src/routes/_site.<name>.val") },`.
-4. `src/components/Header.tsx`: a `<Link to="/<name>">` in the `<nav>`, if it belongs in the navigation.
+4. `src/content/header.val.ts`: an entry in `menu`, if it belongs in the navigation.
 
 A new route needs a build, which rewrites `src/routeTree.gen.ts` (locally, `npm run dev`).
 
@@ -130,7 +130,7 @@ For many pages of one kind, copy `src/routes/_site.products.$sku.tsx` and its `.
 
 ### Change the header or footer
 
-`src/components/Header.tsx` (its name is content: `src/content/site.val.ts`) and `src/components/Footer.tsx`. More editable text: a content module, registered in `val.modules.ts`, read with `useVal`.
+Content first (the Layout above). The code is in `src/components/layout/`: read its `AGENTS.md`.
 
 ### Restyle, and anything inside a component
 

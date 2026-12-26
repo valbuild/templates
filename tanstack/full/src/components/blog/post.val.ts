@@ -40,7 +40,9 @@ export const postBodySchema = s.richtext({
 
 export type PostBodySchema = t.inferSchema<typeof postBodySchema>;
 
-export const postSchema = s.object({
+/** The fields, for a module that adds its own around them (the header and
+ * footer views of the route module). */
+export const postFields = {
   title: s.string().minLength(1).maxLength(120),
   description: s
     .string()
@@ -57,7 +59,9 @@ export const postSchema = s.object({
     .nullable()
     .describe("Shown above the post, and on its card in a list."),
   body: postBodySchema,
-});
+};
+
+export const postSchema = s.object(postFields);
 
 export type PostSchema = t.inferSchema<typeof postSchema>;
 

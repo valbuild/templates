@@ -4,13 +4,16 @@ import {
   homeSectionPreview,
 } from "../components/home/homeSection.val";
 import { metaPreview, metaSchema } from "../shared/meta.val";
+import { footerView, headerView } from "../components/layout/views.val";
 
 const mainPageSchema = s.object({
+  header: headerView,
   meta: metaSchema,
   // Every section type, and the front page's own (`homeSection.val.ts`).
   // The preview lives on the SECTION, the value being previewed - not on the
   // array around it, which would preview the whole list as one value.
   sections: s.array(homeSection.preview(homeSectionPreview)),
+  footer: footerView,
 });
 
 /*
@@ -32,6 +35,8 @@ export default c.define(
   ),
   {
     "/": {
+      header: { view: "/src/content/header.val.ts" },
+      footer: { view: "/src/content/footer.val.ts" },
       meta: {
         title: "Home",
         description:

@@ -1,5 +1,6 @@
 import { s, c, tanstackRouter } from "../../val.config";
-import { docPagePreview, docPageSchema } from "../components/docs/doc.val";
+import { footerView, headerView } from "../components/layout/views.val";
+import { docPagePreview, docPageFields } from "../components/docs/doc.val";
 
 /*
  * Every docs page, one entry per URL: the content of `_site.docs.$.tsx`.
@@ -11,9 +12,16 @@ import { docPagePreview, docPageSchema } from "../components/docs/doc.val";
  */
 export default c.define(
   "/src/routes/_site.docs.$.val.ts",
-  s.router(tanstackRouter, docPageSchema.preview(docPagePreview)),
+  s.router(
+    tanstackRouter,
+    s
+      .object({ header: headerView, ...docPageFields, footer: footerView })
+      .preview(docPagePreview),
+  ),
   {
     "/docs/introduction": {
+      header: { view: "/src/content/header.val.ts" },
+      footer: { view: "/src/content/footer.val.ts" },
       title: "Introduction",
       description: "What these docs are, and how they are put together.",
       blocks: [
@@ -74,6 +82,8 @@ export default c.define(
       ],
     },
     "/docs/getting-started/installation": {
+      header: { view: "/src/content/header.val.ts" },
+      footer: { view: "/src/content/footer.val.ts" },
       title: "Installation",
       description: "Get the site running on your own machine.",
       blocks: [
@@ -107,6 +117,8 @@ export default c.define(
       ],
     },
     "/docs/getting-started/first-page": {
+      header: { view: "/src/content/header.val.ts" },
+      footer: { view: "/src/content/footer.val.ts" },
       title: "Your first page",
       description: "Add a page and put it in the sidebar.",
       blocks: [
@@ -169,6 +181,8 @@ export default c.define(
       ],
     },
     "/docs/writing/blocks": {
+      header: { view: "/src/content/header.val.ts" },
+      footer: { view: "/src/content/footer.val.ts" },
       title: "Text, code and callouts",
       description: "The three kinds of block a page is made of.",
       blocks: [

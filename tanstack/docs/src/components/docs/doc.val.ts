@@ -64,7 +64,9 @@ export const docBlock = s.discriminatedUnion(
 
 export type DocBlockSchema = t.inferSchema<typeof docBlock>;
 
-export const docPageSchema = s.object({
+/** The fields, for a module that adds its own around them (the header and
+ * footer views of the route module). */
+export const docPageFields = {
   title: s.string().minLength(1).maxLength(120),
   description: s
     .string()
@@ -85,7 +87,9 @@ export const docPageSchema = s.object({
       return { title: "Text", subtitle: null };
     }),
   ),
-});
+};
+
+export const docPageSchema = s.object(docPageFields);
 
 export type DocPageSchema = t.inferSchema<typeof docPageSchema>;
 

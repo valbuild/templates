@@ -2,8 +2,10 @@ import { s, c, tanstackRouter } from "../../val.config";
 import { sectionListPreview } from "../components/sections/anySection.val";
 import { imageTextSection } from "../components/sections/imageTextSection.val";
 import { metaPreview, metaSchema } from "../shared/meta.val";
+import { footerView, headerView } from "../components/layout/views.val";
 
 const productPageSchema = s.object({
+  header: headerView,
   meta: metaSchema,
   sections: s.array(
     s
@@ -16,6 +18,7 @@ const productPageSchema = s.object({
       // the array around it, which would preview the whole list as one value.
       .preview(sectionListPreview),
   ),
+  footer: footerView,
 });
 
 /*
@@ -37,6 +40,8 @@ export default c.define(
   ),
   {
     "/products/product-1": {
+      header: { view: "/src/content/header.val.ts" },
+      footer: { view: "/src/content/footer.val.ts" },
       meta: {
         title: "Product 1",
         description:
